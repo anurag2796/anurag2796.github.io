@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Anurag Lnu | AI/ML Researcher Engineer</title>
+    <title>Anurag Pandey | AI Systems Engineer &amp; Federated Learning Researcher</title>
     <meta name="description"
-        content="Anurag Lnu — AI/ML Researcher Engineer. Building production-grade distributed AI systems, federated learning, and RAG pipelines." />
+        content="Anurag Pandey — AI systems engineer and federated-learning researcher building measurable, privacy-aware systems from distributed backends to edge devices." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -17,7 +17,10 @@
         (function () {
             var saved = localStorage.getItem('al-theme');
             var pref = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-            document.documentElement.setAttribute('data-theme', saved || pref);
+            var theme = saved || pref;
+            document.documentElement.setAttribute('data-theme', theme);
+            // Sync with Tailwind's .dark class for shadcn compatibility
+            if (theme === 'dark') document.documentElement.classList.add('dark');
         })();
     </script>
 </head>

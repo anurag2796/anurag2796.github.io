@@ -1,294 +1,233 @@
-import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
-import { motion, useMotionValue, useSpring } from "motion/react";
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { Link, useLocation } from 'react-router';
 
-const KYBER = "#00C8FF";
-
-function MagneticLink({
-  children,
-  href,
-  onClick,
-  active,
-}: {
-  children: React.ReactNode;
-  href?: string;
-  onClick?: () => void;
-  active?: boolean;
-}) {
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { damping: 20, stiffness: 400 });
-  const sy = useSpring(y, { damping: 20, stiffness: 400 });
-
-  const onMove = (e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    x.set((e.clientX - rect.left - rect.width / 2) * 0.3);
-    y.set((e.clientY - rect.top - rect.height / 2) * 0.3);
-  };
-  const onLeave = () => { x.set(0); y.set(0); };
-
-  const style = {
-    x: sx,
-    y: sy,
-    display: "inline-block",
-    color: active ? KYBER : "#8892A4",
-    fontSize: "0.8rem",
-    fontFamily: "'Orbitron', sans-serif",
-    letterSpacing: "0.12em",
-    textDecoration: "none",
-    transition: "color 0.2s",
-    cursor: "pointer",
-    background: "none",
-    border: "none",
-    padding: "6px 12px",
-    textTransform: "uppercase" as const,
-  };
-
-  if (href) {
-    return (
-      <motion.a
-        href={href}
-        style={style}
-        onMouseMove={onMove}
-        onMouseLeave={onLeave}
-        onClick={onClick}
-        whileHover={{ color: KYBER }}
-      >
-        {children}
-        {active && (
-          <motion.div
-            layoutId="nav-underline"
-            style={{
-              height: 1,
-              background: KYBER,
-              boxShadow: `0 0 6px ${KYBER}`,
-              marginTop: 2,
-            }}
-          />
-        )}
-      </motion.a>
-    );
-  }
-
-  return (
-    <motion.button
-      style={style}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      onClick={onClick}
-      whileHover={{ color: KYBER }}
-    >
-      {children}
-      {active && (
-        <motion.div
-          layoutId="nav-underline"
-          style={{
-            height: 1,
-            background: KYBER,
-            boxShadow: `0 0 6px ${KYBER}`,
-            marginTop: 2,
-          }}
-        />
-      )}
-    </motion.button>
-  );
-}
+const NAV_LINKS = [
+  { name: 'Work', path: '/work' },
+  { name: 'Research', path: '/research' },
+  { name: 'Experience', path: '/experience' },
+  { name: 'Writing', path: '/writing' },
+  { name: 'About', path: '/about' },
+] as const;
 
 export function Navigation() {
-  const [scrolled, setScrolled] = useState(false);
+  const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const location = useLocation();
-  const navigate = useNavigate();
-  const isHome = location.pathname === "/";
+  const [isDark, setIsDark] = useState(
+    () => document.documentElement.getAttribute('data-theme') === 'dark'
+  );
+  const menuRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
+  // Close mobile menu on route change
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const scrollTo = (id: string) => {
     setMobileOpen(false);
-    if (!isHome) {
-      navigate("/");
-      setTimeout(() => {
-        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-      }, 300);
-    } else {
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-    }
+  }, [pathname]);
+
+  // Focus trap and Escape handling for mobile menu
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        toggleRef.current?.focus();
+      }
+
+      if (e.key === 'Tab' && menuRef.current) {
+        const focusable = menuRef.current.querySelectorAll<HTMLElement>(
+          'a, button'
+        );
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen]);
+
+  const toggleTheme = useCallback(() => {
+    const next = isDark ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.documentElement.classList.toggle('dark', next === 'dark');
+    localStorage.setItem('al-theme', next);
+    setIsDark(!isDark);
+  }, [isDark]);
+
+  const isActive = (path: string) => {
+    if (path === '/work') return pathname === '/work' || pathname.startsWith('/work/');
+    return pathname === path;
   };
 
-  const navLinks = [
-    { label: "Command Center", action: () => scrollTo("hero") },
-    { label: "Holocron", action: () => scrollTo("projects") },
-    { label: "Abilities", action: () => scrollTo("skills") },
-    { label: "Contact", action: () => scrollTo("contact") },
-  ];
-
   return (
-    <motion.nav
-      initial={{ y: -60, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+    <nav
+      className="sticky top-0 z-50 border-b"
       style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        right: 0,
-        zIndex: 1000,
-        padding: "0 24px",
-        height: 64,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        background: scrolled
-          ? "rgba(4, 5, 14, 0.88)"
-          : "transparent",
-        backdropFilter: scrolled ? "blur(20px)" : "none",
-        WebkitBackdropFilter: scrolled ? "blur(20px)" : "none",
-        borderBottom: scrolled
-          ? "1px solid rgba(0, 200, 255, 0.1)"
-          : "1px solid transparent",
-        transition: "background 0.4s, backdrop-filter 0.4s, border-color 0.4s",
+        background: isDark ? 'rgba(12, 11, 15, 0.85)' : 'rgba(247, 246, 242, 0.85)',
+        backdropFilter: 'blur(12px)',
+        borderColor: 'var(--border-custom)',
       }}
+      aria-label="Main navigation"
     >
-      {/* Logo */}
-      <Link
-        to="/"
-        style={{
-          fontFamily: "'Orbitron', sans-serif",
-          color: KYBER,
-          fontSize: "1.1rem",
-          fontWeight: 900,
-          letterSpacing: "0.18em",
-          textDecoration: "none",
-          textShadow: `0 0 10px rgba(0,200,255,0.5)`,
-        }}
-      >
-        A.LNU
-      </Link>
-
-      {/* Desktop Links */}
-      <div
-        style={{
-          display: "flex",
-          gap: 4,
-          alignItems: "center",
-        }}
-        className="hidden md:flex"
-      >
-        {navLinks.map((link) => (
-          <MagneticLink key={link.label} onClick={link.action}>
-            {link.label}
-          </MagneticLink>
-        ))}
-        <a
-          href="https://github.com/anurag2796"
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            marginLeft: 12,
-            padding: "7px 18px",
-            border: `1px solid ${KYBER}`,
-            borderRadius: 4,
-            color: KYBER,
-            fontFamily: "'Orbitron', sans-serif",
-            fontSize: "0.72rem",
-            letterSpacing: "0.1em",
-            textDecoration: "none",
-            textTransform: "uppercase",
-            boxShadow: `0 0 8px rgba(0,200,255,0.2)`,
-            transition: "all 0.2s",
-          }}
-          onMouseEnter={(e) => {
-            (e.target as HTMLElement).style.background = "rgba(0,200,255,0.1)";
-            (e.target as HTMLElement).style.boxShadow = `0 0 16px rgba(0,200,255,0.4)`;
-          }}
-          onMouseLeave={(e) => {
-            (e.target as HTMLElement).style.background = "transparent";
-            (e.target as HTMLElement).style.boxShadow = `0 0 8px rgba(0,200,255,0.2)`;
-          }}
+      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
+        {/* Logo / Name */}
+        <Link
+          to="/"
+          className="font-display text-lg font-bold tracking-tight"
+          style={{ color: 'var(--text)' }}
         >
-          GitHub
-        </a>
-      </div>
+          Anurag Pandey
+        </Link>
 
-      {/* Mobile Menu Button */}
-      <button
-        className="flex md:hidden"
-        onClick={() => setMobileOpen(!mobileOpen)}
-        style={{
-          background: "none",
-          border: "none",
-          cursor: "pointer",
-          padding: 8,
-          display: "flex",
-          flexDirection: "column",
-          gap: 5,
-        }}
-      >
-        {[0, 1, 2].map((i) => (
-          <motion.div
-            key={i}
-            animate={{
-              rotate: mobileOpen
-                ? i === 0 ? 45 : i === 2 ? -45 : 0
-                : 0,
-              y: mobileOpen
-                ? i === 0 ? 10 : i === 2 ? -10 : 0
-                : 0,
-              opacity: mobileOpen && i === 1 ? 0 : 1,
-              width: mobileOpen ? 20 : i === 1 ? 14 : 20,
-            }}
-            style={{
-              height: 1.5,
-              background: KYBER,
-              transformOrigin: "center",
-            }}
-          />
-        ))}
-      </button>
-
-      {/* Mobile Dropdown */}
-      <motion.div
-        initial={false}
-        animate={{ height: mobileOpen ? "auto" : 0, opacity: mobileOpen ? 1 : 0 }}
-        style={{
-          position: "absolute",
-          top: "100%",
-          left: 0,
-          right: 0,
-          background: "rgba(4, 5, 14, 0.96)",
-          backdropFilter: "blur(20px)",
-          overflow: "hidden",
-          borderBottom: "1px solid rgba(0,200,255,0.1)",
-        }}
-      >
-        <div style={{ padding: "16px 24px", display: "flex", flexDirection: "column", gap: 4 }}>
-          {navLinks.map((link) => (
-            <button
-              key={link.label}
-              onClick={link.action}
+        {/* Desktop nav */}
+        <div className="hidden items-center gap-6 text-sm font-medium md:flex">
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.path}
+              to={link.path}
+              className="transition-colors"
               style={{
-                background: "none",
-                border: "none",
-                color: "#8892A4",
-                fontFamily: "'Orbitron', sans-serif",
-                fontSize: "0.78rem",
-                letterSpacing: "0.1em",
-                textTransform: "uppercase",
-                padding: "10px 0",
-                textAlign: "left",
-                cursor: "pointer",
-                borderBottom: "1px solid rgba(0,200,255,0.05)",
+                color: isActive(link.path) ? 'var(--accent-teal)' : 'var(--muted-custom)',
+              }}
+              onMouseEnter={(e) => {
+                if (!isActive(link.path)) e.currentTarget.style.color = 'var(--text)';
+              }}
+              onMouseLeave={(e) => {
+                if (!isActive(link.path)) e.currentTarget.style.color = 'var(--muted-custom)';
               }}
             >
-              {link.label}
-            </button>
+              {link.name}
+            </Link>
           ))}
+
+          <a
+            href="/resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors"
+            style={{ color: 'var(--muted-custom)' }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--text)')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted-custom)')}
+          >
+            Résumé
+          </a>
+
+          {/* Theme toggle */}
+          <button
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="rounded p-1.5 transition-colors"
+            style={{ color: 'var(--muted-custom)' }}
+          >
+            {isDark ? (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </svg>
+            ) : (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            )}
+          </button>
+
+          {/* Contact CTA */}
+          <a
+            href="mailto:anuragpandey2796@gmail.com"
+            className="rounded-md px-4 py-2 text-sm font-medium text-white transition-colors"
+            style={{ background: 'var(--accent-teal)' }}
+          >
+            Contact
+          </a>
         </div>
-      </motion.div>
-    </motion.nav>
+
+        {/* Mobile toggle */}
+        <div className="flex items-center gap-3 md:hidden">
+          <button
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="rounded p-1.5"
+            style={{ color: 'var(--muted-custom)' }}
+          >
+            {isDark ? (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /></svg>
+            ) : (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+            )}
+          </button>
+          <button
+            ref={toggleRef}
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
+            aria-label="Toggle navigation menu"
+            className="rounded p-1.5"
+            style={{ color: 'var(--text)' }}
+          >
+            {mobileOpen ? (
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6 6 18M6 6l12 12" /></svg>
+            ) : (
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile menu */}
+      {mobileOpen && (
+        <div
+          id="mobile-menu"
+          ref={menuRef}
+          className="border-t px-6 py-4 md:hidden"
+          style={{
+            background: 'var(--bg)',
+            borderColor: 'var(--border-custom)',
+          }}
+          role="menu"
+        >
+          <div className="flex flex-col gap-3">
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.path}
+                to={link.path}
+                role="menuitem"
+                className="rounded-md px-3 py-2 text-base font-medium"
+                style={{
+                  color: isActive(link.path) ? 'var(--accent-teal)' : 'var(--text)',
+                  background: isActive(link.path) ? 'var(--surface)' : 'transparent',
+                }}
+              >
+                {link.name}
+              </Link>
+            ))}
+            <a
+              href="/resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              role="menuitem"
+              className="rounded-md px-3 py-2 text-base font-medium"
+              style={{ color: 'var(--text)' }}
+            >
+              Résumé ↗
+            </a>
+            <a
+              href="mailto:anuragpandey2796@gmail.com"
+              role="menuitem"
+              className="mt-2 rounded-md px-3 py-2 text-center text-sm font-medium text-white"
+              style={{ background: 'var(--accent-teal)' }}
+            >
+              Contact Anurag
+            </a>
+          </div>
+        </div>
+      )}
+    </nav>
   );
 }

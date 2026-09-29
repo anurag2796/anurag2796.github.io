@@ -1,5 +1,7 @@
 @custom-variant dark (&:is(.dark *));
 
+/* Also apply dark variables when data-theme is set (synced with .dark in index.html) */
+
 :root {
   --font-size: 16px;
   --background: #ffffff;

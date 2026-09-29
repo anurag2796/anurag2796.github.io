@@ -1,0 +1,526 @@
+# FedLearn Platform — Work Review
+
+> Evidence basis: public repository history and tree were inspected on 29 September 2026, selecting the newest substantive branch rather than assuming the default branch was authoritative. Uploaded work-context documents were treated as detailed evidence and corrected against newer public branches where available. Claims below intentionally distinguish implemented code, measured results, stated intentions, and unsupported assertions.
+
+## Verdict
+
+This is the flagship project and the clearest evidence of senior-level AI systems engineering. It is not merely an FL experiment: it is a seven-surface platform spanning a Spring Boot control plane, a custom Python/PyTorch/gRPC FL framework and runtime, React web UI, Electron desktop client, multi-architecture Docker client, and a React Native/C++ mobile client. The canonical repository was reviewed at `Learning-Optimization-Group/FedLearn-Platform`, branch `main`, head `006c6e1` (16 September 2026), not the stale `main` of the personal fork.
+
+## Attribution and scale
+
+- Current canonical history: 882 commits visible in the complete clone; 828 are under Anurag's Git identities, with 51 under Chinmay Lokare's identities and three environment/placeholder identities.
+- Current tree: 1,437 files, approximately 442 test-like paths, six CI workflows, 26 database migrations, and substantial benchmark and research material.
+- Earlier audited snapshot (26 August) measured about 138,500 hand-written source lines across nine languages, 369 test files, 41 seeded benchmark harnesses, 731 committed result files, and 23 Flyway migrations. The current branch has continued beyond that snapshot, particularly in secure aggregation, robust aggregation, TLS, mobile integration, dependency security, and CI.
+- Honest ownership phrasing: **primary architect and principal implementer**, not sole author.
+
+## What was built
+
+The user built and integrated:
+
+- Custom FedAvg, FedProx, FedAdam/FedYogi and DeComFL strategies rather than delegating FL semantics to Flower or FedML.
+- A production coordinator and an in-process simulator sharing the same strategy objects.
+- Central differential privacy for an adapter/head channel and a pure-Python RDP accountant.
+- Byzantine defenses including coordinate-wise median, trimmed mean, clipping and later Krum/Bulyan work.
+- Cross-language, deterministic safetensors transfer with versioning, chunk hashes and a C++ mobile decoder.
+- Browser-to-backend-to-Python-server orchestration with live STOMP/WebSocket logs.
+- Native on-device training through ExecuTorch and a React Native TurboModule bridge.
+- Desktop and Docker orchestration across Apple Silicon, x86/NVIDIA and Jetson ARM64.
+- Multi-tenant access control, project visibility, audit events, migration-owned schema, cookie-based web auth and OS-keychain Electron auth.
+- Secure aggregation that progressed in September from internal implementation to externally reachable production flows, including cohort freeze, dropout handling and caller-index verification.
+
+## Strongest evidence
+
+This project's best signal is its measurement and correction culture:
+
+- Custom aggregation and trajectories were cross-validated against Flower at float32-scale differences.
+- The RDP accountant was checked against Opacus over 154 orders.
+- The simulator was measured up to 5,000 in-process clients; this is coordinator/simulator scale, not a claim about 5,000 real networked devices.
+- A physical Android handset and multiple compute classes were used, not only host-side proxies.
+- Negative and corrected results were retained: DP utility collapse at tested realistic cohort sizes, revised DeComFL communication claims, reversal of a zeroth-order-versus-first-order conclusion after tuning both arms, and scope qualification of backbone findings.
+- The research record preserves raw per-run data, provenance, missing cells, failures, retractions and report-generation scripts.
+
+## Best portfolio story
+
+**Problem:** FL research code often stops at an algorithm notebook and obscures deployment, security, heterogeneity and reproducibility.
+
+**Contribution:** Designed and primarily implemented an end-to-end FL platform whose algorithms, orchestration, transports, clients, security model and experiments are custom and testable across Java, Python, TypeScript and C++.
+
+**Proof:** Framework equivalence checks, reproducible harnesses, physical-device runs, CI gates, cross-language golden contracts, security regression tests and preserved negative results.
+
+**Professional signal:** AI systems architecture, empirical rigor, distributed orchestration, security engineering, edge ML and willingness to retract unsupported conclusions.
+
+## Claims safe to publish
+
+- "Primary architect and principal implementer of a seven-surface federated-learning platform spanning Spring Boot, PyTorch/gRPC, React, Electron, Docker and React Native/C++."
+- "Implemented custom FL strategies and cross-validated core behavior against Flower; verified a from-scratch RDP accountant against Opacus."
+- "Built seeded, provenance-rich benchmark infrastructure across Apple Silicon, NVIDIA/x86, Jetson ARM64 and a physical Android handset."
+- "Diagnosed an ExecuTorch max-pooling backward bug while enabling on-device CNN training and prepared a minimal upstream fix."
+- "Closed security defects through numbered tickets and regression tests, including authorization, token-boundary and resource-exhaustion issues."
+
+Always attach the scope, benchmark link and hardware/configuration to numerical claims.
+
+## Do not claim
+
+- Do not call Federation-over-Text validated; no LLM has run through its backend.
+- Do not interpret simulator capacity as real distributed deployment capacity.
+- Do not imply all gRPC transport is TLS by default; TLS exists, but deployment configuration matters.
+- Do not market DP as successful utility; its negative result is more credible and interesting.
+- Do not call the project solo or omit Chinmay's early-stage contributions.
+
+## Repository actions
+
+1. Make the canonical organization repository the portfolio URL; stop linking to the stale personal-fork `main`.
+2. Add a prominent `CONTRIBUTIONS.md` explaining Anurag's scope and collaborators.
+3. Publish a concise benchmark index mapping each claim to harness, raw results, generated report, hardware and commit.
+4. Add an architecture image optimized for portfolio reading, not only internal documentation.
+5. Separate raw measurement artifacts from source using releases or object storage if clone size becomes burdensome.
+6. Mark production defaults and research-only paths unambiguously.
+
+## Case-study assets
+
+- Seven-unit architecture diagram.
+- Live training dashboard recording.
+- Mobile training recording and device details.
+- "Claim → experiment → correction" timeline.
+- Three small charts: simulator scaling, DP utility/SNR, and tuned first-order versus zeroth-order.
+- Security hardening table with issue class, boundary, fix and regression test.
+
+## Short copy
+
+**Card:** A custom, full-stack federated-learning platform connecting web, desktop, Docker and native mobile clients to a PyTorch/gRPC runtime, with reproducible experiments across heterogeneous hardware.
+
+**Case-study lead:** Rather than wrapping an existing framework, this project treats federated learning as a complete systems problem: algorithms, client orchestration, wire formats, access control, secure aggregation, device runtimes and empirical validation all share one tested platform.
+# TigerResearchBuddy — Work Review
+
+> Evidence basis: public repository history and tree were inspected on 29 September 2026, selecting the newest substantive branch rather than assuming the default branch was authoritative. Uploaded work-context documents were treated as detailed evidence and corrected against newer public branches where available. Claims below intentionally distinguish implemented code, measured results, stated intentions, and unsupported assertions.
+
+## Verdict
+
+A strong applied RAG and local-AI project with real deployment work. Its differentiator is not simply "chat with documents"; it combines vector retrieval, knowledge-graph traversal, research crawling, VLM-assisted document extraction, faculty matching and local inference, and it was hardened for a Jetson Orin public demonstration.
+
+## Branch and ownership
+
+- Review branch: `dev`, head `7e39237`, not default `main`.
+- `dev` contains 55 commits; 52 are Anurag's across two identities and three are an automated agent's.
+- A separate Jules branch contains conversational memory, hybrid-retrieval refactoring, entity extraction and PDF-distiller changes absent from `dev`; no branch currently contains the whole intended system.
+- Audited footprint: 22,695 Python lines, 1,841 React/TypeScript lines, 37 test files and 10,428 documentation lines.
+
+## Work performed
+
+- Built a hybrid RAG flow that expands a query, retrieves from both a vector store and a constructed knowledge graph, merges contexts and generates with Ollama or Gemini.
+- Implemented RIT-focused research crawling, paper download and a vision crawler.
+- Iterated document extraction into a VLM-validated DeepDistiller pipeline.
+- Created knowledge-graph builder, analytics, mining and export tooling.
+- Built faculty/research matching and idea-impact analysis, including Sustainable Development Goal alignment.
+- Added three assistant modes—encouraging, analytical and critical—through distinct prompting behavior.
+- Treated NVIDIA Jetson Orin as a first-class deployment target, adding hardware-aware processing, CUDA-library setup, profiles, path handling and a deployment playbook.
+- Used post-mortems followed by categorized fixes and regression tests after pipeline failures.
+
+## Strongest evidence
+
+The best engineering signal is the operational loop: document a failed run, classify failure categories, fix each one, then pin them with tests. The Jetson work also proves adaptation to a constrained edge environment rather than an untested `arm64` checkbox.
+
+## Limitations
+
+- Retrieval effectiveness is not backed by a committed gold query set or Recall@k, MRR, NDCG or answer-quality benchmark.
+- Default `main` is substantially behind the engineering branch.
+- Valuable functionality is stranded on an unmerged agent branch.
+- There is no CI despite substantial tests.
+- The project is proprietary after the August licensing change; do not call it open source.
+- Large historical data churn and repository size obscure the hand-written implementation.
+
+## Best portfolio story
+
+Lead with **local-first research discovery on edge hardware**, not generic RAG. Show the hybrid retrieval architecture, one real research-discovery workflow, an Orin deployment clip and an honest evaluation plan.
+
+## Repository actions
+
+1. Reconcile `dev` with the valuable Jules branch, test, then make the unified branch default.
+2. Move datasets/indexes out of Git and document reproducible acquisition.
+3. Build a held-out evaluation set covering faculty lookup, topic discovery, entity queries and multi-hop graph questions.
+4. Report retrieval and answer metrics plus latency on Mac and Orin.
+5. Add CI and one-command demo data.
+6. Align licensing text across all branches.
+
+## Short copy
+
+**Card:** A local-first RIT research-discovery system combining vector retrieval, knowledge-graph traversal and VLM-validated document extraction, deployed on NVIDIA Jetson Orin for a public demo.
+
+**Honest differentiator:** The project demonstrates ingestion, extraction, structured knowledge, retrieval, generation and edge deployment—not merely an LLM UI.
+# LeafMD — Work Review
+
+> Evidence basis: public repository history and tree were inspected on 29 September 2026, selecting the newest substantive branch rather than assuming the default branch was authoritative. Uploaded work-context documents were treated as detailed evidence and corrected against newer public branches where available. Claims below intentionally distinguish implemented code, measured results, stated intentions, and unsupported assertions.
+
+## Verdict
+
+A well-framed edge-computer-vision project whose intellectually strongest element is domain shift from laboratory imagery to field imagery. The code asks the right evaluation question, but the repository does not preserve the result needed to answer it.
+
+## Branch and scale
+
+- Review branch: `fix/pipeline-updates`, head `1e93a2c`; `main` contains only the early one-commit state.
+- Nine commits, about 4,699 Python lines, five audited test files and a twelve-page wiki.
+- Coursework context: Advanced Computer Vision.
+
+## Work performed
+
+- Structured the project as an installable `leafmd` package with CLI, trainer, dataset/configuration layer, exporter, model registry and FastAPI inference surface.
+- Used PlantVillage laboratory images and PlantDoc field images to make cross-domain resilience the central problem.
+- Implemented a dedicated domain-gap evaluator, curriculum training, pseudo-labeling, custom augmentation, CLAHE, test-time augmentation and grid search.
+- Compared YOLO11n with a newer NMS-free YOLO26n path rather than accepting novelty as evidence.
+- Added per-class confusion-matrix analysis, INT8 export and an MPS safety layer that can detect numerical corruption and fall back to CPU.
+- Exposed CLAHE/TTA as user-facing quality-versus-latency choices.
+
+## Strongest evidence
+
+The repository recognizes that excellent in-domain accuracy on PlantVillage does not establish usefulness in field conditions. A dedicated `evaluate_gap.py`, PlantDoc preprocessing and techniques targeted at illumination/background shift show correct problem formulation.
+
+## Limitations
+
+- No committed mAP, accuracy, per-class, latency, model-size or domain-gap outputs.
+- README statements such as "43% faster" or ">95% accuracy" are not linked to this project's measurement artifacts and should be removed or explicitly attributed upstream.
+- iOS is an export target, not a demonstrated physical-device deployment.
+- No CI and thin tests.
+- The complete work lives on a misleadingly named non-default branch.
+
+## Best portfolio story
+
+Present LeafMD as **an investigation of deployment-time domain shift**, not as an accuracy claim. The most valuable future artifact is a table comparing PlantVillage-only, mixed-domain, curriculum, CLAHE, pseudo-labeling and TTA configurations on a held-out PlantDoc split.
+
+## Repository actions
+
+1. Merge the complete branch and make it default.
+2. Freeze a leakage-safe train/validation/test protocol.
+3. Commit generated evaluation summaries and confusion matrices.
+4. Measure CoreML/INT8 latency, size and quality on a named physical device.
+5. Add CI for data contracts, transforms, export and API inference.
+
+## Short copy
+
+**Card:** An offline plant-disease detection pipeline investigating the gap between controlled PlantVillage images and real PlantDoc field conditions through curriculum learning, augmentation, pseudo-labeling and edge-oriented export.
+# Smart Football Betting System — Work Review
+
+> Evidence basis: public repository history and tree were inspected on 29 September 2026, selecting the newest substantive branch rather than assuming the default branch was authoritative. Uploaded work-context documents were treated as detailed evidence and corrected against newer public branches where available. Claims below intentionally distinguish implemented code, measured results, stated intentions, and unsupported assertions.
+
+## Verdict
+
+A complete virtual-money decision pipeline with better system scope than a prediction notebook. Its core quantitative question—whether probabilities beat a priced market—remains empirically unanswered.
+
+## Branch and scale
+
+- Review branch: `dev/automated-betting-system`, head `731101e`, eight commits ahead of `main` with no commits behind.
+- Seventeen commits, approximately 14,616 Python lines, 3,443 combined JSX/CSS lines, nine test files and five Alembic migrations.
+- Training corpus stated in the project context: more than 16,000 Premier League matches.
+
+## Work performed
+
+- Built ingestion, feature engineering, XGBoost prediction, market-edge calculation, eligibility filters, Kelly position sizing, scheduled virtual placement, settlement and analytics.
+- Added player-rating and team-value features plus a secondary FotMob ingestion path.
+- Implemented FastAPI routes, SQLAlchemy persistence, migrations, Docker packaging, operational scripts and a React dashboard.
+- Added bankroll protection independent of the model's recommendation.
+- Clearly labeled the product as virtual-money simulation with no bookmaker connection, deposits or real wagering.
+
+## Strongest evidence
+
+The design evaluates predicted probability relative to bookmaker-implied probability and sizes exposure with Kelly rather than reporting classification accuracy alone. Separate settlement closes the loop so future performance can be measured against actual outcomes.
+
+## Limitations
+
+- No committed held-out backtest, realized ROI, closing-line value, hit rate or calibration artifact.
+- No documented leakage audit or time-ordered validation protocol.
+- Kelly sizing is unsafe to interpret without calibrated probabilities; no reliability curve or Brier score is preserved.
+- Nine tests for more than one hundred Python files and no CI.
+- Legacy frontend and backup/archive material remain in the active tree.
+
+## Best portfolio story
+
+Use this as evidence of **probabilistic decision engineering and risk controls**, not as evidence of profitable betting. Explicitly state virtual-only and avoid sensational ROI copy.
+
+## Repository actions
+
+1. Build a walk-forward backtest with strict feature cutoffs.
+2. Add calibration, Brier score, log loss, closing-line value and maximum drawdown.
+3. Compare full, fractional and capped Kelly against flat staking and no-bet controls.
+4. Commit immutable evaluation results with date ranges and data provenance.
+5. Merge the complete branch, remove legacy files and add CI.
+
+## Short copy
+
+**Card:** A virtual-money football forecasting pipeline that converts XGBoost probabilities into market-relative edge, risk-controlled Kelly positions, settlement and portfolio analytics.
+# CrimeCastNYC — Work Review
+
+> Evidence basis: public repository history and tree were inspected on 29 September 2026, selecting the newest substantive branch rather than assuming the default branch was authoritative. Uploaded work-context documents were treated as detailed evidence and corrected against newer public branches where available. Claims below intentionally distinguish implemented code, measured results, stated intentions, and unsupported assertions.
+
+## Verdict
+
+A compact, thoughtfully structured coursework-scale data-engineering pipeline. Its strongest work is physical data modeling and pipeline composition; it should not be sold as a large production platform or an operational Spark pipeline.
+
+## Scale and ownership
+
+- Branch: `main`, head `7414e89`, the only branch.
+- Three commits, all by Anurag; 996 Python lines across 13 files, no tests and a nine-page wiki.
+- Data scope stated by the project: NYPD 911 calls covering 2004–2024.
+
+## Work performed
+
+- Built year-chunked ingestion from Socrata.
+- Cleaned data into Parquet and bulk-loaded a year-partitioned PostgreSQL star schema.
+- Added vectorized Apriori association-rule mining.
+- Added logistic regression for priority classification and ridge regression for precinct/hour volume.
+- Generated time-series, heatmap and prediction visualizations.
+- Added one-command step orchestration and Docker Compose for PostgreSQL.
+
+## Strongest evidence
+
+The deliberate star schema, year partitioning, Parquet intermediate and vectorized Apriori implementation are the genuine engineering contributions. The end-to-end stage runner also makes the project easier to reproduce than a notebook-only submission.
+
+## Limitations
+
+- A PySpark cleaner exists but the executable pipeline calls the pandas cleaner. Do not call this a Spark pipeline.
+- No tests, CI, migrations or committed analytical outputs.
+- No model metrics or mined rules are preserved.
+- Three commits over two weeks provide little iteration history.
+
+## Repository actions
+
+1. Correct the README headline to pandas, or wire and benchmark Spark honestly.
+2. Add fixture-based tests for downloader, cleaning contracts, schema loading and Apriori.
+3. Commit a small generated results package and data dictionary.
+4. Add migration tooling or remove unused Alembic dependency.
+
+## Short copy
+
+**Card:** A compact ETL and analytics pipeline for two decades of NYPD 911 data, using Parquet, a partitioned PostgreSQL star schema, vectorized Apriori and classical predictive models.
+# Hybrid ML Scheduler — Work Review
+
+> Evidence basis: public repository history and tree were inspected on 29 September 2026, selecting the newest substantive branch rather than assuming the default branch was authoritative. Uploaded work-context documents were treated as detailed evidence and corrected against newer public branches where available. Claims below intentionally distinguish implemented code, measured results, stated intentions, and unsupported assertions.
+
+## Verdict
+
+A strong systems-simulation project with disciplined service architecture. The Oracle baseline and simultaneous strategy evaluation make the comparison meaningful inside the simulator; absolute runtime, energy and cost claims must not be presented as hardware measurements.
+
+## Scale and ownership
+
+- Branch: `main`, head `fae1b14`, sole branch.
+- Twenty-six commits, all Anurag's; about 8,310 Python lines, 2,162 JSX lines, 16 audited test files and 3,667 documentation lines.
+- Built through six explicit phases: database, persistence, modular API, performance, observability and security.
+
+## Work performed
+
+- Implemented Round Robin, Random, Greedy, Random Forest, DQN and brute-force Oracle schedulers.
+- Ran all strategies over identical synthetic tasks and scored time, modeled energy and modeled dollar cost.
+- Persisted Oracle outcomes as ground truth and retrained the Random Forest every fifty tasks.
+- Built a layered FastAPI service, repository abstraction, PostgreSQL/Redis integration, WebSocket streaming and React visualizations.
+- Added rate limiting, security middleware, health and observability routes.
+
+## Strongest evidence
+
+The brute-force Oracle prevents learned policies from being judged only against weak heuristics. Persisting Oracle labels and learning online creates a coherent feedback loop, while simultaneous evaluation controls task variation inside the simulation.
+
+## Limitations
+
+- No CUDA workloads or physical devices are scheduled; execution is a cost model over generated tasks.
+- Energy uses fixed 50 W GPU and 30 W CPU assumptions, and price uses a fixed electricity rate.
+- Oracle optimality is bounded by grid resolution and model assumptions.
+- A very large log file is committed.
+- Tests are not CI-gated.
+
+## Best portfolio story
+
+Describe this as a **heterogeneous scheduling simulator and experimental service**, not a production GPU scheduler. Show regret versus Oracle and sensitivity to cost-model parameters rather than absolute milliseconds.
+
+## Repository actions
+
+1. Rename marketing text from "real-time scheduler" to "real-time scheduling simulator" where needed.
+2. Add CI and remove generated logs.
+3. Publish regret, convergence and sensitivity studies.
+4. Add an optional real benchmark adapter to collect CPU/GPU timing and power data.
+
+## Short copy
+
+**Card:** A live heterogeneous-compute scheduling simulator comparing heuristics, Random Forest and DQN policies against a brute-force Oracle, with online retraining and WebSocket observability.
+# FamineSight — Work Review
+
+> Evidence basis: public repository history and tree were inspected on 29 September 2026, selecting the newest substantive branch rather than assuming the default branch was authoritative. Uploaded work-context documents were treated as detailed evidence and corrected against newer public branches where available. Claims below intentionally distinguish implemented code, measured results, stated intentions, and unsupported assertions.
+
+## Verdict
+
+An ambitious humanitarian ML pipeline with unusually broad data integration and a full API/dashboard surface. It is currently a **research prototype**, not production-ready: the repository's own audit identifies startup, model-path and feature-dimension defects that can prevent or invalidate inference.
+
+## Scale and ownership
+
+- Branch: `main`, head `ed9ffef`; eight commits, all under Anurag's GitHub identity.
+- 102 tracked files: 55 Python files, five notebooks, seventeen PNG figures, seven test-related paths, Docker development configuration and a full report.
+- No CI workflow is present.
+
+## Work performed
+
+- Created fetchers for IPC, ACLED, WFP, CHIRPS, NDVI, UNHCR, Somalia shapefiles and FSNAU-related mortality inputs.
+- Built preprocessing, Random Forest/XGBoost classification, K-Means/HDBSCAN clustering, association mining and anomaly detection.
+- Added FastAPI routes, Pydantic schemas, API-key security, model registry and a Streamlit dashboard.
+- Added a hybrid Ollama/Groq narrative layer with guardrails and local-first configuration.
+- Packaged data sourcing, notebooks, figures, a LaTeX/PDF research report and Docker-based development deployment.
+- Included synthetic-data fallback for development when credentials are unavailable.
+
+## Strongest evidence
+
+The project connects data sourcing, modeling, unsupervised analysis, API serving, narrative generation and reporting in one domain-specific workflow. It also preserves an internal audit rather than hiding known breakage, which is useful evidence of self-review.
+
+## Critical limitations
+
+The committed audit reports several material issues:
+
+- Backend model-path mismatches and a missing XGBoost artifact can block startup.
+- Prediction request features, scaler dimensions and model dimensions disagree.
+- Some expected clustering, anomaly and association result files are never serialized as the registry expects.
+- A false-negative computation uses the wrong confusion-matrix index, a particularly serious issue in a humanitarian risk setting.
+- The README's "production-ready" label conflicts with the audit and should be removed immediately.
+- Synthetic fallback must never be mixed with real humanitarian conclusions; provenance must be explicit in every output.
+
+## Best portfolio story
+
+Present this as an **audited humanitarian forecasting research prototype** that exposed the integration difficulty of combining sparse, heterogeneous sources—not as a deployed early-warning product.
+
+## Repository actions
+
+1. Resolve every critical audit item before adding features.
+2. Create one canonical feature contract shared by training, serialization and inference.
+3. Add temporal/geographic validation, leakage tests, uncertainty and calibration.
+4. Stamp every model/result with source provenance and clearly label synthetic runs.
+5. Add CI and an end-to-end smoke test from fetch fixture through API response.
+6. Add an ethics/limitations page covering harm from false positives and false negatives.
+
+## Short copy
+
+**Card:** An audited humanitarian-ML prototype combining conflict, food-price, weather, vegetation, displacement and food-security data into predictive, clustering and anomaly-analysis workflows.
+# Heatwaves Reproduction — Work Review
+
+> Evidence basis: public repository history and tree were inspected on 29 September 2026, selecting the newest substantive branch rather than assuming the default branch was authoritative. Uploaded work-context documents were treated as detailed evidence and corrected against newer public branches where available. Claims below intentionally distinguish implemented code, measured results, stated intentions, and unsupported assertions.
+
+## Verdict
+
+A credible computational-reproducibility project and a useful counterweight to the AI systems work. It demonstrates disciplined statistical reproduction, transparent mismatch reporting and correction of methodology rather than building a new predictive product.
+
+## Branch and ownership
+
+- Review branch: `repro-revisions`, head `a57d18b`, newer and more complete than `main` and `dev`.
+- Fourteen commits under Anurag's GitHub identity.
+- R-based eight-stage pipeline with 64 tracked files, 18 Markdown documents, generated figures and outputs.
+
+## Work performed
+
+- Reproduced a 42-year, five-site Cabernet Sauvignon heatwave analysis.
+- Implemented data cleaning, growing-degree-day phenology, weather-feature engineering, Ward.D2 hierarchical clustering, Random Forest validation, mixed-effects modeling, Tukey post-hoc analysis, figures and an automated verification report.
+- Refactored shared R utilities and standardized terminology and graphics.
+- Switched to unconditional linear mixed models with block-level random intercepts to align with the source methodology.
+
+## Results preserved by the project
+
+The README reports 33 of 35 automated checks passing (94%), with reproduced estimates including a -12.94-day C1-versus-C3 harvest shift, approximately 36% C2-versus-C3 yield loss and +94.2% malic acid for C1 versus C3. The Random Forest topological error rate is 6.98% versus the paper's 1.35%, which is explicitly shown as a mismatch rather than hidden.
+
+## Strongest evidence
+
+The best signal is transparent divergence: cluster sizes and RF TER do not perfectly match the source, and the repository records those differences. The revision history also shows terminology and methodological corrections rather than preserving an initially convenient analysis.
+
+## Limitations
+
+- It is a reproduction of another study; distinguish original engineering/statistical work from the paper's scientific contribution.
+- Verification tests are analytical checks, not conventional unit tests, and no CI runs them automatically.
+- Generalizability inherits the source study's limited geography and domain.
+- Every headline result should link to its generated artifact and source-paper target.
+
+## Repository actions
+
+1. Add CI that restores dependencies, runs all eight stages and verifies 33/35 or an intentionally updated threshold.
+2. Pin the exact data DOI/version and R package lockfile.
+3. Add a reproducibility table explaining each two failed checks.
+4. Create a one-page visual explaining target, reproduced value and reason for divergence.
+
+## Short copy
+
+**Card:** A transparent R reproduction of a 42-year heatwave-and-viticulture study, with an automated 35-check verification framework and explicit reporting of matches and divergences.
+# ExecuTorch Contribution — Work Review
+
+> Evidence basis: public repository history and tree were inspected on 29 September 2026, selecting the newest substantive branch rather than assuming the default branch was authoritative. Uploaded work-context documents were treated as detailed evidence and corrected against newer public branches where available. Claims below intentionally distinguish implemented code, measured results, stated intentions, and unsupported assertions.
+
+## Verdict
+
+This is a narrow but unusually high-value open-source contribution. It demonstrates root-cause debugging in a production on-device ML runtime, controlled validation on desktop and physical mobile hardware, and a minimal C++ fix.
+
+## Branch and ownership
+
+- Repository is a fork of PyTorch ExecuTorch; do not present it as an Anurag-authored repository.
+- Contribution branch: `fix-maxpool2d-backward-zero-init`, head `08de8bab5` (15 September 2026).
+- Anurag authored two commits on that branch: the functional fix `efc8221` and a review-requested comment cleanup.
+
+## Work performed
+
+- Diagnosed that `max_pool2d_with_indices_backward` scatter-added only into argmax positions while recycled arena memory left all other positions stale.
+- Compared the implementation with ATen, where the corresponding destination is zeroed before accumulation.
+- Added a zero-initialization before the portable kernel's accumulation.
+- Isolated behavior with identical flags and a single-file change.
+- Tested a small Conv2d→MaxPool2d→Linear model and five unaffected model controls.
+- Validated on macOS arm64 and a Snapdragon 845 handset.
+
+## Evidence recorded in the commit
+
+- Before the fix, the small CNN produced 291 NaN steps out of 300; after it, loss moved from 2.309544 to 0.003952 with no NaNs.
+- A larger ResNet-18 silently failed to converge without necessarily producing NaNs, showing why the defect was dangerous.
+- The five non-affected controls retained byte-identical loss curves.
+- Recorded latency overhead was +0.06% in the reported setup.
+- The commit references upstream issue `#21686`; verify final PR/merge status before claiming it was merged upstream.
+
+## Best portfolio story
+
+This is the strongest compact debugging story: a FedLearn mobile-training failure led below application code into a memory-reuse bug in the runtime kernel. The fix was not just plausible; it was bounded with affected and unaffected controls across two hardware environments.
+
+## Safe wording
+
+"Diagnosed and prepared a fix for an ExecuTorch max-pooling backward bug that reused stale gradient memory; validated the correction on macOS arm64 and a Snapdragon 845 handset with affected and negative-control models."
+
+Only say "contributed upstream" or "merged" after verifying the PR's final status.
+
+## Repository actions
+
+1. Link the upstream issue and PR directly from the portfolio case study.
+2. Show a tiny before/after loss plot and the nine-line patch.
+3. Keep the story under FedLearn/Open Source rather than listing the fork as a standalone product.
+# dART — Work Review
+
+> Evidence basis: public repository history and tree were inspected on 29 September 2026, selecting the newest substantive branch rather than assuming the default branch was authoritative. Uploaded work-context documents were treated as detailed evidence and corrected against newer public branches where available. Claims below intentionally distinguish implemented code, measured results, stated intentions, and unsupported assertions.
+
+## Verdict
+
+A small but conceptually distinctive Scala/Akka experiment implementing ART-1 as an asynchronous actor system. It is useful for demonstrating concurrency and neural-algorithm breadth, but it is an early research prototype rather than a finished benchmark study.
+
+## Scale and ownership
+
+- Branch: `main`, head `4276544`.
+- Two commits, both authored by Anurag; 15 Scala files, one NumPy benchmark file and two Scala test files.
+
+## Work performed
+
+- Implemented shunting-neuron components, inhibitory fields, F1/F2 layers, orienting subsystem and ART network coordination.
+- Modeled components as Akka actors communicating asynchronously.
+- Added a transaction manager, stability tests, console rendering and simple demonstrations.
+- Added a NumPy ART-1 benchmark as a conventional comparison path.
+
+## Strongest idea
+
+The project asks whether actor semantics can represent neural dynamics and address asynchronous updates, rather than implementing another tensor model. That intersection of distributed systems and neural computation makes it memorable.
+
+## Limitations
+
+- Optimization/benchmarking is marked incomplete in the README.
+- No committed benchmark results establish advantages over NumPy/PyTorch.
+- Very short development history and only two test files.
+- No CI or polished visual demonstration.
+
+## Repository actions
+
+1. Finish a controlled actor-versus-NumPy benchmark over network size and pattern count.
+2. Define correctness invariants and add tests for vigilance, resonance and category stability.
+3. Add a sequence diagram or animated-but-accessible trace of actor messages.
+
+## Short copy
+
+**Card:** An experimental ART-1 neural network modeled as cooperating Scala/Akka actors, exploring asynchronous message passing as an alternative to synchronized tensor execution.
