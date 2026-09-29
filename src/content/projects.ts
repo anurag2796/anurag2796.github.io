@@ -22,12 +22,19 @@ export const projects: Project[] = [
       'Closed security defects through numbered tickets and regression tests, including authorization, token-boundary and resource-exhaustion issues.'
     ],
     architecture: 'Seven-surface federated-learning platform spanning Spring Boot, PyTorch/gRPC, React, Electron, Docker and React Native/C++.',
-    decisions: [],
+    decisions: [
+      { decision: 'Custom FL core instead of Flower', rationale: 'Needed tight control over custom strategies like DeComFL and in-process simulator sharing identical objects.', tradeoff: 'Increased maintenance burden over delegating FL semantics to an existing framework.' },
+      { decision: 'gRPC over HTTP', rationale: 'Enables deterministic safetensors transfer with versioning and chunk hashes.', tradeoff: 'Harder to inspect raw traffic compared to simple REST endpoints.' },
+      { decision: 'Spring Boot orchestrator', rationale: 'Provides robust multi-tenant access control, cookie/keychain auth, and database migration tooling out of the box.', tradeoff: 'Introduces a Java service dependency in an otherwise Python/JS-heavy ecosystem.' }
+    ],
     evaluation: 'Framework equivalence checks, reproducible harnesses, physical-device runs, CI gates, cross-language golden contracts, security regression tests and preserved negative results.',
     evidence: [
       { label: 'Surfaces', value: '7', kind: 'implemented', caveat: 'Requires scope' },
       { label: 'Simulator Clients', value: '5000', kind: 'measured', caveat: 'Simulator capacity, not real distributed deployment' },
-      { label: 'DP Utility', value: 'Collapsed', kind: 'measured', caveat: 'Negative result at tested realistic cohort sizes' }
+      { label: 'DP Utility', value: 'Collapsed', kind: 'measured', caveat: 'Negative result at tested realistic cohort sizes' },
+      { label: 'Commits', value: '882 commits (828 by Anurag)', kind: 'measured' },
+      { label: 'RDP Accountant', value: 'RDP vs Opacus 154 sampling orders', kind: 'measured' },
+      { label: 'Validation', value: 'Cross-validated against Flower at float32 equivalence', kind: 'measured' }
     ],
     limitations: [
       'DP utility collapsed at realistic cohort sizes',
@@ -35,8 +42,16 @@ export const projects: Project[] = [
       'Simulator capacity does not equal real distributed deployment capacity',
       'Federation-over-Text is not validated (no LLM has run through its backend)'
     ],
-    lessons: [],
-    nextSteps: []
+    lessons: [
+      'DP utility collapse at tested realistic cohort sizes is a valuable negative result to preserve.',
+      'Tuning reversal: a zeroth-order-versus-first-order conclusion was reversed after tuning both arms properly.',
+      'Cross-validation methodology against frameworks like Flower at float32 equivalence builds strong confidence.'
+    ],
+    nextSteps: [
+      'Enforce TLS by default across all gRPC transport deployments.',
+      'Validate Federation-over-Text by running an actual LLM through the backend.',
+      'Expand real distributed deployment capacity testing beyond simulator limits.'
+    ]
   },
   {
     slug: 'tiger-research-buddy',
@@ -58,7 +73,10 @@ export const projects: Project[] = [
       'Treated NVIDIA Jetson Orin as a first-class deployment target, adding hardware-aware processing, CUDA-library setup, profiles, path handling and a deployment playbook.'
     ],
     architecture: 'Hybrid RAG combining vector retrieval and knowledge-graph traversal, VLM-assisted document extraction, edge local inference.',
-    decisions: [],
+    decisions: [
+      { decision: 'Jetson Orin target', rationale: 'Proves adaptation to a constrained edge environment for local-first discovery.', tradeoff: 'Requires hardware-aware processing and CUDA-library setup not needed for cloud deployments.' },
+      { decision: 'Hybrid RAG over pure vector', rationale: 'Combining vector retrieval with knowledge-graph traversal allows structural connection and verifiable retrieval.', tradeoff: 'Higher complexity in ingestion and maintaining both graph and vector indexes.' }
+    ],
     evaluation: 'Operational loop with failure documentation, classification, and regression tests. Successfully tested on constrained edge environment (Jetson Orin).',
     evidence: [
       { label: 'Crawling Pipeline', value: 'RIT-focused research crawling', kind: 'implemented' },
@@ -70,8 +88,15 @@ export const projects: Project[] = [
       'Branches fragmented (valuable functionality stranded on unmerged agent branch)',
       'No CI'
     ],
-    lessons: [],
-    nextSteps: []
+    lessons: [
+      'Operational loop discipline (document failure, classify, fix, regression test) is crucial for complex ML pipelines.',
+      'Treating edge hardware as a first-class target requires dedicated profiles and deployment playbooks, not just an arm64 build.'
+    ],
+    nextSteps: [
+      'Reconcile dev branch with the Jules agent branch to unify conversational memory and hybrid retrieval.',
+      'Build a held-out evaluation set for faculty lookup and multi-hop graph questions to compute MRR/NDCG.',
+      'Add CI and one-command demo data, and move datasets out of Git.'
+    ]
   },
   {
     slug: 'leafmd',
@@ -296,18 +321,29 @@ export const projects: Project[] = [
       'Tested a small Conv2d→MaxPool2d→Linear model and five unaffected model controls.'
     ],
     architecture: 'Single-file C++ runtime kernel patch.',
-    decisions: [],
+    decisions: [
+      { decision: 'Zero-initialization of arena memory', rationale: 'Required to prevent accumulating into stale memory during max-pool backward passes.', tradeoff: 'Adds a +0.06% latency overhead to the kernel execution.' }
+    ],
     evaluation: 'Loss on test CNN moved from 2.309544 to 0.003952 with no NaNs. Validated on macOS arm64 and Snapdragon 845.',
     evidence: [
       { label: 'Platform validation', value: 'macOS arm64 and Snapdragon 845', kind: 'implemented' },
-      { label: 'Latency overhead', value: '+0.06%', kind: 'measured' }
+      { label: 'Latency overhead', value: '+0.06%', kind: 'measured' },
+      { label: 'NaN Elimination', value: '291 NaN steps → 0', kind: 'measured' },
+      { label: 'Loss Improvement', value: 'Loss 2.309544 → 0.003952', kind: 'measured' },
+      { label: 'Fix Size', value: '9-line fix', kind: 'scope' }
     ],
     limitations: [
       'Fork contribution',
       'Prepared upstream fix, verify merge status (#21686)'
     ],
-    lessons: [],
-    nextSteps: []
+    lessons: [
+      'Zero-initialization patterns in C++ kernels are critical when recycling arena memory across operations.',
+      'Testing across hardware targets (macOS arm64 and Snapdragon 845) is necessary to ensure portable kernel correctness.'
+    ],
+    nextSteps: [
+      'Verify the final PR/merge status of upstream issue #21686.',
+      'Include a tiny before/after loss plot and the nine-line patch in the portfolio case study.'
+    ]
   },
   {
     slug: 'dart',

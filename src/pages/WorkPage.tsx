@@ -18,7 +18,7 @@ export function WorkPage() {
     <div className="mx-auto max-w-3xl px-6 py-16">
       <Seo
         title="Work"
-        description="Portfolio of AI/ML, federated learning, and systems engineering projects by Anurag Pandey."
+        description="Portfolio of AI/ML, federated learning, and systems engineering projects by Anurag Lnu."
         path="/work"
       />
       <h1

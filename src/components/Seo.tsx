@@ -8,7 +8,7 @@ interface SeoProps {
   jsonLd?: Record<string, unknown>;
 }
 
-const SITE_NAME = 'Anurag Pandey';
+const SITE_NAME = 'Anurag Lnu';
 const BASE_URL = 'https://anurag2796.github.io';
 
 export function Seo({ title, description, path = '/', type = 'website', jsonLd }: SeoProps) {
@@ -47,7 +47,7 @@ export function Seo({ title, description, path = '/', type = 'website', jsonLd }
 export const PERSON_SCHEMA = {
   '@context': 'https://schema.org',
   '@type': 'Person',
-  name: 'Anurag Pandey',
+  name: 'Anurag Lnu',
   url: BASE_URL,
   jobTitle: 'AI Systems Engineer & Federated Learning Researcher',
   alumniOf: [
@@ -76,7 +76,7 @@ export function projectSchema(p: {
     programmingLanguage: p.technologies,
     author: {
       '@type': 'Person',
-      name: 'Anurag Pandey',
+      name: 'Anurag Lnu',
     },
   };
 }

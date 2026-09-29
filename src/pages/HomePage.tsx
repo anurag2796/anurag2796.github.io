@@ -19,7 +19,7 @@ export function HomePage() {
   return (
     <div className="px-6">
       <Seo
-        title="Anurag Pandey — AI Systems Engineer & Federated Learning Researcher"
+        title="Anurag Lnu — AI Systems Engineer & Federated Learning Researcher"
         description="AI systems engineer building measurable, privacy-aware systems from distributed backends to edge devices. Federated learning, local RAG, on-device training, computer vision."
         jsonLd={PERSON_SCHEMA}
       />

@@ -84,7 +84,7 @@ export function Navigation() {
           className="font-display text-lg font-bold tracking-tight"
           style={{ color: 'var(--text)' }}
         >
-          Anurag Pandey
+          Anurag Lnu
         </Link>
 
         {/* Desktop nav */}

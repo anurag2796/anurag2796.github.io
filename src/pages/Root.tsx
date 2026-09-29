@@ -28,7 +28,7 @@ export function Root() {
         style={{ borderColor: 'var(--border-custom)', color: 'var(--muted-custom)' }}
       >
         <div className="mx-auto max-w-5xl px-6">
-          <p>&copy; {new Date().getFullYear()} Anurag Pandey. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Anurag Lnu. All rights reserved.</p>
         </div>
       </footer>
     </>

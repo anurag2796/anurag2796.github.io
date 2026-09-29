@@ -5,7 +5,7 @@ export function WritingPage() {
     <div className="mx-auto max-w-3xl px-6 py-16">
       <Seo
         title="Writing"
-        description="Technical notes, case-study essays, and research write-ups by Anurag Pandey."
+        description="Technical notes, case-study essays, and research write-ups by Anurag Lnu."
         path="/writing"
       />
       <h1

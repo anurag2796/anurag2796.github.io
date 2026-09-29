@@ -5,7 +5,7 @@ export function AboutPage() {
     <div className="mx-auto max-w-3xl px-6 py-16">
       <Seo
         title="About"
-        description="Anurag Pandey — AI systems engineer and federated-learning researcher. Education, background, and contact information."
+        description="Anurag Lnu — AI systems engineer and federated-learning researcher. Education, background, and contact information."
         path="/about"
         jsonLd={PERSON_SCHEMA}
       />
@@ -18,7 +18,7 @@ export function AboutPage() {
 
       <div className="prose-editorial">
         <p style={{ color: 'var(--muted-custom)' }}>
-          I'm <strong style={{ color: 'var(--text)' }}>Anurag Pandey</strong>,
+          I'm <strong style={{ color: 'var(--text)' }}>Anurag Lnu</strong>,
           an AI systems engineer and federated-learning researcher based in
           Rochester, NY. I build privacy-aware AI systems that connect research
           algorithms to distributed infrastructure and edge devices.

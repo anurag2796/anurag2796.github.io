@@ -6,6 +6,7 @@ import { Seo, projectSchema } from '../components/Seo';
 import { ArchitectureExplorer } from '../components/ArchitectureExplorer';
 import { ExperimentTimeline } from '../components/ExperimentTimeline';
 import { ExecuTorchDebugger } from '../components/ExecuTorchDebugger';
+import { HeatwavesReproduction } from '../components/HeatwavesReproduction';
 
 /* ── Evidence Card with expandable drawer ─────────────────────────── */
 function EvidenceCard({ evidence }: { evidence: Evidence }) {
@@ -270,6 +271,15 @@ export function CaseStudyPage() {
               Bug Analysis &amp; Fix
             </h2>
             <ExecuTorchDebugger />
+          </section>
+        )}
+
+        {project.slug === 'heatwaves-reproduction' && (
+          <section>
+            <h2 className="text-xl font-semibold mb-4" style={{ color: 'var(--text)' }}>
+              Reproduction Verification
+            </h2>
+            <HeatwavesReproduction />
           </section>
         )}
 
