@@ -5,24 +5,50 @@ export const experiences: Experience[] = [
     company: 'EY',
     role: 'Senior Technology Consultant',
     period: '2022–2024',
-    description: 'Worked across a real-time fraud-screening pipeline and owned three services—persistence, core enrichment and additional enrichment—while the platform expanded from one payment rail to five. Implemented Redis caching that reduced end-to-end SLA from 5,000 ms to under 500 ms, automated triage that reduced manual review time by 75%, and supported production delivery through Scala/Java, Kafka, MQ, Redis and Jenkins.'
-  },
-  {
-    company: 'BlackRock',
-    role: 'Engagement',
-    period: '2022–2024',
-    description: 'Validated a Java/Spark portfolio-management re-architecture against its legacy baseline across hierarchical portfolio structures, identifying correctness gaps and data-quality differences before migration.'
+    clients: [
+      {
+        name: 'Morgan Stanley',
+        project: 'Fraud Hub',
+        bullets: [
+          'Worked across the real-time transaction-screening pipeline and owned three services: persistence, core enricher, and additional enricher.',
+          'Supported platform expansion from one payment rail to five.',
+          'Implemented Redis caching that reduced end-to-end SLA from 5,000 ms to under 500 ms.',
+          'Automated triage, reducing manual review time by 75%.',
+          'Handled production delivery, support, design work, code review, and mentoring using Scala/Java, Kafka, MQ, Redis, and Jenkins.'
+        ]
+      },
+      {
+        name: 'BlackRock',
+        project: 'Portfolio Management',
+        bullets: [
+          'Validated a Java/Spark re-architecture against the legacy baseline across nested hierarchical portfolios.',
+          'Identified correctness gaps, data-quality differences, and regressions before migration.'
+        ]
+      }
+    ]
   },
   {
     company: 'TCS',
     role: 'Software Engineer',
     period: '2019–2022',
-    description: 'Built and operated Spring Boot services for a USAA consumer-lending decision pipeline, using Kafka, MongoDB/MySQL, Docker/OpenShift, Prometheus, Grafana and UrbanCode Deploy. Supported more than one million daily transactions at 99.9% uptime and contributed RCA-driven fixes associated with a 35% MTTR reduction.'
+    clients: [
+      {
+        name: 'USAA',
+        project: 'Consumer Lending Decision Pipeline',
+        bullets: [
+          'Built and operated Spring Boot services using Kafka, MongoDB/MySQL, Docker/OpenShift, Prometheus, and Grafana.',
+          'Managed CI/CD via UrbanCode Deploy and performed on-call production support.',
+          'Supported over one million daily transactions at 99.9% uptime and contributed RCA-driven fixes associated with a 35% MTTR reduction.'
+        ]
+      }
+    ]
   },
   {
     company: 'Infosys',
     role: 'Intern',
     period: '2019',
-    description: 'Adapted a speech-to-text proof of concept with phrase hints for domain-specific vocabulary and rare terms.'
+    bullets: [
+      'Adapted a speech-to-text proof of concept with phrase hints for domain-specific vocabulary and rare terms.'
+    ]
   }
 ];

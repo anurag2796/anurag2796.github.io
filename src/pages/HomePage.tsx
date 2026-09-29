@@ -24,7 +24,7 @@ export function HomePage() {
         jsonLd={PERSON_SCHEMA}
       />
       {/* ── HERO ───────────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-3xl py-20 md:py-28">
+      <section className="mx-auto max-w-5xl py-20 md:py-28">
         <p
           className="font-mono text-sm mb-5"
           style={{ color: 'var(--muted-custom)' }}
@@ -106,10 +106,10 @@ export function HomePage() {
 
       {/* ── PROOF STRIP ────────────────────────────────────────────────── */}
       <section
-        className="mx-auto max-w-3xl border-y py-8"
+        className="mx-auto max-w-5xl border-y py-8"
         style={{ borderColor: 'var(--border-custom)' }}
       >
-        <ul className="grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2" style={{ color: 'var(--text)' }}>
+        <ul className="grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4" style={{ color: 'var(--text)' }}>
           {[
             { text: 'Primary architect of a seven-surface FL platform', link: '/work/fedlearn-platform' },
             { text: 'Benchmarked across Apple Silicon, NVIDIA/x86, Jetson ARM64 and Android', link: '/work/fedlearn-platform' },
@@ -126,150 +126,202 @@ export function HomePage() {
         </ul>
       </section>
 
-      {/* ── SELECTED WORK ──────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-3xl py-20">
-        <h2
-          className="font-display text-2xl font-semibold mb-10"
-          style={{ color: 'var(--text)' }}
-        >
-          Selected Work
-        </h2>
+      {/* ── SPLIT SECTION: EXPERIENCE & SELECTED WORK ──────────────────── */}
+      <section className="mx-auto max-w-5xl py-20">
+        <div className="grid grid-cols-1 gap-16 lg:grid-cols-12 lg:gap-12">
+          
+          {/* LEFT: Experience Timeline */}
+          <div className="lg:col-span-5">
+            <div className="sticky top-12">
+              <h2
+                className="font-display text-2xl font-semibold mb-10"
+                style={{ color: 'var(--text)' }}
+              >
+                Experience
+              </h2>
 
-        <div className="grid gap-6">
-          {featured.map((project, i) => (
-            <Link
-              key={project.slug}
-              to={`/work/${project.slug}`}
-              className={`project-card-link ${i === 0 ? 'sm:p-8' : ''}`}
-            >
-              <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
-                <h3
-                  className={`font-display font-semibold ${i === 0 ? 'text-xl' : 'text-base'}`}
-                  style={{ color: 'var(--text)' }}
-                >
-                  {project.title}
-                </h3>
-                <span className="scope-badge">{project.scope[0]}</span>
-              </div>
-
-              <p className="text-sm mb-3" style={{ color: 'var(--muted-custom)' }}>
-                {project.oneLine}
-              </p>
-
-              <p className="text-sm mb-4" style={{ color: 'var(--muted-custom)' }}>
-                <strong style={{ color: 'var(--text)' }}>Role:</strong> {project.role}
-              </p>
-
-              {/* One evidence item */}
-              {project.evidence[0] && (
-                <div
-                  className="mb-4 rounded px-3 py-2 text-sm"
-                  style={{ background: 'var(--surface)', border: '1px solid var(--border-custom)' }}
-                >
-                  <span className="font-medium" style={{ color: 'var(--text)' }}>
-                    {project.evidence[0].label}:{' '}
-                  </span>
-                  <span style={{ color: 'var(--accent-teal)' }}>{project.evidence[0].value}</span>
-                  {project.evidence[0].caveat && (
-                    <span className="ml-1 italic" style={{ color: 'var(--muted-custom)' }}>
-                      ({project.evidence[0].caveat})
-                    </span>
-                  )}
+              <div className="space-y-10">
+                {/* RIT Research */}
+                <div className="relative border-l-2 pl-6" style={{ borderColor: 'var(--border-custom)' }}>
+                  <div
+                    className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full"
+                    style={{ background: 'var(--accent-teal)' }}
+                  />
+                  <h3 className="font-medium text-base" style={{ color: 'var(--text)' }}>
+                    RIT — Research Assistant
+                  </h3>
+                  <p className="font-mono text-xs mt-1 mb-3" style={{ color: 'var(--muted-custom)' }}>
+                    Aug 2024 – Present
+                  </p>
+                  <p className="text-sm leading-relaxed" style={{ color: 'var(--muted-custom)' }}>
+                    Primary architect of the FedLearn Platform. Designing and implementing custom FL algorithms, privacy mechanisms, and reproducible benchmark infrastructure.
+                  </p>
                 </div>
-              )}
 
-              {/* Tech tags (max 5) */}
-              <div className="mt-auto flex flex-wrap gap-1.5">
-                {project.technologies.slice(0, 5).map((tech) => (
-                  <span key={tech} className="tech-tag">{tech}</span>
+                {experiences.map((exp) => (
+                  <div
+                    key={`${exp.company}-${exp.role}`}
+                    className="relative border-l-2 pl-6"
+                    style={{ borderColor: 'var(--border-custom)' }}
+                  >
+                    <div
+                      className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full"
+                      style={{ background: 'var(--border-custom)' }}
+                    />
+                    <h3 className="font-medium text-base" style={{ color: 'var(--text)' }}>
+                      {exp.company} — {exp.role}
+                    </h3>
+                    <p className="font-mono text-xs mt-1 mb-3" style={{ color: 'var(--muted-custom)' }}>
+                      {exp.period}
+                    </p>
+                    
+                    {/* Render top-level bullets if any */}
+                    {exp.bullets && exp.bullets.length > 0 && (
+                      <ul className="list-disc pl-4 text-sm space-y-1.5 mb-4" style={{ color: 'var(--muted-custom)' }}>
+                        {exp.bullets.map((b, i) => <li key={i}>{b}</li>)}
+                      </ul>
+                    )}
+
+                    {/* Render nested clients for homepage (concise) */}
+                    {exp.clients && exp.clients.length > 0 && (
+                      <div className="space-y-4">
+                        {exp.clients.map((client) => (
+                          <div key={client.name}>
+                            <h4 className="font-medium text-sm mb-1" style={{ color: 'var(--text)' }}>
+                              {client.name} <span style={{ color: 'var(--muted-custom)' }}>— {client.project}</span>
+                            </h4>
+                            <ul className="list-disc pl-4 text-sm space-y-1.5" style={{ color: 'var(--muted-custom)' }}>
+                              {client.bullets.map((b, i) => <li key={i}>{b}</li>)}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 ))}
               </div>
-            </Link>
-          ))}
-        </div>
-      </section>
 
-      {/* ── RESEARCH FOCUS ─────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-3xl py-16">
-        <h2
-          className="font-display text-2xl font-semibold mb-8"
-          style={{ color: 'var(--text)' }}
-        >
-          Research Focus
-        </h2>
+              {/* View full experience link */}
+              <div className="mt-8 border-l-2 pl-6" style={{ borderColor: 'transparent' }}>
+                 <Link to="/experience" className="text-sm font-medium underline underline-offset-4" style={{ color: 'var(--accent-teal)' }}>
+                   Read detailed experience →
+                 </Link>
+              </div>
+            </div>
+          </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          {[
-            'Federated optimization and system correctness',
-            'Privacy, robust aggregation and threat modeling',
-            'On-device and heterogeneous training',
-            'Reproducible empirical methodology and negative results',
-          ].map((theme) => (
-            <div
-              key={theme}
-              className="rounded-md p-5"
-              style={{
-                background: 'var(--surface)',
-                border: '1px solid var(--border-custom)',
-              }}
+          {/* RIGHT: Selected Work & Research */}
+          <div className="lg:col-span-7">
+            <h2
+              className="font-display text-2xl font-semibold mb-10"
+              style={{ color: 'var(--text)' }}
             >
-              <p className="text-sm font-medium" style={{ color: 'var(--text)' }}>
-                {theme}
+              Selected Work
+            </h2>
+
+            <div className="grid gap-6">
+              {featured.map((project, i) => (
+                <Link
+                  key={project.slug}
+                  to={`/work/${project.slug}`}
+                  className={`project-card-link ${i === 0 ? 'sm:p-8' : ''}`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
+                    <h3
+                      className={`font-display font-semibold ${i === 0 ? 'text-xl' : 'text-base'}`}
+                      style={{ color: 'var(--text)' }}
+                    >
+                      {project.title}
+                    </h3>
+                    <span className="scope-badge">{project.scope[0]}</span>
+                  </div>
+
+                  <p className="text-sm mb-3" style={{ color: 'var(--muted-custom)' }}>
+                    {project.oneLine}
+                  </p>
+
+                  <p className="text-sm mb-4" style={{ color: 'var(--muted-custom)' }}>
+                    <strong style={{ color: 'var(--text)' }}>Role:</strong> {project.role}
+                  </p>
+
+                  {/* One evidence item */}
+                  {project.evidence[0] && (
+                    <div
+                      className="mb-4 rounded px-3 py-2 text-sm"
+                      style={{ background: 'var(--surface)', border: '1px solid var(--border-custom)' }}
+                    >
+                      <span className="font-medium" style={{ color: 'var(--text)' }}>
+                        {project.evidence[0].label}:{' '}
+                      </span>
+                      <span style={{ color: 'var(--accent-teal)' }}>{project.evidence[0].value}</span>
+                      {project.evidence[0].caveat && (
+                        <span className="ml-1 italic" style={{ color: 'var(--muted-custom)' }}>
+                          ({project.evidence[0].caveat})
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Tech tags (max 5) */}
+                  <div className="mt-auto flex flex-wrap gap-1.5">
+                    {project.technologies.slice(0, 5).map((tech) => (
+                      <span key={tech} className="tech-tag">{tech}</span>
+                    ))}
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            {/* RESEARCH FOCUS (Placed below Selected Work in the right column) */}
+            <div className="mt-20">
+              <h2
+                className="font-display text-2xl font-semibold mb-8"
+                style={{ color: 'var(--text)' }}
+              >
+                Research Focus
+              </h2>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[
+                  'Federated optimization and system correctness',
+                  'Privacy, robust aggregation and threat modeling',
+                  'On-device and heterogeneous training',
+                  'Reproducible empirical methodology and negative results',
+                ].map((theme) => (
+                  <div
+                    key={theme}
+                    className="rounded-md p-5"
+                    style={{
+                      background: 'var(--surface)',
+                      border: '1px solid var(--border-custom)',
+                    }}
+                  >
+                    <p className="text-sm font-medium" style={{ color: 'var(--text)' }}>
+                      {theme}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <p
+                className="mt-6 border-l-2 pl-4 py-1 text-sm italic"
+                style={{
+                  borderColor: 'var(--accent-teal)',
+                  color: 'var(--muted-custom)',
+                }}
+              >
+                In all my work, corrections and negative results are retained and
+                published rather than hidden. I believe honest documentation of failures
+                is essential for building trustworthy AI systems.
               </p>
             </div>
-          ))}
-        </div>
-
-        <p
-          className="mt-6 border-l-2 pl-4 py-1 text-sm italic"
-          style={{
-            borderColor: 'var(--accent-teal)',
-            color: 'var(--muted-custom)',
-          }}
-        >
-          In all my work, corrections and negative results are retained and
-          published rather than hidden. I believe honest documentation of failures
-          is essential for building trustworthy AI systems.
-        </p>
-      </section>
-
-      {/* ── INDUSTRY EXPERIENCE ────────────────────────────────────────── */}
-      <section className="mx-auto max-w-3xl py-16">
-        <h2
-          className="font-display text-2xl font-semibold mb-10"
-          style={{ color: 'var(--text)' }}
-        >
-          Industry Experience
-        </h2>
-
-        <div className="space-y-10">
-          {experiences.map((exp) => (
-            <div
-              key={`${exp.company}-${exp.role}`}
-              className="relative border-l-2 pl-6"
-              style={{ borderColor: 'var(--border-custom)' }}
-            >
-              <div
-                className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full"
-                style={{ background: 'var(--border-custom)' }}
-              />
-              <h3 className="font-medium" style={{ color: 'var(--text)' }}>
-                {exp.company} — {exp.role}
-              </h3>
-              <p className="font-mono text-xs mt-1 mb-3" style={{ color: 'var(--muted-custom)' }}>
-                {exp.period}
-              </p>
-              <p className="text-sm leading-relaxed" style={{ color: 'var(--muted-custom)' }}>
-                {exp.description}
-              </p>
-            </div>
-          ))}
+          </div>
         </div>
       </section>
 
       {/* ── CONTACT CTA ────────────────────────────────────────────────── */}
       <section
-        className="mx-auto max-w-3xl border-t py-16 text-center"
+        className="mx-auto max-w-5xl border-t py-16 text-center"
         style={{ borderColor: 'var(--border-custom)' }}
       >
         <h2

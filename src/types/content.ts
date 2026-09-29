@@ -37,5 +37,12 @@ export interface Experience {
   company: string;
   role: string;
   period: string;
-  description: string;
+  location?: string;
+  description?: string;
+  bullets?: string[];
+  clients?: {
+    name: string;
+    project: string;
+    bullets: string[];
+  }[];
 }

@@ -30,7 +30,7 @@ export function ExperiencePage() {
             {/* Timeline dot */}
             <div
               className="absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full"
-              style={{ background: 'var(--accent-teal)' }}
+              style={{ background: 'var(--text)' }}
             />
 
             <div className="flex flex-wrap items-baseline gap-3 mb-2">
@@ -46,9 +46,28 @@ export function ExperiencePage() {
               {exp.period}
             </p>
 
-            <p className="text-sm leading-relaxed" style={{ color: 'var(--muted-custom)', maxWidth: 'var(--prose-width)' }}>
-              {exp.description}
-            </p>
+            {/* Direct bullets if any */}
+            {exp.bullets && exp.bullets.length > 0 && (
+              <ul className="list-disc pl-4 text-sm space-y-2 mb-4" style={{ color: 'var(--muted-custom)' }}>
+                {exp.bullets.map((b, i) => <li key={i}>{b}</li>)}
+              </ul>
+            )}
+
+            {/* Nested client engagements */}
+            {exp.clients && exp.clients.length > 0 && (
+              <div className="mt-6 space-y-6">
+                {exp.clients.map((client) => (
+                  <div key={client.name}>
+                    <h3 className="font-medium text-sm mb-2" style={{ color: 'var(--text)' }}>
+                      {client.name} <span style={{ color: 'var(--muted-custom)' }}>— {client.project}</span>
+                    </h3>
+                    <ul className="list-disc pl-4 text-sm space-y-2" style={{ color: 'var(--muted-custom)' }}>
+                      {client.bullets.map((b, i) => <li key={i}>{b}</li>)}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         ))}
       </div>
