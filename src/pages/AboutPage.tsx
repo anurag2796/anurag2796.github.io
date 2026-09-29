@@ -96,6 +96,16 @@ export function AboutPage() {
             </a>
           </li>
           <li>
+            <strong style={{ color: 'var(--text)' }}>University:</strong>{' '}
+            <a
+              href="mailto:al5150@rit.edu"
+              className="underline underline-offset-2"
+              style={{ color: 'var(--accent-teal)' }}
+            >
+              al5150@rit.edu
+            </a>
+          </li>
+          <li>
             <strong style={{ color: 'var(--text)' }}>GitHub:</strong>{' '}
             <a
               href="https://github.com/anurag2796"
