@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { projects } from '../content/projects';
+import { Seo } from '../components/Seo';
 
 /** All unique scope values across projects */
 const ALL_FILTERS = ['All', ...new Set(projects.flatMap((p) => p.scope))];
@@ -15,6 +16,11 @@ export function WorkPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-16">
+      <Seo
+        title="Work"
+        description="Portfolio of AI/ML, federated learning, and systems engineering projects by Anurag Pandey."
+        path="/work"
+      />
       <h1
         className="font-display text-3xl font-bold tracking-tight mb-4"
         style={{ color: 'var(--text)' }}

@@ -1,8 +1,14 @@
 import { experiences } from '../content/experience';
+import { Seo } from '../components/Seo';
 
 export function ExperiencePage() {
   return (
     <div className="mx-auto max-w-3xl px-6 py-16">
+      <Seo
+        title="Experience"
+        description="Five years of industry software-engineering experience at EY, TCS, and Infosys, plus federated-learning research at RIT."
+        path="/experience"
+      />
       <h1
         className="font-display text-3xl font-bold tracking-tight mb-4"
         style={{ color: 'var(--text)' }}

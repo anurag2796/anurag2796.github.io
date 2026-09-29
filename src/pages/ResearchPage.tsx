@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { Seo } from '../components/Seo';
 
 const THEMES = [
   {
@@ -17,7 +18,7 @@ const THEMES = [
     title: 'On-Device & Heterogeneous Training',
     description:
       'Running native training on Apple Silicon, NVIDIA/x86, Jetson ARM64, and physical Android handsets via ExecuTorch. Diagnosing runtime kernel bugs that cause silent convergence failures on mobile hardware.',
-    projectLink: '/work/executorch-contribution',
+    projectLink: '/work/executorch-maxpool-fix',
   },
   {
     title: 'Reproducible Empirical Methodology & Negative Results',
@@ -30,6 +31,11 @@ const THEMES = [
 export function ResearchPage() {
   return (
     <div className="mx-auto max-w-3xl px-6 py-16">
+      <Seo
+        title="Research"
+        description="Research themes in federated learning, privacy-preserving computation, on-device training, and reproducible empirical methodology."
+        path="/research"
+      />
       <h1
         className="font-display text-3xl font-bold tracking-tight mb-4"
         style={{ color: 'var(--text)' }}

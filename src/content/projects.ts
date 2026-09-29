@@ -277,7 +277,7 @@ export const projects: Project[] = [
     nextSteps: []
   },
   {
-    slug: 'executorch-contribution',
+    slug: 'executorch-maxpool-fix',
     title: 'ExecuTorch Contribution',
     oneLine: 'Diagnosed and prepared a fix for an ExecuTorch max-pooling backward bug that reused stale gradient memory; validated the correction on macOS arm64 and a Snapdragon 845 handset.',
     role: 'Contributor',

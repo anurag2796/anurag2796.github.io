@@ -1,12 +1,13 @@
 import { Link } from 'react-router';
 import { projects } from '../content/projects';
 import { experiences } from '../content/experience';
+import { Seo, PERSON_SCHEMA } from '../components/Seo';
 
 /** The 6 homepage-featured projects in spec order */
 const FEATURED_SLUGS = [
   'fedlearn-platform',
   'tiger-research-buddy',
-  'executorch-contribution',
+  'executorch-maxpool-fix',
   'leafmd',
   'heatwaves-reproduction',
   'hybrid-ml-scheduler',
@@ -17,6 +18,11 @@ const featured = FEATURED_SLUGS.map((s) => projects.find((p) => p.slug === s)!);
 export function HomePage() {
   return (
     <div className="px-6">
+      <Seo
+        title="Anurag Pandey — AI Systems Engineer & Federated Learning Researcher"
+        description="AI systems engineer building measurable, privacy-aware systems from distributed backends to edge devices. Federated learning, local RAG, on-device training, computer vision."
+        jsonLd={PERSON_SCHEMA}
+      />
       {/* ── HERO ───────────────────────────────────────────────────────── */}
       <section className="mx-auto max-w-3xl py-20 md:py-28">
         <p

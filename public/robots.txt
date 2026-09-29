@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://anurag2796.github.io/sitemap.xml

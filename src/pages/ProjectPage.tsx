@@ -2,6 +2,10 @@ import { useParams, useNavigate, Link } from 'react-router';
 import { useState, useEffect } from 'react';
 import { projects } from '../content/projects';
 import type { Evidence } from '../types/content';
+import { Seo, projectSchema } from '../components/Seo';
+import { ArchitectureExplorer } from '../components/ArchitectureExplorer';
+import { ExperimentTimeline } from '../components/ExperimentTimeline';
+import { ExecuTorchDebugger } from '../components/ExecuTorchDebugger';
 
 /* ── Evidence Card with expandable drawer ─────────────────────────── */
 function EvidenceCard({ evidence }: { evidence: Evidence }) {
@@ -89,6 +93,18 @@ export function CaseStudyPage() {
 
   return (
     <article className="mx-auto max-w-3xl px-6 py-12 md:py-20">
+      <Seo
+        title={project.title}
+        description={project.oneLine}
+        path={`/work/${project.slug}`}
+        type="article"
+        jsonLd={projectSchema({
+          title: project.title,
+          description: project.oneLine,
+          repoUrl: project.repoUrl,
+          technologies: project.technologies,
+        })}
+      />
       {/* Back */}
       <button
         onClick={() => navigate(-1)}
@@ -229,6 +245,33 @@ export function CaseStudyPage() {
           </h2>
           <p style={{ color: 'var(--muted-custom)' }}>{project.architecture}</p>
         </section>
+
+        {/* ── Project-specific interactive features ──────────────── */}
+        {project.slug === 'fedlearn-platform' && (
+          <>
+            <section>
+              <h2 className="text-xl font-semibold mb-4" style={{ color: 'var(--text)' }}>
+                Platform Architecture
+              </h2>
+              <ArchitectureExplorer />
+            </section>
+            <section>
+              <h2 className="text-xl font-semibold mb-4" style={{ color: 'var(--text)' }}>
+                Research Timeline
+              </h2>
+              <ExperimentTimeline />
+            </section>
+          </>
+        )}
+
+        {project.slug === 'executorch-maxpool-fix' && (
+          <section>
+            <h2 className="text-xl font-semibold mb-4" style={{ color: 'var(--text)' }}>
+              Bug Analysis &amp; Fix
+            </h2>
+            <ExecuTorchDebugger />
+          </section>
+        )}
 
         {/* 5. Personal Contributions */}
         <section>
