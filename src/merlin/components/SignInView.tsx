@@ -1,0 +1,173 @@
+import { useState, type FormEvent } from "react";
+import { Label } from "@/components/ui/label";
+import { formatMerlinError, sendSignInOtp, verifySignInOtp } from "../api";
+
+interface SignInViewProps {
+  onBackToWaitlist: () => void;
+  onSignedIn: () => void;
+  initialError?: string | null;
+}
+
+export function SignInView({
+  onBackToWaitlist,
+  onSignedIn,
+  initialError = null,
+}: SignInViewProps) {
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [step, setStep] = useState<"email" | "otp">("email");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(initialError);
+  const [info, setInfo] = useState<string | null>(null);
+
+  async function handleSendEmail(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setInfo(null);
+
+    if (!email.trim()) {
+      setError("Please enter your email address.");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      await sendSignInOtp(email);
+      setStep("otp");
+      setInfo(
+        "Check your email. Open the link on this device, or type the 6-digit code here.",
+      );
+    } catch (err) {
+      setError(formatMerlinError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleVerifyCode(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    const cleaned = code.trim();
+    if (!cleaned) {
+      setError("Enter the 6-digit code from your email.");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      await verifySignInOtp(email, cleaned);
+      onSignedIn();
+    } catch (err) {
+      setError(formatMerlinError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="merlin-shell">
+      <div className="merlin-auth-wrap">
+        <header className="merlin-auth-head">
+          <p className="kicker">MERLIN</p>
+          <h1 className="merlin-h1">Member sign in</h1>
+          <p className="merlin-lead">
+            Sign in with the email address you were invited with.
+          </p>
+        </header>
+
+        <section className="merlin-card">
+          {step === "email" ? (
+            <form onSubmit={handleSendEmail} className="merlin-form" noValidate>
+              <div className="merlin-field">
+                <Label htmlFor="signin-email" className="merlin-label">
+                  Email
+                </Label>
+                <input
+                  id="signin-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  className="merlin-input"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={busy}
+                  placeholder="you@example.com"
+                />
+              </div>
+
+              <div aria-live="polite">
+                {error && <p className="merlin-error">{error}</p>}
+              </div>
+
+              <div className="merlin-actions">
+                <button type="submit" className="btn btn-primary" disabled={busy}>
+                  {busy ? "Sending…" : "Send sign-in link"}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyCode} className="merlin-form" noValidate>
+              <div aria-live="polite">
+                {info && (
+                  <p className="merlin-status-box merlin-status-box--info">{info}</p>
+                )}
+              </div>
+
+              <div className="merlin-field">
+                <Label htmlFor="signin-code" className="merlin-label">
+                  6-digit code for {email}
+                </Label>
+                <input
+                  id="signin-code"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  className="merlin-input merlin-input--code"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  disabled={busy}
+                  placeholder="123456"
+                  maxLength={12}
+                />
+              </div>
+
+              <div aria-live="polite">
+                {error && <p className="merlin-error">{error}</p>}
+              </div>
+
+              <div className="merlin-actions">
+                <button type="submit" className="btn btn-primary" disabled={busy}>
+                  {busy ? "Verifying…" : "Verify code"}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  disabled={busy}
+                  onClick={() => {
+                    setStep("email");
+                    setCode("");
+                    setError(null);
+                    setInfo(null);
+                  }}
+                >
+                  Use another email
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
+
+        <div className="merlin-auth-foot">
+          <button
+            type="button"
+            className="merlin-text-link"
+            onClick={onBackToWaitlist}
+          >
+            Back to waitlist
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
