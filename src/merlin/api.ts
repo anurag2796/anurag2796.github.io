@@ -20,11 +20,20 @@ import type {
   MerlinKbRow,
   MerlinMember,
   MerlinMemberPrivate,
+  MerlinNotification,
+  MerlinOutreach,
+  MerlinPerson,
   MerlinSetting,
+  MerlinStandingRow,
+  MerlinTranscript,
   MerlinUpdate,
   MerlinWaitlistEntry,
+  OutreachChannel,
+  OutreachOutcome,
+  PersonGender,
   PrivateOnboardingInput,
   PublicOnboardingInput,
+  TranscriptKind,
   UpdateKind,
 } from "./types";
 
@@ -268,6 +277,31 @@ export async function completeOnboarding(
   if (error) throw new Error(formatMerlinError(error));
 }
 
+export async function ackWelcome(): Promise<string> {
+  const client = requireClient();
+  const { data, error } = await client.rpc("merlin_ack_welcome");
+  if (error) throw new Error(formatMerlinError(error));
+  return typeof data === "string" && data ? data : new Date().toISOString();
+}
+
+export async function fetchStandings(): Promise<MerlinStandingRow[]> {
+  const client = requireClient();
+  const { data, error } = await client.rpc("merlin_standings");
+  if (error) throw new Error(formatMerlinError(error));
+  return ((data ?? []) as Array<Record<string, unknown>>).map((row) => ({
+    user_id: String(row.user_id ?? ""),
+    display_name: String(row.display_name ?? ""),
+    role: row.role === "owner" ? "owner" : "member",
+    approved_points: Number(row.approved_points) || 0,
+    pending_points: Number(row.pending_points) || 0,
+    contribution_pct: Number(row.contribution_pct) || 0,
+    share_pct: Number(row.share_pct) || 0,
+    reached: Number(row.reached) || 0,
+    reach_target: Number(row.reach_target) || 0,
+    people_count: Number(row.people_count) || 0,
+  }));
+}
+
 export async function fetchCurrentMember(userId: string): Promise<MerlinMember | null> {
   const client = requireClient();
   const { data, error } = await client
@@ -298,8 +332,12 @@ export async function fetchDashboardData(
     waitlistRes,
     linksRes,
     tasksRes,
+    outreachRes,
+    peopleRes,
+    transcriptsRes,
     allPrivateRes,
     accessRes,
+    notificationsRes,
   ] = await Promise.all([
     client.from("merlin_members").select("*").order("joined_at", { ascending: true }),
     client
@@ -333,12 +371,27 @@ export async function fetchDashboardData(
       .select("*")
       .order("sort", { ascending: true })
       .order("created_at", { ascending: true }),
+    client
+      .from("merlin_outreach")
+      .select("*")
+      .order("occurred_on", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false }),
+    client.from("merlin_people").select("*").order("id", { ascending: false }),
+    client.from("merlin_transcripts").select("*").order("id", { ascending: false }),
     role === "owner"
       ? client.from("merlin_member_private").select("*")
       : Promise.resolve({ data: [] as MerlinMemberPrivate[], error: null }),
     role === "owner"
       ? client.from("merlin_access").select("*")
       : Promise.resolve({ data: [] as MerlinAccess[], error: null }),
+    role === "owner"
+      ? client
+          .from("merlin_notifications")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: false })
+      : Promise.resolve({ data: [] as MerlinNotification[], error: null }),
   ]);
 
   const errors = [
@@ -354,8 +407,12 @@ export async function fetchDashboardData(
     waitlistRes.error,
     linksRes.error,
     tasksRes.error,
+    outreachRes.error,
+    peopleRes.error,
+    transcriptsRes.error,
     allPrivateRes.error,
     accessRes.error,
+    notificationsRes.error,
   ].filter(Boolean);
 
   if (errors.length > 0) {
@@ -380,8 +437,12 @@ export async function fetchDashboardData(
     waitlist: (waitlistRes.data ?? []) as MerlinWaitlistEntry[],
     links: (linksRes.data ?? []) as MerlinLink[],
     tasks: (tasksRes.data ?? []) as MerlinTask[],
+    outreach: (outreachRes.data ?? []) as MerlinOutreach[],
+    people: (peopleRes.data ?? []) as MerlinPerson[],
+    transcripts: (transcriptsRes.data ?? []) as MerlinTranscript[],
     allPrivate: (allPrivateRes.data ?? []) as MerlinMemberPrivate[],
     access: (accessRes.data ?? []) as MerlinAccess[],
+    notifications: (notificationsRes.data ?? []) as MerlinNotification[],
   };
 }
 
@@ -662,4 +723,194 @@ export async function setAccess(input: {
     p_chat: input.chat_added ?? null,
   });
   if (error) throw new Error(formatMerlinError(error));
+}
+
+// ---------------------------------------------------------------- outreach
+
+export async function addOutreach(input: {
+  occurred_on: string;
+  channel: OutreachChannel;
+  people_reached: number;
+  audience: string;
+  outcome: OutreachOutcome;
+  sponsor_name: string | null;
+  sponsor_amount: number | null;
+  sponsor_currency: string | null;
+  details: string | null;
+  evidence_url: string | null;
+}): Promise<void> {
+  const client = requireClient();
+  const { error } = await client.from("merlin_outreach").insert({
+    occurred_on: input.occurred_on,
+    channel: input.channel,
+    people_reached: input.people_reached,
+    audience: input.audience,
+    outcome: input.outcome,
+    sponsor_name: input.sponsor_name,
+    sponsor_amount: input.sponsor_amount,
+    sponsor_currency: input.sponsor_currency,
+    details: input.details,
+    evidence_url: input.evidence_url,
+  });
+  if (error) throw new Error(formatMerlinError(error));
+}
+
+export async function deleteOutreach(id: number): Promise<void> {
+  const client = requireClient();
+  const { error } = await client.from("merlin_outreach").delete().eq("id", id);
+  if (error) throw new Error(formatMerlinError(error));
+}
+
+// ---------------------------------------------------------------- people record & transcripts
+
+export async function savePerson(input: {
+  id?: number;
+  name: string;
+  gender: PersonGender;
+  profession: string;
+  first_met: string | null;
+  last_met: string | null;
+  good_1: string;
+  good_2: string;
+  bad_1: string;
+  bad_2: string;
+  note: string | null;
+}): Promise<void> {
+  const client = requireClient();
+  const row = {
+    name: input.name,
+    gender: input.gender,
+    profession: input.profession,
+    first_met: input.first_met,
+    last_met: input.last_met,
+    good_1: input.good_1,
+    good_2: input.good_2,
+    bad_1: input.bad_1,
+    bad_2: input.bad_2,
+    note: input.note,
+  };
+  const { error } = input.id
+    ? await client.from("merlin_people").update(row).eq("id", input.id)
+    : await client.from("merlin_people").insert(row);
+  if (error) throw new Error(formatMerlinError(error));
+}
+
+export async function deletePerson(id: number): Promise<void> {
+  const client = requireClient();
+  const { error } = await client.from("merlin_people").delete().eq("id", id);
+  if (error) throw new Error(formatMerlinError(error));
+}
+
+const TRANSCRIPTS_BUCKET = "merlin-transcripts";
+export const TRANSCRIPT_MAX_BYTES = 10 * 1024 * 1024;
+
+const TRANSCRIPT_CONTENT_TYPES: Record<string, string> = {
+  txt: "text/plain",
+  md: "text/markdown",
+  json: "application/json",
+  pdf: "application/pdf",
+};
+
+export function validateTranscriptFile(
+  file: File,
+): { ok: true; ext: string; contentType: string } | { ok: false; error: string } {
+  const match = /\.([A-Za-z0-9]+)$/.exec(file.name.trim());
+  const ext = match ? match[1].toLowerCase() : "";
+  const contentType = TRANSCRIPT_CONTENT_TYPES[ext];
+  if (!contentType) {
+    return { ok: false, error: "File must be .txt, .md, .json, or .pdf." };
+  }
+  if (file.size <= 0) {
+    return { ok: false, error: "That file appears to be empty." };
+  }
+  if (file.size > TRANSCRIPT_MAX_BYTES) {
+    return { ok: false, error: "File must be 10 MB or smaller." };
+  }
+  return { ok: true, ext, contentType };
+}
+
+export async function uploadTranscript(input: {
+  kind: TranscriptKind;
+  title: string;
+  note: string | null;
+  file: File;
+}): Promise<void> {
+  const client = requireClient();
+  const check = validateTranscriptFile(input.file);
+  if (!check.ok) {
+    throw new Error(check.error);
+  }
+
+  const { data: sessionData, error: sessionError } = await client.auth.getSession();
+  const authUserId = sessionData.session?.user.id;
+  if (sessionError || !authUserId) {
+    throw new Error("You must be signed in to upload a transcript.");
+  }
+
+  const path = `${authUserId}/${crypto.randomUUID()}.${check.ext}`;
+  const { error: uploadError } = await client.storage
+    .from(TRANSCRIPTS_BUCKET)
+    .upload(path, input.file, {
+      contentType: check.contentType,
+      upsert: false,
+    });
+  if (uploadError) throw new Error(formatMerlinError(uploadError));
+
+  const { error: insertError } = await client.from("merlin_transcripts").insert({
+    kind: input.kind,
+    title: input.title,
+    path,
+    note: input.note,
+  });
+  if (insertError) {
+    await client.storage.from(TRANSCRIPTS_BUCKET).remove([path]).catch(() => {});
+    throw new Error(formatMerlinError(insertError));
+  }
+}
+
+/** Members-only welcome text (merlin_kb key "welcome"); null when missing or unreadable. */
+export async function fetchWelcomeText(): Promise<string | null> {
+  const client = requireClient();
+  const { data, error } = await client
+    .from("merlin_kb")
+    .select("body")
+    .eq("key", "welcome")
+    .maybeSingle();
+  if (error || !data) return null;
+  const body = (data as { body: string | null }).body;
+  return body && body.trim() ? body : null;
+}
+
+export async function getTranscriptUrl(path: string): Promise<string> {
+  const client = requireClient();
+  const { data, error } = await client.storage
+    .from(TRANSCRIPTS_BUCKET)
+    .createSignedUrl(path, 60);
+  if (error || !data) throw new Error(formatMerlinError(error ?? "No link"));
+  return data.signedUrl;
+}
+
+// ---------------------------------------------------------------- First Friend grant contribution
+
+export async function grantContribution(input: {
+  memberId: string;
+  category: ContributionCategory;
+  title: string;
+  details: string | null;
+  hours: number | null;
+  points: number;
+  occurredOn: string;
+}): Promise<number> {
+  const client = requireClient();
+  const { data, error } = await client.rpc("merlin_grant_contribution", {
+    p_member: input.memberId,
+    p_category: input.category,
+    p_title: input.title,
+    p_details: input.details,
+    p_hours: input.hours,
+    p_points: input.points,
+    p_occurred_on: input.occurredOn,
+  });
+  if (error) throw new Error(formatMerlinError(error));
+  return Number(data);
 }

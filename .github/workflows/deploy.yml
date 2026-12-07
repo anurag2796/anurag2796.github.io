@@ -37,6 +37,8 @@ jobs:
         run: npm run build
         env:
           VITE_GEMINI_API_KEY: ${{ secrets.VITE_GEMINI_API_KEY }}
+          VITE_MERLIN_SUPABASE_URL: ${{ vars.VITE_MERLIN_SUPABASE_URL }}
+          VITE_MERLIN_SUPABASE_ANON_KEY: ${{ vars.VITE_MERLIN_SUPABASE_ANON_KEY }}
         
       - name: Setup Pages
         uses: actions/configure-pages@v6

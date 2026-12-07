@@ -3,6 +3,7 @@ import { Label } from "@/components/ui/label";
 import { addContribution, deleteContribution, formatMerlinError } from "../../api";
 import {
   CONTRIBUTION_CATEGORIES,
+  ROLE_LABELS,
   type ContributionCategory,
   type ContributionStatus,
   type MerlinContribution,
@@ -137,7 +138,9 @@ export function ContributionsTab({
                   <div className="merlin-row-between">
                     <span>
                       <strong>{row.display_name}</strong>{" "}
-                      <span className="merlin-mono-meta">({row.role})</span>
+                      <span className="merlin-mono-meta">
+                        ({ROLE_LABELS[row.role]})
+                      </span>
                     </span>
                     <span className="merlin-mono-meta">
                       {pts} pts · {pct.toFixed(2)}%

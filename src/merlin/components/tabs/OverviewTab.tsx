@@ -238,7 +238,7 @@ export function OverviewTab({
         {workLinks.length === 0 ? (
           <p className="merlin-muted">
             {currentRole === "owner"
-              ? "Add your GitHub org, Drive folder and group chat in Admin -> Links."
+              ? "Add your GitHub org, Drive folder and group chat in First Friend -> Links."
               : "No shared links added yet."}
           </p>
         ) : (

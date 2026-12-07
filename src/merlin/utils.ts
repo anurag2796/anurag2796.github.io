@@ -1,4 +1,12 @@
-import type { LinkKind, MerlinMember, TaskStatus } from "./types";
+import type {
+  LinkKind,
+  MerlinMember,
+  OutreachChannel,
+  OutreachOutcome,
+  PersonGender,
+  TaskStatus,
+  TranscriptKind,
+} from "./types";
 
 export const LINK_KIND_LABELS: Record<LinkKind, string> = {
   github: "GitHub",
@@ -18,6 +26,46 @@ export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
   done: "Done",
 };
 
+export const OUTREACH_CHANNEL_LABELS: Record<OutreachChannel, string> = {
+  linkedin: "LinkedIn",
+  email: "Email",
+  whatsapp: "WhatsApp",
+  phone: "Phone",
+  in_person: "In person",
+  instagram: "Instagram",
+  x: "X",
+  facebook: "Facebook",
+  reddit: "Reddit",
+  discord: "Discord",
+  event: "Event",
+  other: "Other",
+};
+
+export const OUTREACH_OUTCOME_LABELS: Record<OutreachOutcome, string> = {
+  sent: "Sent",
+  replied: "Replied",
+  meeting: "Meeting",
+  interested: "Interested",
+  declined: "Declined",
+  sponsored: "Sponsored",
+  other: "Other",
+};
+
+export const PERSON_GENDER_LABELS: Record<PersonGender, string> = {
+  female: "Female",
+  male: "Male",
+  nonbinary: "Nonbinary",
+  other: "Other",
+  unspecified: "Unspecified",
+};
+
+export const TRANSCRIPT_KIND_LABELS: Record<TranscriptKind, string> = {
+  people_record: "People record",
+  discussion: "Discussion",
+  outreach: "Outreach",
+  other: "Other",
+};
+
 export function formatDate(isoOrDate: string | null | undefined): string {
   if (!isoOrDate) return "—";
   const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoOrDate.trim());
@@ -30,6 +78,35 @@ export function formatDate(isoOrDate: string | null | undefined): string {
     month: "short",
     day: "numeric",
   });
+}
+
+export function formatDateTime(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+export function formatStandingsPct(pct: number): string {
+  if (!Number.isFinite(pct) || pct <= 0) return "0";
+  const rounded = Number(pct.toFixed(1));
+  if (pct < 51 && rounded >= 51) {
+    return "50.9";
+  }
+  return String(rounded);
+}
+
+export function recordOwnerId(row: {
+  member_id?: string | null;
+  user_id?: string | null;
+}): string {
+  return row.member_id ?? row.user_id ?? "";
 }
 
 export function formatTimeHHMM(date: Date | null): string {

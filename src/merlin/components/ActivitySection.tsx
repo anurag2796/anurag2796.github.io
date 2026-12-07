@@ -27,6 +27,10 @@ const ENTITY_LABELS: Record<string, string> = {
   links: "team link",
   access: "access checklist",
   tasks: "task",
+  outreach: "outreach entry",
+  people: "people record",
+  transcripts: "transcript",
+  notifications: "notification",
 };
 
 const ACTION_LABELS: Record<MerlinActivity["action"], string> = {

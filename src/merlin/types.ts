@@ -1,8 +1,8 @@
 export type MemberRole = "owner" | "member";
 
-/** Display names: every vetted member is an Archmage; the owner role is the admin. */
+/** Display names: every vetted member is an Archmage; the owner role is First Friend. */
 export const ROLE_LABELS: Record<MemberRole, string> = {
-  owner: "Archmage · admin",
+  owner: "First Friend",
   member: "Archmage",
 };
 
@@ -56,6 +56,7 @@ export interface MerlinMember {
   active: boolean;
   joined_at: string;
   onboarded_at: string | null;
+  welcomed_at: string | null;
   display_name: string | null;
   github: string | null;
   focus: string[];
@@ -250,6 +251,127 @@ export interface PrivateOnboardingInput {
   equity_expectation: string | null;
 }
 
+export interface MerlinStandingRow {
+  user_id: string;
+  display_name: string;
+  role: MemberRole;
+  approved_points: number;
+  pending_points: number;
+  contribution_pct: number;
+  share_pct: number;
+  reached: number;
+  reach_target: number;
+  people_count: number;
+}
+
+export const OUTREACH_CHANNELS = [
+  "linkedin",
+  "email",
+  "whatsapp",
+  "phone",
+  "in_person",
+  "instagram",
+  "x",
+  "facebook",
+  "reddit",
+  "discord",
+  "event",
+  "other",
+] as const;
+
+export type OutreachChannel = (typeof OUTREACH_CHANNELS)[number];
+
+export const OUTREACH_OUTCOMES = [
+  "sent",
+  "replied",
+  "meeting",
+  "interested",
+  "declined",
+  "sponsored",
+  "other",
+] as const;
+
+export type OutreachOutcome = (typeof OUTREACH_OUTCOMES)[number];
+
+export interface MerlinOutreach {
+  id: number;
+  member_id: string;
+  created_at: string;
+  occurred_on: string;
+  channel: OutreachChannel;
+  people_reached: number;
+  audience: string;
+  outcome: OutreachOutcome;
+  sponsor_name: string | null;
+  sponsor_amount: number | null;
+  sponsor_currency: string | null;
+  details: string | null;
+  evidence_url: string | null;
+}
+
+export const PERSON_GENDERS = [
+  "female",
+  "male",
+  "nonbinary",
+  "other",
+  "unspecified",
+] as const;
+
+export type PersonGender = (typeof PERSON_GENDERS)[number];
+
+export interface MerlinPerson {
+  id: number;
+  member_id?: string;
+  user_id?: string;
+  created_at?: string;
+  updated_at?: string;
+  name: string;
+  gender: PersonGender;
+  profession: string;
+  first_met: string | null;
+  last_met: string | null;
+  good_1: string;
+  good_2: string;
+  bad_1: string;
+  bad_2: string;
+  note: string | null;
+}
+
+export const TRANSCRIPT_KINDS = [
+  "people_record",
+  "discussion",
+  "outreach",
+  "other",
+] as const;
+
+export type TranscriptKind = (typeof TRANSCRIPT_KINDS)[number];
+
+export interface MerlinTranscript {
+  id: number;
+  member_id?: string;
+  user_id?: string;
+  created_at: string;
+  kind: TranscriptKind;
+  title: string;
+  path: string;
+  note: string | null;
+}
+
+export type NotificationKind =
+  | "first_friend_below_51"
+  | "first_friend_recovered";
+
+export interface MerlinNotification {
+  id: number;
+  created_at: string;
+  kind: NotificationKind;
+  pct: number;
+  message: string;
+  telegram_sent: boolean;
+  email_sent: boolean;
+  delivery_note: string | null;
+}
+
 export interface DashboardData {
   members: MerlinMember[];
   ownPrivate: MerlinMemberPrivate | null;
@@ -263,10 +385,15 @@ export interface DashboardData {
   waitlist: MerlinWaitlistEntry[];
   links: MerlinLink[];
   tasks: MerlinTask[];
-  /** Owner only (empty for others): every Archmage's private row, for contact details and access setup. */
+  outreach: MerlinOutreach[];
+  people: MerlinPerson[];
+  transcripts: MerlinTranscript[];
+  /** First Friend only (empty for others): every Archmage's private row, for contact details and access setup. */
   allPrivate: MerlinMemberPrivate[];
-  /** Owner only (empty for others). */
+  /** First Friend only (empty for others). */
   access: MerlinAccess[];
+  /** First Friend only (empty for others). */
+  notifications: MerlinNotification[];
 }
 
 export interface MerlinSession {

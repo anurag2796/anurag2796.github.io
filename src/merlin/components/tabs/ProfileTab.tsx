@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Label } from "@/components/ui/label";
 import { formatMerlinError, signOut, updateOwnPublicProfile } from "../../api";
-import type { MerlinMember, MerlinMemberPrivate } from "../../types";
+import { ROLE_LABELS, type MerlinMember, type MerlinMemberPrivate } from "../../types";
 import { formatDate, trimOrNull } from "../../utils";
 import { FocusChips } from "../FocusChips";
 
@@ -76,7 +76,8 @@ export function ProfileTab({ member, ownPrivate, onChanged }: ProfileTabProps) {
           <div>
             <h2 className="merlin-h2">Public profile</h2>
             <p className="merlin-mono-meta">
-              {member.email} · {member.role} · joined {formatDate(member.joined_at)}
+              {member.email} · {ROLE_LABELS[member.role]} · joined{" "}
+              {formatDate(member.joined_at)}
             </p>
           </div>
           <button
@@ -162,7 +163,8 @@ export function ProfileTab({ member, ownPrivate, onChanged }: ProfileTabProps) {
       <section className="merlin-card">
         <h2 className="merlin-h2">Private details (read-only)</h2>
         <p className="merlin-muted">
-          Only you and the owner can see this information. Terms accepted:{" "}
+          Only you and Merlin&apos;s First Friend can see this information. Terms
+          accepted:{" "}
           {member.terms_version ?? "—"} ({formatDate(member.terms_accepted_at)}).
         </p>
 

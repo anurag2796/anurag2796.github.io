@@ -12,6 +12,7 @@ import { NotInvitedView } from "./components/NotInvitedView";
 import { OnboardingView } from "./components/OnboardingView";
 import { SignInView } from "./components/SignInView";
 import { WaitlistView } from "./components/WaitlistView";
+import { WelcomeView } from "./components/WelcomeView";
 import { isMerlinConfigured } from "./config";
 import "./merlin.css";
 import { consumeAuthCallbackError, supabase } from "./supabase";
@@ -22,6 +23,7 @@ type GateState =
   | { kind: "signed_out" }
   | { kind: "not_invited"; email: string }
   | { kind: "onboarding"; member: MerlinMember }
+  | { kind: "welcome"; member: MerlinMember }
   | { kind: "dashboard"; member: MerlinMember }
   | { kind: "error"; message: string };
 
@@ -122,6 +124,8 @@ export function MerlinPage() {
 
       if (!member.onboarded_at) {
         setGate({ kind: "onboarding", member });
+      } else if (!member.welcomed_at) {
+        setGate({ kind: "welcome", member });
       } else {
         setGate({ kind: "dashboard", member });
       }
@@ -180,6 +184,20 @@ export function MerlinPage() {
         <OnboardingView
           member={gate.member}
           onCompleted={() => void resolveMembership(session)}
+        />
+      ) : gate.kind === "welcome" ? (
+        <WelcomeView
+          member={gate.member}
+          onCompleted={(welcomedAt) =>
+            setGate((prev) =>
+              prev.kind === "welcome"
+                ? {
+                    kind: "dashboard",
+                    member: { ...prev.member, welcomed_at: welcomedAt },
+                  }
+                : prev,
+            )
+          }
         />
       ) : gate.kind === "dashboard" ? (
         <DashboardView member={gate.member} />

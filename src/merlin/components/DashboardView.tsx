@@ -2,12 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { fetchDashboardData, formatMerlinError } from "../api";
 import { ROLE_LABELS, type DashboardData, type MerlinMember } from "../types";
-import { formatTimeHHMM, memberLabel } from "../utils";
+import { useStandings } from "../useStandings";
+import { formatStandingsPct, formatTimeHHMM, memberLabel } from "../utils";
 import { AdminTab } from "./tabs/AdminTab";
 import { ContributionsTab } from "./tabs/ContributionsTab";
 import { DocumentsTab } from "./tabs/DocumentsTab";
+import { OutreachTab } from "./tabs/OutreachTab";
 import { OverviewTab } from "./tabs/OverviewTab";
+import { PeopleTab } from "./tabs/PeopleTab";
 import { ProfileTab } from "./tabs/ProfileTab";
+import { StandingsTab } from "./tabs/StandingsTab";
 import { TeamTab } from "./tabs/TeamTab";
 
 interface DashboardViewProps {
@@ -23,6 +27,12 @@ export function DashboardView({ member }: DashboardViewProps) {
   const [lastRefreshed, setLastRefreshed] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
   const inflightRef = useRef<Promise<void> | null>(null);
+  const {
+    standings,
+    loading: standingsLoading,
+    error: standingsError,
+    refetch: refetchStandings,
+  } = useStandings();
 
   const loadData = useCallback(async (isInitial = false, force = false) => {
     if (inflightRef.current) {
@@ -40,7 +50,10 @@ export function DashboardView({ member }: DashboardViewProps) {
       }
       setError(null);
       try {
-        const next = await fetchDashboardData(member.user_id, member.role);
+        const [next] = await Promise.all([
+          fetchDashboardData(member.user_id, member.role),
+          force ? refetchStandings() : Promise.resolve(),
+        ]);
         setData(next);
         setLastRefreshed(new Date());
       } catch (err) {
@@ -54,7 +67,7 @@ export function DashboardView({ member }: DashboardViewProps) {
 
     inflightRef.current = job;
     return job;
-  }, [member.user_id, member.role]);
+  }, [member.user_id, member.role, refetchStandings]);
 
   useEffect(() => {
     void loadData(true);
@@ -92,6 +105,12 @@ export function DashboardView({ member }: DashboardViewProps) {
   }, [data?.members]);
 
   const currentMember = membersById.get(member.user_id) ?? member;
+  const ownerStanding =
+    currentMember.role === "owner"
+      ? standings.find((r) => r.user_id === currentMember.user_id)
+      : undefined;
+  const showBelow51Banner =
+    Boolean(ownerStanding) && (ownerStanding?.contribution_pct ?? 100) < 51;
 
   return (
     <div className="merlin-shell">
@@ -101,7 +120,8 @@ export function DashboardView({ member }: DashboardViewProps) {
             <p className="kicker">MERLIN · WORKSPACE</p>
             <div className="merlin-title-row">
               <h1 className="merlin-h1">
-                Welcome back, {memberLabel(currentMember, "Archmage")}
+                Welcome back,{" "}
+                {memberLabel(currentMember, ROLE_LABELS[currentMember.role])}
               </h1>
               <span
                 className={
@@ -128,6 +148,13 @@ export function DashboardView({ member }: DashboardViewProps) {
           </div>
         </header>
 
+        {showBelow51Banner && ownerStanding && (
+          <div className="merlin-alert-banner" role="alert">
+            Your contribution is {formatStandingsPct(ownerStanding.contribution_pct)}%,
+            below 51%.
+          </div>
+        )}
+
         <div aria-live="polite">
           {error && <p className="merlin-error">{error}</p>}
         </div>
@@ -137,10 +164,19 @@ export function DashboardView({ member }: DashboardViewProps) {
             <p className="merlin-muted">Loading workspace…</p>
           </div>
         ) : data ? (
-          <Tabs defaultValue="overview" className="merlin-tabs">
+          <Tabs defaultValue="standings" className="merlin-tabs">
             <TabsList className="merlin-tabs-list">
+              <TabsTrigger value="standings" className="merlin-tab-trigger">
+                Standings
+              </TabsTrigger>
               <TabsTrigger value="overview" className="merlin-tab-trigger">
                 Ground truth
+              </TabsTrigger>
+              <TabsTrigger value="outreach" className="merlin-tab-trigger">
+                Outreach
+              </TabsTrigger>
+              <TabsTrigger value="people" className="merlin-tab-trigger">
+                People record
               </TabsTrigger>
               <TabsTrigger value="contributions" className="merlin-tab-trigger">
                 Contributions
@@ -156,10 +192,19 @@ export function DashboardView({ member }: DashboardViewProps) {
               </TabsTrigger>
               {currentMember.role === "owner" && (
                 <TabsTrigger value="admin" className="merlin-tab-trigger">
-                  Admin
+                  First Friend
                 </TabsTrigger>
               )}
             </TabsList>
+
+            <TabsContent value="standings">
+              <StandingsTab
+                currentUserId={currentMember.user_id}
+                standings={standings}
+                loading={standingsLoading}
+                error={standingsError}
+              />
+            </TabsContent>
 
             <TabsContent value="overview">
               <OverviewTab
@@ -171,6 +216,26 @@ export function DashboardView({ member }: DashboardViewProps) {
                 updates={data.updates}
                 kb={data.kb}
                 membersById={membersById}
+                onChanged={() => loadData(false, true)}
+              />
+            </TabsContent>
+
+            <TabsContent value="outreach">
+              <OutreachTab
+                currentUserId={currentMember.user_id}
+                currentRole={currentMember.role}
+                outreach={data.outreach}
+                standings={standings}
+                membersById={membersById}
+                onChanged={() => loadData(false, true)}
+              />
+            </TabsContent>
+
+            <TabsContent value="people">
+              <PeopleTab
+                currentUserId={currentMember.user_id}
+                people={data.people}
+                transcripts={data.transcripts}
                 onChanged={() => loadData(false, true)}
               />
             </TabsContent>
@@ -225,6 +290,8 @@ export function DashboardView({ member }: DashboardViewProps) {
                   settings={data.settings}
                   links={data.links}
                   tasks={data.tasks}
+                  notifications={data.notifications}
+                  people={data.people}
                   allPrivate={data.allPrivate}
                   access={data.access}
                   membersById={membersById}

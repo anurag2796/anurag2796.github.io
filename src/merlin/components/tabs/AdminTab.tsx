@@ -7,6 +7,7 @@ import {
   deleteUpdate,
   formatMerlinError,
   getResumeUrl,
+  grantContribution,
   removeInvite,
   reviewContribution,
   saveKbSection,
@@ -15,8 +16,10 @@ import {
   updatePinnedState,
 } from "../../api";
 import {
+  CONTRIBUTION_CATEGORIES,
   ROLE_LABELS,
   UPDATE_KINDS,
+  type ContributionCategory,
   type MemberRole,
   type MerlinAccess,
   type MerlinContribution,
@@ -25,6 +28,8 @@ import {
   type MerlinLink,
   type MerlinMember,
   type MerlinMemberPrivate,
+  type MerlinNotification,
+  type MerlinPerson,
   type MerlinTask,
   type MerlinUpdate,
   type MerlinWaitlistEntry,
@@ -32,12 +37,16 @@ import {
 } from "../../types";
 import {
   formatDate,
+  formatDateTime,
   githubHandle,
   githubProfileUrl,
   isValidEmail,
   isValidHttpsUrl,
   memberLabel,
+  PERSON_GENDER_LABELS,
+  recordOwnerId,
   splitHttpsLinks,
+  todayIsoDate,
   trimOrNull,
 } from "../../utils";
 import { AccessChecklistSection } from "../AccessChecklistSection";
@@ -56,6 +65,8 @@ interface AdminTabProps {
   settings: Record<string, string>;
   links: MerlinLink[];
   tasks: MerlinTask[];
+  notifications: MerlinNotification[];
+  people: MerlinPerson[];
   allPrivate: MerlinMemberPrivate[];
   access: MerlinAccess[];
   membersById: Map<string, MerlinMember>;
@@ -341,6 +352,8 @@ export function AdminTab({
   settings,
   links,
   tasks,
+  notifications,
+  people,
   allPrivate,
   access,
   membersById,
@@ -353,6 +366,16 @@ export function AdminTab({
   const [busyInviteEmail, setBusyInviteEmail] = useState<string | null>(null);
   const [busyMemberId, setBusyMemberId] = useState<string | null>(null);
   const [busyUpdateId, setBusyUpdateId] = useState<number | null>(null);
+
+  // Grant credit
+  const [grantMemberId, setGrantMemberId] = useState("");
+  const [grantCategory, setGrantCategory] = useState<ContributionCategory>("code");
+  const [grantTitle, setGrantTitle] = useState("");
+  const [grantDetails, setGrantDetails] = useState("");
+  const [grantHours, setGrantHours] = useState("");
+  const [grantPoints, setGrantPoints] = useState("");
+  const [grantDate, setGrantDate] = useState(todayIsoDate);
+  const [grantBusy, setGrantBusy] = useState(false);
 
   // Invites
   const [inviteEmail, setInviteEmail] = useState("");
@@ -387,6 +410,10 @@ export function AdminTab({
   const invitedEmails = new Set(invites.map((i) => i.email.toLowerCase()));
   const memberEmails = new Set(members.map((m) => m.email.toLowerCase()));
   const pendingContributions = contributions.filter((c) => c.status === "pending");
+  const otherPeople = people.filter((p) => {
+    const owner = recordOwnerId(p);
+    return owner !== "" && owner !== currentUserId;
+  });
 
   function setErr(msg: string) {
     setNotice(null);
@@ -396,6 +423,57 @@ export function AdminTab({
   function setOk(msg: string) {
     setError(null);
     setNotice(msg || null);
+  }
+
+  async function handleGrantContribution(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+
+    if (!grantMemberId) {
+      setError("Select a Friend of Merlin to grant credit to.");
+      return;
+    }
+    if (!grantTitle.trim()) {
+      setError("Title is required to grant credit.");
+      return;
+    }
+    let parsedHours: number | null = null;
+    if (grantHours.trim()) {
+      parsedHours = Number(grantHours);
+      if (Number.isNaN(parsedHours) || parsedHours < 0 || parsedHours > 200) {
+        setError("Hours must be between 0 and 200.");
+        return;
+      }
+    }
+    const parsedPoints = Number(grantPoints);
+    if (!grantPoints.trim() || Number.isNaN(parsedPoints) || parsedPoints < 0) {
+      setError("Points must be 0 or greater.");
+      return;
+    }
+
+    setGrantBusy(true);
+    try {
+      await grantContribution({
+        memberId: grantMemberId,
+        category: grantCategory,
+        title: grantTitle.trim(),
+        details: trimOrNull(grantDetails),
+        hours: parsedHours,
+        points: parsedPoints,
+        occurredOn: grantDate || todayIsoDate(),
+      });
+      setGrantTitle("");
+      setGrantDetails("");
+      setGrantHours("");
+      setGrantPoints("");
+      setNotice("Credit granted.");
+      await onChanged();
+    } catch (err) {
+      setError(formatMerlinError(err));
+    } finally {
+      setGrantBusy(false);
+    }
   }
 
   async function handleOpenResume(entry: MerlinWaitlistEntry) {
@@ -620,6 +698,145 @@ export function AdminTab({
           <p className="merlin-status-box merlin-status-box--ok">{notice}</p>
         )}
       </div>
+
+      {/* Grant credit */}
+      <section className="merlin-card">
+        <h2 className="merlin-h2">Grant credit</h2>
+        <form onSubmit={handleGrantContribution} className="merlin-form" noValidate>
+          <div className="merlin-form-grid">
+            <div className="merlin-field">
+              <Label htmlFor="grant-member" className="merlin-label">
+                Friend of Merlin <span className="merlin-req">*</span>
+              </Label>
+              <select
+                id="grant-member"
+                className="merlin-select"
+                value={grantMemberId}
+                onChange={(e) => setGrantMemberId(e.target.value)}
+                disabled={grantBusy}
+              >
+                <option value="">Select member…</option>
+                {members.map((m) => (
+                  <option key={m.user_id} value={m.user_id}>
+                    {memberLabel(m, ROLE_LABELS[m.role])} ({ROLE_LABELS[m.role]})
+                    {m.active ? "" : " · inactive"}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="merlin-field">
+              <Label htmlFor="grant-cat" className="merlin-label">
+                Category <span className="merlin-req">*</span>
+              </Label>
+              <select
+                id="grant-cat"
+                className="merlin-select"
+                value={grantCategory}
+                onChange={(e) =>
+                  setGrantCategory(e.target.value as ContributionCategory)
+                }
+                disabled={grantBusy}
+              >
+                {CONTRIBUTION_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="merlin-field">
+              <Label htmlFor="grant-points" className="merlin-label">
+                Points <span className="merlin-req">*</span>
+              </Label>
+              <input
+                id="grant-points"
+                type="number"
+                step="0.5"
+                min={0}
+                required
+                className="merlin-input"
+                value={grantPoints}
+                onChange={(e) => setGrantPoints(e.target.value)}
+                disabled={grantBusy}
+                placeholder="10"
+              />
+            </div>
+
+            <div className="merlin-field">
+              <Label htmlFor="grant-hours" className="merlin-label">
+                Hours
+              </Label>
+              <input
+                id="grant-hours"
+                type="number"
+                step="0.25"
+                min={0}
+                max={200}
+                className="merlin-input"
+                value={grantHours}
+                onChange={(e) => setGrantHours(e.target.value)}
+                disabled={grantBusy}
+                placeholder="Optional"
+              />
+            </div>
+
+            <div className="merlin-field">
+              <Label htmlFor="grant-date" className="merlin-label">
+                Date <span className="merlin-req">*</span>
+              </Label>
+              <input
+                id="grant-date"
+                type="date"
+                required
+                className="merlin-input"
+                value={grantDate}
+                onChange={(e) => setGrantDate(e.target.value)}
+                disabled={grantBusy}
+              />
+            </div>
+          </div>
+
+          <div className="merlin-field">
+            <Label htmlFor="grant-title" className="merlin-label">
+              Title <span className="merlin-req">*</span>
+            </Label>
+            <input
+              id="grant-title"
+              type="text"
+              required
+              className="merlin-input"
+              value={grantTitle}
+              onChange={(e) => setGrantTitle(e.target.value)}
+              disabled={grantBusy}
+              maxLength={200}
+              placeholder="Reason for granted credit"
+            />
+          </div>
+
+          <div className="merlin-field">
+            <Label htmlFor="grant-details" className="merlin-label">
+              Details
+            </Label>
+            <textarea
+              id="grant-details"
+              rows={2}
+              className="merlin-textarea"
+              value={grantDetails}
+              onChange={(e) => setGrantDetails(e.target.value)}
+              disabled={grantBusy}
+              maxLength={4000}
+            />
+          </div>
+
+          <div className="merlin-actions">
+            <button type="submit" className="btn btn-primary btn-sm" disabled={grantBusy}>
+              {grantBusy ? "Granting…" : "Grant credit"}
+            </button>
+          </div>
+        </form>
+      </section>
 
       {/* Review pending contributions */}
       <section className="merlin-stack-md">
@@ -1162,6 +1379,91 @@ export function AdminTab({
           </div>
         </form>
       </section>
+
+      {/* Notifications */}
+      <section className="merlin-card">
+        <h2 className="merlin-h2">Notifications ({notifications.length})</h2>
+        {notifications.length === 0 ? (
+          <p className="merlin-muted">No notifications recorded yet.</p>
+        ) : (
+          <div className="merlin-stack-sm">
+            {notifications.map((n) => (
+              <article key={n.id} className="merlin-inline-row">
+                <div className="merlin-stack-xs">
+                  <div className="merlin-badge-row">
+                    <span
+                      className={
+                        n.kind === "first_friend_below_51"
+                          ? "status status--archived"
+                          : "status status--active"
+                      }
+                    >
+                      {n.kind === "first_friend_below_51" ? "below 51%" : "recovered"}
+                    </span>
+                    <span className="merlin-mono-meta">{Number(n.pct)}%</span>
+                    <span className="merlin-mono-meta">
+                      {formatDateTime(n.created_at)}
+                    </span>
+                  </div>
+                  <p className="merlin-p">{n.message}</p>
+                  <p className="merlin-mono-meta">
+                    Telegram: {n.telegram_sent ? "sent" : "not sent"} · Email:{" "}
+                    {n.email_sent ? "sent" : "not sent"}
+                    {n.delivery_note ? ` · ${n.delivery_note}` : ""}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Other Friends' people records (First Friend read-only) */}
+      {otherPeople.length > 0 && (
+        <details className="merlin-card merlin-collapse-card">
+          <summary className="merlin-collapse-summary">
+            <span className="merlin-h2">
+              People records from Archmages ({otherPeople.length})
+            </span>
+          </summary>
+          <div className="merlin-collapse-body merlin-stack-sm">
+            {otherPeople.map((person) => {
+              const ownerId = recordOwnerId(person);
+              const owner = membersById.get(ownerId);
+              return (
+                <article key={person.id} className="merlin-card merlin-list-card">
+                  <div className="merlin-row-between">
+                    <div className="merlin-badge-row">
+                      <h3 className="merlin-h3">{person.name}</h3>
+                      <span className="status">
+                        {PERSON_GENDER_LABELS[person.gender] ?? person.gender}
+                      </span>
+                      <span className="merlin-muted">{person.profession}</span>
+                    </div>
+                    <span className="merlin-mono-meta">
+                      By {memberLabel(owner, "Archmage")}
+                    </span>
+                  </div>
+                  {(person.first_met || person.last_met) && (
+                    <p className="merlin-mono-meta">
+                      {person.first_met ? `First met: ${person.first_met}` : ""}
+                      {person.first_met && person.last_met ? " · " : ""}
+                      {person.last_met ? `Last met: ${person.last_met}` : ""}
+                    </p>
+                  )}
+                  <p className="merlin-p">
+                    <strong>Good:</strong> {person.good_1}; {person.good_2}
+                  </p>
+                  <p className="merlin-p">
+                    <strong>Bad:</strong> {person.bad_1}; {person.bad_2}
+                  </p>
+                  {person.note && <p className="merlin-muted">{person.note}</p>}
+                </article>
+              );
+            })}
+          </div>
+        </details>
+      )}
 
       {/* Activity log */}
       <ActivitySection members={members} onError={setErr} />
