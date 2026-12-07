@@ -24,6 +24,7 @@ export function consumeAuthCallbackError(): string | null {
   return msg;
 }
 
+// Never echo text from the URL: a crafted link could otherwise put any message on this page.
 function formatCallbackError(raw: string): string {
   const lower = raw.toLowerCase();
   if (
@@ -34,7 +35,7 @@ function formatCallbackError(raw: string): string {
   ) {
     return "That sign-in link is invalid or expired. Enter your email to request a new code.";
   }
-  return raw;
+  return "Sign-in link failed. Enter your email to request a new code.";
 }
 
 /**
