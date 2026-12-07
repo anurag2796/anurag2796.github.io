@@ -1,5 +1,11 @@
 export type MemberRole = "owner" | "member";
 
+/** Display names: every vetted member is an Archmage; the owner role is the admin. */
+export const ROLE_LABELS: Record<MemberRole, string> = {
+  owner: "Archmage · admin",
+  member: "Archmage",
+};
+
 export const CONTRIBUTION_CATEGORIES = [
   "code",
   "design",
@@ -154,6 +160,68 @@ export interface MerlinWaitlistEntry {
   email: string;
   name: string | null;
   note: string | null;
+  github: string | null;
+  links: string | null;
+  interests: string | null;
+  resume_path: string | null;
+}
+
+export interface JoinRequestInput {
+  email: string;
+  name: string;
+  github: string | null;
+  links: string | null;
+  interests: string;
+  note: string | null;
+  resume: File | null;
+}
+
+export const LINK_KINDS = [
+  "github",
+  "drive",
+  "chat",
+  "design",
+  "calendar",
+  "meeting",
+  "email",
+  "other",
+] as const;
+
+export type LinkKind = (typeof LINK_KINDS)[number];
+
+export interface MerlinLink {
+  id: number;
+  created_at: string;
+  title: string;
+  url: string;
+  kind: LinkKind;
+  note: string | null;
+  sort: number;
+}
+
+export const TASK_STATUSES = ["todo", "doing", "blocked", "done"] as const;
+export type TaskStatus = (typeof TASK_STATUSES)[number];
+
+export interface MerlinTask {
+  id: number;
+  created_at: string;
+  updated_at: string;
+  created_by: string | null;
+  title: string;
+  details: string | null;
+  status: TaskStatus;
+  assignee: string | null;
+  due_on: string | null;
+  sort: number;
+}
+
+/** Owner-only checklist: has this Archmage been added to GitHub, Drive and chat? */
+export interface MerlinAccess {
+  user_id: string;
+  github_added: boolean;
+  drive_shared: boolean;
+  chat_added: boolean;
+  updated_at: string;
 }
 
 export interface PublicOnboardingInput {
@@ -193,4 +261,32 @@ export interface DashboardData {
   equity: MerlinEquityRow[];
   invites: MerlinInvite[];
   waitlist: MerlinWaitlistEntry[];
+  links: MerlinLink[];
+  tasks: MerlinTask[];
+  /** Owner only (empty for others): every Archmage's private row, for contact details and access setup. */
+  allPrivate: MerlinMemberPrivate[];
+  /** Owner only (empty for others). */
+  access: MerlinAccess[];
+}
+
+export interface MerlinSession {
+  session_id: string;
+  user_id: string;
+  email: string | null;
+  started_at: string;
+  last_seen_at: string;
+  views: number;
+  user_agent: string | null;
+}
+
+export interface MerlinActivity {
+  id: number;
+  at: string;
+  actor: string | null;
+  actor_email: string | null;
+  session_id: string | null;
+  action: "insert" | "update" | "delete" | "sign_in";
+  entity: string;
+  entity_id: string | null;
+  summary: Record<string, unknown>;
 }

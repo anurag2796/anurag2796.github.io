@@ -1,8 +1,29 @@
-import type { MerlinMember } from "./types";
+import type { LinkKind, MerlinMember, TaskStatus } from "./types";
+
+export const LINK_KIND_LABELS: Record<LinkKind, string> = {
+  github: "GitHub",
+  drive: "Drive",
+  chat: "Chat",
+  design: "Design",
+  calendar: "Calendar",
+  meeting: "Meeting",
+  email: "Email",
+  other: "Link",
+};
+
+export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
+  doing: "Doing",
+  todo: "To do",
+  blocked: "Blocked",
+  done: "Done",
+};
 
 export function formatDate(isoOrDate: string | null | undefined): string {
   if (!isoOrDate) return "—";
-  const d = new Date(isoOrDate);
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoOrDate.trim());
+  const d = dateOnly
+    ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
+    : new Date(isoOrDate);
   if (Number.isNaN(d.getTime())) return isoOrDate;
   return d.toLocaleDateString(undefined, {
     year: "numeric",
@@ -52,10 +73,107 @@ export function parseOptionalInt(val: string): number | null {
   return Number.isNaN(parsed) ? null : parsed;
 }
 
+export function safeHttpsUrl(val: string | null | undefined): string | null {
+  if (!val) return null;
+  const trimmed = val.trim();
+  if (!trimmed.startsWith("https://")) return null;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" && parsed.hostname.length > 0 ? trimmed : null;
+  } catch {
+    return null;
+  }
+}
+
 export function isValidHttpsUrl(val: string): boolean {
-  return val.trim().startsWith("https://");
+  return safeHttpsUrl(val) !== null;
 }
 
 export function isValidEmail(val: string): boolean {
   return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val.trim());
+}
+
+export function normalizeUrl(val: string): string {
+  return val.trim().replace(/\/+$/, "");
+}
+
+export function githubHandle(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const cleaned = raw.trim().replace(/^@/, "");
+  if (!cleaned || /[\s/\\?#]/.test(cleaned)) return null;
+  return cleaned;
+}
+
+export function githubProfileUrl(raw: string | null | undefined): string | null {
+  const handle = githubHandle(raw);
+  return handle ? `https://github.com/${encodeURIComponent(handle)}` : null;
+}
+
+export function isTaskOverdue(
+  dueOn: string | null | undefined,
+  status: TaskStatus,
+): boolean {
+  if (!dueOn || status === "done") return false;
+  return dueOn < todayIsoDate();
+}
+
+export function splitHttpsLinks(
+  raw: string,
+): Array<{ kind: "link" | "text"; value: string }> {
+  const parts: Array<{ kind: "link" | "text"; value: string }> = [];
+  const regex = /(https:\/\/[^\s,<>]+)/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = regex.exec(raw)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push({ kind: "text", value: raw.slice(lastIndex, match.index) });
+    }
+    let url = match[1];
+    let trailing = "";
+    while (/[.,;)]$/.test(url)) {
+      trailing = url.slice(-1) + trailing;
+      url = url.slice(0, -1);
+    }
+    if (isValidHttpsUrl(url)) {
+      parts.push({ kind: "link", value: url });
+    } else {
+      parts.push({ kind: "text", value: url });
+    }
+    if (trailing) {
+      parts.push({ kind: "text", value: trailing });
+    }
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex < raw.length) {
+    parts.push({ kind: "text", value: raw.slice(lastIndex) });
+  }
+  return parts;
+}
+
+export async function copyText(text: string): Promise<boolean> {
+  if (!text) return false;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall back to execCommand below when Clipboard API is unavailable.
+  }
+  try {
+    const el = document.createElement("textarea");
+    el.value = text;
+    el.setAttribute("readonly", "");
+    el.style.position = "fixed";
+    el.style.opacity = "0";
+    document.body.appendChild(el);
+    el.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(el);
+    return ok;
+  } catch {
+    return false;
+  }
 }

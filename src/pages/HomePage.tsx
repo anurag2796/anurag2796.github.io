@@ -1,4 +1,5 @@
 import { ContactBand } from "@/components/ContactBand";
+import { JoinMerlinButton } from "@/components/JoinMerlinButton";
 import { Go } from "@/components/links";
 import { FedLearnMiniArch, Shot, Status } from "@/components/ui-bits";
 import { usePageTitle } from "@/lib/nav";
@@ -196,12 +197,14 @@ export function HomePage() {
             <a className="btn btn-secondary" href={RESUME}>
               Download résumé
             </a>
+            <JoinMerlinButton />
             <span className="hero-socials">
               <a href={GITHUB}>GitHub</a>
               <a href={LINKEDIN}>LinkedIn</a>
               <a href={MAILTO}>Email</a>
             </span>
           </div>
+          <p className="join-merlin-hero-note">Invite-only. Applications are open.</p>
         </div>
 
         <aside aria-label="Profile" className="profile enter-late">
@@ -549,6 +552,7 @@ export function HomePage() {
       </section>
 
       <ContactBand body="I'm completing my M.S. in Computer Science at RIT (Dec 2026), relocating to Sunnyvale, CA on December 20, 2026, and targeting full-time backend, ML infrastructure, distributed systems, and applied AI roles starting January 2027." />
+      <JoinMerlinButton variant="floating" />
     </>
   );
 }

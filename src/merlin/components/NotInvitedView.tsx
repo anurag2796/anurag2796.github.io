@@ -1,36 +1,22 @@
 import { useState } from "react";
-import { formatMerlinError, joinWaitlist, signOut } from "../api";
+import { formatMerlinError, signOut } from "../api";
 
 interface NotInvitedViewProps {
   email: string;
 }
 
 export function NotInvitedView({ email }: NotInvitedViewProps) {
-  const [busy, setBusy] = useState(false);
-  const [joined, setJoined] = useState(false);
+  const [busyAction, setBusyAction] = useState<"join" | "signout" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleJoinWaitlist() {
+  async function runSignOut(action: "join" | "signout") {
     setError(null);
-    setBusy(true);
-    try {
-      await joinWaitlist(email);
-      setJoined(true);
-    } catch (err) {
-      setError(formatMerlinError(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleSignOut() {
-    setError(null);
-    setBusy(true);
+    setBusyAction(action);
     try {
       await signOut();
     } catch (err) {
       setError(formatMerlinError(err));
-      setBusy(false);
+      setBusyAction(null);
     }
   }
 
@@ -47,34 +33,30 @@ export function NotInvitedView({ email }: NotInvitedViewProps) {
             You&apos;re signed in as <strong>{email}</strong>, but this account
             isn&apos;t on the member list yet.
           </p>
+          <p className="merlin-muted">
+            To request an invite, sign out and complete the join form.
+          </p>
 
           <div aria-live="polite" className="merlin-stack-sm">
-            {joined && (
-              <p className="merlin-status-box merlin-status-box--ok">
-                You&apos;re on the list. We&apos;ll be in touch.
-              </p>
-            )}
             {error && <p className="merlin-error">{error}</p>}
           </div>
 
           <div className="merlin-actions">
-            {!joined && (
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={busy}
-                onClick={handleJoinWaitlist}
-              >
-                {busy ? "Joining…" : "Join the waitlist"}
-              </button>
-            )}
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={busyAction !== null}
+              onClick={() => void runSignOut("join")}
+            >
+              {busyAction === "join" ? "Opening…" : "Go to join form"}
+            </button>
             <button
               type="button"
               className="btn btn-secondary"
-              disabled={busy}
-              onClick={handleSignOut}
+              disabled={busyAction !== null}
+              onClick={() => void runSignOut("signout")}
             >
-              Sign out
+              {busyAction === "signout" ? "Signing out…" : "Sign out"}
             </button>
           </div>
         </section>

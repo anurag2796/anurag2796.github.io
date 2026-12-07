@@ -6,6 +6,7 @@ import {
   deleteKbSection,
   deleteUpdate,
   formatMerlinError,
+  getResumeUrl,
   removeInvite,
   reviewContribution,
   saveKbSection,
@@ -14,17 +15,35 @@ import {
   updatePinnedState,
 } from "../../api";
 import {
+  ROLE_LABELS,
   UPDATE_KINDS,
   type MemberRole,
+  type MerlinAccess,
   type MerlinContribution,
   type MerlinInvite,
   type MerlinKbRow,
+  type MerlinLink,
   type MerlinMember,
+  type MerlinMemberPrivate,
+  type MerlinTask,
   type MerlinUpdate,
   type MerlinWaitlistEntry,
   type UpdateKind,
 } from "../../types";
-import { formatDate, isValidEmail, isValidHttpsUrl, memberLabel, trimOrNull } from "../../utils";
+import {
+  formatDate,
+  githubHandle,
+  githubProfileUrl,
+  isValidEmail,
+  isValidHttpsUrl,
+  memberLabel,
+  splitHttpsLinks,
+  trimOrNull,
+} from "../../utils";
+import { AccessChecklistSection } from "../AccessChecklistSection";
+import { ActivitySection } from "../ActivitySection";
+import { LinksAdminSection } from "../LinksAdminSection";
+import { TasksAdminSection } from "../TasksAdminSection";
 
 interface AdminTabProps {
   currentUserId: string;
@@ -35,6 +54,10 @@ interface AdminTabProps {
   updates: MerlinUpdate[];
   kb: MerlinKbRow[];
   settings: Record<string, string>;
+  links: MerlinLink[];
+  tasks: MerlinTask[];
+  allPrivate: MerlinMemberPrivate[];
+  access: MerlinAccess[];
   membersById: Map<string, MerlinMember>;
   onChanged: () => Promise<void>;
 }
@@ -316,11 +339,20 @@ export function AdminTab({
   updates,
   kb,
   settings,
+  links,
+  tasks,
+  allPrivate,
+  access,
   membersById,
   onChanged,
 }: AdminTabProps) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [busyResumeId, setBusyResumeId] = useState<number | null>(null);
+  const [busyWaitlistId, setBusyWaitlistId] = useState<number | null>(null);
+  const [busyInviteEmail, setBusyInviteEmail] = useState<string | null>(null);
+  const [busyMemberId, setBusyMemberId] = useState<string | null>(null);
+  const [busyUpdateId, setBusyUpdateId] = useState<number | null>(null);
 
   // Invites
   const [inviteEmail, setInviteEmail] = useState("");
@@ -361,6 +393,33 @@ export function AdminTab({
     setError(msg || null);
   }
 
+  function setOk(msg: string) {
+    setError(null);
+    setNotice(msg || null);
+  }
+
+  async function handleOpenResume(entry: MerlinWaitlistEntry) {
+    if (!entry.resume_path) return;
+    setError(null);
+    setNotice(null);
+    setBusyResumeId(entry.id);
+    try {
+      const signedUrl = await getResumeUrl(entry.resume_path);
+      if (!isValidHttpsUrl(signedUrl)) {
+        setError("Resume link was invalid.");
+        return;
+      }
+      const win = window.open(signedUrl, "_blank", "noopener,noreferrer");
+      if (!win) {
+        setError("Pop-up blocked. Please allow pop-ups for this site to open the resume.");
+      }
+    } catch (err) {
+      setError(formatMerlinError(err));
+    } finally {
+      setBusyResumeId(null);
+    }
+  }
+
   async function handleAddInvite(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -390,6 +449,7 @@ export function AdminTab({
   async function handleInviteFromWaitlist(entry: MerlinWaitlistEntry) {
     setError(null);
     setNotice(null);
+    setBusyWaitlistId(entry.id);
     try {
       await addInvite({
         email: entry.email,
@@ -400,17 +460,22 @@ export function AdminTab({
       await onChanged();
     } catch (err) {
       setError(formatMerlinError(err));
+    } finally {
+      setBusyWaitlistId(null);
     }
   }
 
   async function handleRemoveInvite(email: string) {
     setError(null);
     setNotice(null);
+    setBusyInviteEmail(email);
     try {
       await removeInvite(email);
       await onChanged();
     } catch (err) {
       setError(formatMerlinError(err));
+    } finally {
+      setBusyInviteEmail(null);
     }
   }
 
@@ -480,10 +545,15 @@ export function AdminTab({
     e.preventDefault();
     setError(null);
     setNotice(null);
+    const trimmedDrive = driveUrl.trim();
+    if (trimmedDrive && !isValidHttpsUrl(trimmedDrive)) {
+      setError("Drive folder URL must start with https://");
+      return;
+    }
     setSettingsBusy(true);
     try {
       await Promise.all([
-        saveSetting("drive_folder_url", driveUrl.trim()),
+        saveSetting("drive_folder_url", trimmedDrive),
         saveSetting("terms_version", termsVersion.trim() || "1.0"),
       ]);
       setNotice("Settings saved.");
@@ -502,12 +572,43 @@ export function AdminTab({
   ) {
     setError(null);
     setNotice(null);
+    setBusyMemberId(userId);
     try {
       await setMemberStatus({ user_id: userId, role, active });
       setNotice("Member updated.");
       await onChanged();
     } catch (err) {
       setError(formatMerlinError(err));
+    } finally {
+      setBusyMemberId(null);
+    }
+  }
+
+  async function handleTogglePinUpdate(u: MerlinUpdate) {
+    setError(null);
+    setNotice(null);
+    setBusyUpdateId(u.id);
+    try {
+      await updatePinnedState(u.id, !u.pinned);
+      await onChanged();
+    } catch (err) {
+      setError(formatMerlinError(err));
+    } finally {
+      setBusyUpdateId(null);
+    }
+  }
+
+  async function handleDeleteUpdate(id: number) {
+    setError(null);
+    setNotice(null);
+    setBusyUpdateId(id);
+    try {
+      await deleteUpdate(id);
+      await onChanged();
+    } catch (err) {
+      setError(formatMerlinError(err));
+    } finally {
+      setBusyUpdateId(null);
     }
   }
 
@@ -542,6 +643,34 @@ export function AdminTab({
         )}
       </section>
 
+      {/* Tasks */}
+      <TasksAdminSection
+        tasks={tasks}
+        members={members}
+        membersById={membersById}
+        onChanged={onChanged}
+        onError={setErr}
+        onNotice={setOk}
+      />
+
+      {/* Links */}
+      <LinksAdminSection
+        links={links}
+        onChanged={onChanged}
+        onError={setErr}
+        onNotice={setOk}
+      />
+
+      {/* Access checklist */}
+      <AccessChecklistSection
+        members={members}
+        allPrivate={allPrivate}
+        access={access}
+        onChanged={onChanged}
+        onError={setErr}
+        onNotice={setOk}
+      />
+
       {/* Invites */}
       <section className="merlin-card">
         <h2 className="merlin-h2">Invites</h2>
@@ -574,8 +703,8 @@ export function AdminTab({
                 onChange={(e) => setInviteRole(e.target.value as MemberRole)}
                 disabled={inviteBusy}
               >
-                <option value="member">member</option>
-                <option value="owner">owner</option>
+                <option value="member">{ROLE_LABELS.member}</option>
+                <option value="owner">{ROLE_LABELS.owner}</option>
               </select>
             </div>
 
@@ -619,16 +748,17 @@ export function AdminTab({
                 {invites.map((inv) => (
                   <tr key={inv.email}>
                     <td>{inv.email}</td>
-                    <td>{inv.role}</td>
+                    <td>{ROLE_LABELS[inv.role]}</td>
                     <td>{formatDate(inv.invited_at)}</td>
                     <td>{inv.note ?? "—"}</td>
                     <td>
                       <button
                         type="button"
                         className="merlin-danger-link"
+                        disabled={busyInviteEmail === inv.email}
                         onClick={() => void handleRemoveInvite(inv.email)}
                       >
-                        Remove
+                        {busyInviteEmail === inv.email ? "Removing…" : "Remove"}
                       </button>
                     </td>
                   </tr>
@@ -645,58 +775,112 @@ export function AdminTab({
         {waitlist.length === 0 ? (
           <p className="merlin-muted">Waitlist is empty.</p>
         ) : (
-          <div className="merlin-table-wrap">
-            <table className="merlin-table">
-              <thead>
-                <tr>
-                  <th>Email</th>
-                  <th>Name</th>
-                  <th>Note</th>
-                  <th>Joined</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {waitlist.map((w) => {
-                  const lower = w.email.toLowerCase();
-                  const alreadyInvited =
-                    invitedEmails.has(lower) || memberEmails.has(lower);
-                  return (
-                    <tr key={w.id}>
-                      <td>{w.email}</td>
-                      <td>{w.name ?? "—"}</td>
-                      <td>{w.note ?? "—"}</td>
-                      <td>{formatDate(w.created_at)}</td>
-                      <td>
-                        {alreadyInvited ? (
-                          <span className="merlin-mono-meta">Invited</span>
-                        ) : (
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-sm"
-                            onClick={() => void handleInviteFromWaitlist(w)}
+          <div className="merlin-stack-sm">
+            {waitlist.map((w) => {
+              const lower = w.email.toLowerCase();
+              const alreadyInvited =
+                invitedEmails.has(lower) || memberEmails.has(lower);
+              const ghHandle = githubHandle(w.github);
+              const ghUrl = githubProfileUrl(w.github);
+
+              return (
+                <article key={w.id} className="merlin-waitlist-item">
+                  <div className="merlin-row-between">
+                    <div className="merlin-badge-row">
+                      <strong>{w.name ?? w.email}</strong>
+                      {w.name && (
+                        <span className="merlin-mono-meta">{w.email}</span>
+                      )}
+                      {ghHandle && ghUrl && (
+                        <a
+                          href={ghUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="merlin-ext-link"
+                        >
+                          @{ghHandle} ↗
+                        </a>
+                      )}
+                      <span className="merlin-mono-meta">
+                        {formatDate(w.created_at)}
+                      </span>
+                    </div>
+
+                    <div className="merlin-badge-row">
+                      {w.resume_path && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          disabled={busyResumeId === w.id}
+                          onClick={() => void handleOpenResume(w)}
+                        >
+                          {busyResumeId === w.id ? "Opening…" : "Resume"}
+                        </button>
+                      )}
+                      {alreadyInvited ? (
+                        <span className="merlin-mono-meta">Invited</span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          disabled={busyWaitlistId === w.id}
+                          onClick={() => void handleInviteFromWaitlist(w)}
+                        >
+                          {busyWaitlistId === w.id ? "Inviting…" : "Invite"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {w.interests && (
+                    <p className="merlin-p">
+                      <span className="merlin-mono-meta">Interests: </span>
+                      {w.interests}
+                    </p>
+                  )}
+
+                  {w.links && (
+                    <p className="merlin-p">
+                      <span className="merlin-mono-meta">Links: </span>
+                      {splitHttpsLinks(w.links).map((part, idx) =>
+                        part.kind === "link" ? (
+                          <a
+                            key={idx}
+                            href={part.value}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="merlin-ext-link"
                           >
-                            Invite
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                            {part.value}
+                          </a>
+                        ) : (
+                          <span key={idx}>{part.value}</span>
+                        ),
+                      )}
+                    </p>
+                  )}
+
+                  {w.note && (
+                    <p className="merlin-muted">
+                      <span className="merlin-mono-meta">Note: </span>
+                      {w.note}
+                    </p>
+                  )}
+                </article>
+              );
+            })}
           </div>
         )}
       </section>
 
       {/* Members management */}
       <section className="merlin-card">
-        <h2 className="merlin-h2">Members ({members.length})</h2>
+        <h2 className="merlin-h2">Archmages ({members.length})</h2>
         <div className="merlin-table-wrap">
           <table className="merlin-table">
             <thead>
               <tr>
-                <th>Member</th>
+                <th>Archmage</th>
                 <th>Email</th>
                 <th>Role</th>
                 <th>Status</th>
@@ -714,7 +898,7 @@ export function AdminTab({
                         aria-label={`Role for ${memberLabel(m)}`}
                         className="merlin-select merlin-select--compact"
                         value={m.role}
-                        disabled={isSelf}
+                        disabled={isSelf || busyMemberId === m.user_id}
                         onChange={(e) =>
                           void handleMemberChange(
                             m.user_id,
@@ -723,15 +907,15 @@ export function AdminTab({
                           )
                         }
                       >
-                        <option value="member">member</option>
-                        <option value="owner">owner</option>
+                        <option value="member">{ROLE_LABELS.member}</option>
+                        <option value="owner">{ROLE_LABELS.owner}</option>
                       </select>
                     </td>
                     <td>
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
-                        disabled={isSelf}
+                        disabled={isSelf || busyMemberId === m.user_id}
                         onClick={() =>
                           void handleMemberChange(m.user_id, m.role, !m.active)
                         }
@@ -835,28 +1019,18 @@ export function AdminTab({
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    onClick={() => {
-                      setError(null);
-                      setNotice(null);
-                      void updatePinnedState(u.id, !u.pinned)
-                        .then(onChanged)
-                        .catch((err) => setError(formatMerlinError(err)));
-                    }}
+                    disabled={busyUpdateId === u.id}
+                    onClick={() => void handleTogglePinUpdate(u)}
                   >
                     {u.pinned ? "Unpin" : "Pin"}
                   </button>
                   <button
                     type="button"
                     className="merlin-danger-link"
-                    onClick={() => {
-                      setError(null);
-                      setNotice(null);
-                      void deleteUpdate(u.id)
-                        .then(onChanged)
-                        .catch((err) => setError(formatMerlinError(err)));
-                    }}
+                    disabled={busyUpdateId === u.id}
+                    onClick={() => void handleDeleteUpdate(u.id)}
                   >
-                    Delete
+                    {busyUpdateId === u.id ? "Working…" : "Delete"}
                   </button>
                 </div>
               </div>
@@ -988,6 +1162,9 @@ export function AdminTab({
           </div>
         </form>
       </section>
+
+      {/* Activity log */}
+      <ActivitySection members={members} onError={setErr} />
     </div>
   );
 }

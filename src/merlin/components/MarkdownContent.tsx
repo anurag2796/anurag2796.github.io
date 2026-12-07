@@ -1,5 +1,6 @@
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { safeHttpsUrl } from "../utils";
 
 export function MarkdownContent({ content }: { content: string }) {
   if (!content.trim()) {
@@ -10,14 +11,16 @@ export function MarkdownContent({ content }: { content: string }) {
     <div className="merlin-markdown">
       <Markdown
         remarkPlugins={[remarkGfm]}
+        urlTransform={(url) => safeHttpsUrl(url) ?? ""}
         components={{
           a: ({ href, children, node: _node, ...props }) => {
-            if (!href) {
+            const safeHref = safeHttpsUrl(href);
+            if (!safeHref) {
               return <span>{children}</span>;
             }
             return (
               <a
-                href={href}
+                href={safeHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 {...props}

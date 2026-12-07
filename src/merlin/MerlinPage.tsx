@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import {
+  touchSession,
   claimMembership,
   fetchCurrentMember,
   formatMerlinError,
@@ -101,6 +102,7 @@ export function MerlinPage() {
     setGate({ kind: "loading" });
     try {
       const role: MemberRole | null = await claimMembership();
+      void touchSession();
       if (!role) {
         setGate({
           kind: "not_invited",

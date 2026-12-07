@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { fetchDashboardData, formatMerlinError } from "../api";
-import type { DashboardData, MerlinMember } from "../types";
-import { formatTimeHHMM } from "../utils";
+import { ROLE_LABELS, type DashboardData, type MerlinMember } from "../types";
+import { formatTimeHHMM, memberLabel } from "../utils";
 import { AdminTab } from "./tabs/AdminTab";
 import { ContributionsTab } from "./tabs/ContributionsTab";
 import { DocumentsTab } from "./tabs/DocumentsTab";
@@ -99,7 +99,18 @@ export function DashboardView({ member }: DashboardViewProps) {
         <header className="merlin-topbar">
           <div>
             <p className="kicker">MERLIN · WORKSPACE</p>
-            <h1 className="merlin-h1">Merlin</h1>
+            <div className="merlin-title-row">
+              <h1 className="merlin-h1">
+                Welcome back, {memberLabel(currentMember, "Archmage")}
+              </h1>
+              <span
+                className={
+                  currentMember.role === "owner" ? "status status--demo" : "status"
+                }
+              >
+                {ROLE_LABELS[currentMember.role]}
+              </span>
+            </div>
           </div>
 
           <div className="merlin-refresh-bar">
@@ -129,7 +140,7 @@ export function DashboardView({ member }: DashboardViewProps) {
           <Tabs defaultValue="overview" className="merlin-tabs">
             <TabsList className="merlin-tabs-list">
               <TabsTrigger value="overview" className="merlin-tab-trigger">
-                Overview
+                Ground truth
               </TabsTrigger>
               <TabsTrigger value="contributions" className="merlin-tab-trigger">
                 Contributions
@@ -138,7 +149,7 @@ export function DashboardView({ member }: DashboardViewProps) {
                 Documents
               </TabsTrigger>
               <TabsTrigger value="team" className="merlin-tab-trigger">
-                Team
+                Archmages
               </TabsTrigger>
               <TabsTrigger value="profile" className="merlin-tab-trigger">
                 Profile
@@ -152,9 +163,15 @@ export function DashboardView({ member }: DashboardViewProps) {
 
             <TabsContent value="overview">
               <OverviewTab
+                currentUserId={currentMember.user_id}
+                currentRole={currentMember.role}
+                links={data.links}
+                driveFolderUrl={data.settings.drive_folder_url}
+                tasks={data.tasks}
                 updates={data.updates}
                 kb={data.kb}
                 membersById={membersById}
+                onChanged={() => loadData(false, true)}
               />
             </TabsContent>
 
@@ -180,7 +197,11 @@ export function DashboardView({ member }: DashboardViewProps) {
             </TabsContent>
 
             <TabsContent value="team">
-              <TeamTab members={data.members} />
+              <TeamTab
+                members={data.members}
+                currentRole={currentMember.role}
+                allPrivate={data.allPrivate}
+              />
             </TabsContent>
 
             <TabsContent value="profile">
@@ -202,6 +223,10 @@ export function DashboardView({ member }: DashboardViewProps) {
                   updates={data.updates}
                   kb={data.kb}
                   settings={data.settings}
+                  links={data.links}
+                  tasks={data.tasks}
+                  allPrivate={data.allPrivate}
+                  access={data.access}
                   membersById={membersById}
                   onChanged={() => loadData(false, true)}
                 />

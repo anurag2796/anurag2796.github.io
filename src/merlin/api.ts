@@ -4,7 +4,15 @@ import type {
   ContributionStatus,
   DashboardData,
   DocumentCategory,
+  JoinRequestInput,
+  LinkKind,
   MemberRole,
+  MerlinAccess,
+  MerlinActivity,
+  MerlinSession,
+  MerlinLink,
+  MerlinTask,
+  TaskStatus,
   MerlinContribution,
   MerlinDocument,
   MerlinEquityRow,
@@ -95,18 +103,93 @@ export function formatMerlinError(err: unknown): string {
   return message;
 }
 
-export async function joinWaitlist(
-  email: string,
-  name?: string,
-  note?: string,
-): Promise<void> {
+const RESUME_BUCKET = "merlin-resumes";
+export const RESUME_MAX_BYTES = 5 * 1024 * 1024;
+
+/**
+ * Public join form. Uploads the resume (PDF, max 5 MB) to a private bucket
+ * under a random name, then records the request. Nothing about the project
+ * is sent or shown here.
+ */
+export async function joinWaitlist(input: JoinRequestInput): Promise<void> {
   const client = requireClient();
+  let resumePath: string | null = null;
+
+  if (input.resume) {
+    const looksPdf =
+      input.resume.type === "application/pdf" ||
+      (input.resume.type === "" && /\.pdf$/i.test(input.resume.name));
+    if (!looksPdf) {
+      throw new Error("Resume must be a PDF.");
+    }
+    if (input.resume.size > RESUME_MAX_BYTES) {
+      throw new Error("Resume must be 5 MB or smaller.");
+    }
+    resumePath = `waitlist/${crypto.randomUUID()}.pdf`;
+    const { error: uploadError } = await client.storage
+      .from(RESUME_BUCKET)
+      .upload(resumePath, input.resume, {
+        contentType: "application/pdf",
+        upsert: false,
+      });
+    if (uploadError) throw new Error(formatMerlinError(uploadError));
+  }
+
+  const clean = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null);
   const { error } = await client.rpc("merlin_join_waitlist", {
-    p_email: email.trim(),
-    p_name: name?.trim() ? name.trim() : null,
-    p_note: note?.trim() ? note.trim() : null,
+    p_email: input.email.trim(),
+    p_name: clean(input.name),
+    p_note: clean(input.note),
+    p_github: clean(input.github)?.replace(/^@/, "") ?? null,
+    p_links: clean(input.links),
+    p_interests: clean(input.interests),
+    p_resume_path: resumePath,
   });
   if (error) throw new Error(formatMerlinError(error));
+}
+
+/** Owner only: a short-lived link to open a waitlist resume. */
+export async function getResumeUrl(path: string): Promise<string> {
+  const client = requireClient();
+  const { data, error } = await client.storage
+    .from(RESUME_BUCKET)
+    .createSignedUrl(path, 300);
+  if (error || !data) throw new Error(formatMerlinError(error ?? "No link"));
+  return data.signedUrl;
+}
+
+/** Record this sign-in session (id comes from the login token). Never throws. */
+export async function touchSession(): Promise<void> {
+  if (!supabase) return;
+  try {
+    await supabase.rpc("merlin_touch_session", {
+      p_user_agent: navigator.userAgent.slice(0, 300),
+    });
+  } catch {
+    // The log is best-effort; signing in must not fail because of it.
+  }
+}
+
+export async function fetchSessions(limit = 100): Promise<MerlinSession[]> {
+  const client = requireClient();
+  const { data, error } = await client
+    .from("merlin_sessions")
+    .select("*")
+    .order("last_seen_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(formatMerlinError(error));
+  return (data ?? []) as MerlinSession[];
+}
+
+export async function fetchActivity(limit = 300): Promise<MerlinActivity[]> {
+  const client = requireClient();
+  const { data, error } = await client
+    .from("merlin_activity")
+    .select("*")
+    .order("id", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(formatMerlinError(error));
+  return (data ?? []) as MerlinActivity[];
 }
 
 export async function sendSignInOtp(email: string): Promise<void> {
@@ -213,6 +296,10 @@ export async function fetchDashboardData(
     equityRes,
     invitesRes,
     waitlistRes,
+    linksRes,
+    tasksRes,
+    allPrivateRes,
+    accessRes,
   ] = await Promise.all([
     client.from("merlin_members").select("*").order("joined_at", { ascending: true }),
     client
@@ -240,6 +327,18 @@ export async function fetchDashboardData(
     role === "owner"
       ? client.from("merlin_waitlist").select("*").order("created_at", { ascending: false })
       : Promise.resolve({ data: [] as MerlinWaitlistEntry[], error: null }),
+    client.from("merlin_links").select("*").order("sort", { ascending: true }),
+    client
+      .from("merlin_tasks")
+      .select("*")
+      .order("sort", { ascending: true })
+      .order("created_at", { ascending: true }),
+    role === "owner"
+      ? client.from("merlin_member_private").select("*")
+      : Promise.resolve({ data: [] as MerlinMemberPrivate[], error: null }),
+    role === "owner"
+      ? client.from("merlin_access").select("*")
+      : Promise.resolve({ data: [] as MerlinAccess[], error: null }),
   ]);
 
   const errors = [
@@ -253,6 +352,10 @@ export async function fetchDashboardData(
     equityRes.error,
     invitesRes.error,
     waitlistRes.error,
+    linksRes.error,
+    tasksRes.error,
+    allPrivateRes.error,
+    accessRes.error,
   ].filter(Boolean);
 
   if (errors.length > 0) {
@@ -275,6 +378,10 @@ export async function fetchDashboardData(
     equity: (equityRes.data ?? []) as MerlinEquityRow[],
     invites: (invitesRes.data ?? []) as MerlinInvite[],
     waitlist: (waitlistRes.data ?? []) as MerlinWaitlistEntry[],
+    links: (linksRes.data ?? []) as MerlinLink[],
+    tasks: (tasksRes.data ?? []) as MerlinTask[],
+    allPrivate: (allPrivateRes.data ?? []) as MerlinMemberPrivate[],
+    access: (accessRes.data ?? []) as MerlinAccess[],
   };
 }
 
@@ -462,6 +569,97 @@ export async function saveSetting(key: string, value: string): Promise<void> {
     key,
     value,
     updated_at: new Date().toISOString(),
+  });
+  if (error) throw new Error(formatMerlinError(error));
+}
+
+// ---------------------------------------------------------------- team links (owner writes, Archmages read)
+
+export async function saveLink(input: {
+  id?: number;
+  title: string;
+  url: string;
+  kind: LinkKind;
+  note: string | null;
+  sort: number;
+}): Promise<void> {
+  const client = requireClient();
+  const row = {
+    title: input.title.trim(),
+    url: input.url.trim(),
+    kind: input.kind,
+    note: input.note?.trim() ? input.note.trim() : null,
+    sort: input.sort,
+  };
+  const { error } = input.id
+    ? await client.from("merlin_links").update(row).eq("id", input.id)
+    : await client.from("merlin_links").insert(row);
+  if (error) throw new Error(formatMerlinError(error));
+}
+
+export async function deleteLink(id: number): Promise<void> {
+  const client = requireClient();
+  const { error } = await client.from("merlin_links").delete().eq("id", id);
+  if (error) throw new Error(formatMerlinError(error));
+}
+
+// ---------------------------------------------------------------- tasks (owner writes; assignee moves status)
+
+export async function saveTask(input: {
+  id?: number;
+  title: string;
+  details: string | null;
+  status: TaskStatus;
+  assignee: string | null;
+  due_on: string | null;
+  sort: number;
+}): Promise<void> {
+  const client = requireClient();
+  const row = {
+    title: input.title.trim(),
+    details: input.details?.trim() ? input.details.trim() : null,
+    status: input.status,
+    assignee: input.assignee || null,
+    due_on: input.due_on || null,
+    sort: input.sort,
+    updated_at: new Date().toISOString(),
+  };
+  const { error } = input.id
+    ? await client.from("merlin_tasks").update(row).eq("id", input.id)
+    : await client.from("merlin_tasks").insert(row);
+  if (error) throw new Error(formatMerlinError(error));
+}
+
+export async function deleteTask(id: number): Promise<void> {
+  const client = requireClient();
+  const { error } = await client.from("merlin_tasks").delete().eq("id", id);
+  if (error) throw new Error(formatMerlinError(error));
+}
+
+/** Any Archmage on their own task, or the owner on any task. */
+export async function setTaskStatus(id: number, status: TaskStatus): Promise<void> {
+  const client = requireClient();
+  const { error } = await client.rpc("merlin_set_task_status", {
+    p_id: id,
+    p_status: status,
+  });
+  if (error) throw new Error(formatMerlinError(error));
+}
+
+// ---------------------------------------------------------------- owner access checklist
+
+export async function setAccess(input: {
+  user_id: string;
+  github_added?: boolean;
+  drive_shared?: boolean;
+  chat_added?: boolean;
+}): Promise<void> {
+  const client = requireClient();
+  const { error } = await client.rpc("merlin_set_access", {
+    p_user_id: input.user_id,
+    p_github: input.github_added ?? null,
+    p_drive: input.drive_shared ?? null,
+    p_chat: input.chat_added ?? null,
   });
   if (error) throw new Error(formatMerlinError(error));
 }
