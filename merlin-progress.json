@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T09:55:25Z",
+  "updatedAt": "2026-12-08T09:56:19Z",
   "lanes": [
     {
       "id": "discovery",
@@ -31,7 +31,7 @@
       "status": "running",
       "startedAt": "2026-12-08T09:54:38Z",
       "endedAt": null,
-      "detail": "Checking the demo in Chrome and measuring local response times."
+      "detail": "Chrome checks passed. A crash during simultaneous local reads is being fixed and retested."
     },
     {
       "id": "board",
@@ -67,6 +67,11 @@
       "at": "2026-12-08T09:54:01Z",
       "title": "Morning Brief built",
       "detail": "The local brief is ready for browser and response-time checks."
+    },
+    {
+      "at": "2026-12-08T09:56:19Z",
+      "title": "Concurrent-read check found a crash",
+      "detail": "Browser walkthroughs passed. The simultaneous API reads revealed a database issue to fix."
     }
   ]
 }
