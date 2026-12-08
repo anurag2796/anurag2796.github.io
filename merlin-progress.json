@@ -1,16 +1,72 @@
 {
-  "updatedAt": "2026-12-08T09:53:33Z",
+  "updatedAt": "2026-12-08T09:55:25Z",
   "lanes": [
-    {"id":"discovery","title":"Project discovery","status":"done","startedAt":"2026-12-08T09:48:05Z","endedAt":"2026-12-08T09:49:40Z","detail":"Confirmed the local path for the first Morning Brief."},
-    {"id":"candidates","title":"Candidate materials","status":"done","startedAt":"2026-12-08T09:48:00Z","endedAt":"2026-12-08T09:50:47Z","detail":"Separate waitlist and member guides, plus four reply templates. Checked on phone and desktop widths."},
-    {"id":"morning","title":"Morning Brief","status":"running","startedAt":"2026-12-08T09:49:13Z","endedAt":null,"detail":"Local project notes, a quoted next step, and source details."},
-    {"id":"verification","title":"Browser verification","status":"queued","startedAt":null,"endedAt":null,"detail":"Ready, empty, and source details states on desktop and phone widths."},
-    {"id":"board","title":"Public status board","status":"running","startedAt":"2026-12-08T09:53:32Z","endedAt":null,"detail":"One timeline for work that can run in parallel."}
+    {
+      "id": "discovery",
+      "title": "Project discovery",
+      "status": "done",
+      "startedAt": "2026-12-08T09:48:05Z",
+      "endedAt": "2026-12-08T09:49:40Z",
+      "detail": "Confirmed the local path for the first Morning Brief."
+    },
+    {
+      "id": "candidates",
+      "title": "Candidate materials",
+      "status": "done",
+      "startedAt": "2026-12-08T09:48:00Z",
+      "endedAt": "2026-12-08T09:50:47Z",
+      "detail": "Separate waitlist and member guides, plus four reply templates. Checked on phone and desktop widths."
+    },
+    {
+      "id": "morning",
+      "title": "Morning Brief",
+      "status": "done",
+      "startedAt": "2026-12-08T09:49:42Z",
+      "endedAt": "2026-12-08T09:54:01Z",
+      "detail": "The local brief shows recent project notes and a quoted next step with its source."
+    },
+    {
+      "id": "verification",
+      "title": "Browser verification",
+      "status": "running",
+      "startedAt": "2026-12-08T09:54:38Z",
+      "endedAt": null,
+      "detail": "Checking the demo in Chrome and measuring local response times."
+    },
+    {
+      "id": "board",
+      "title": "Public status board",
+      "status": "running",
+      "startedAt": "2026-12-08T09:53:32Z",
+      "endedAt": null,
+      "detail": "One timeline for work that can run in parallel."
+    }
   ],
   "events": [
-    {"at":"2026-12-08T09:48:00Z","title":"Parallel work started","detail":"Project discovery and candidate materials began together."},
-    {"at":"2026-12-08T09:49:40Z","title":"Prototype scope confirmed","detail":"The first brief runs locally with fictional notes."},
-    {"at":"2026-12-08T09:50:47Z","title":"Candidate materials ready","detail":"Two guides and four reply templates are ready for review."},
-    {"at":"2026-12-08T09:53:32Z","title":"Status board started","detail":"The work timeline will show recorded start and finish times."}
+    {
+      "at": "2026-12-08T09:48:00Z",
+      "title": "Parallel work started",
+      "detail": "Project discovery and candidate materials began together."
+    },
+    {
+      "at": "2026-12-08T09:49:40Z",
+      "title": "Prototype scope confirmed",
+      "detail": "The first brief runs locally with fictional notes."
+    },
+    {
+      "at": "2026-12-08T09:50:47Z",
+      "title": "Candidate materials ready",
+      "detail": "Two guides and four reply templates are ready for review."
+    },
+    {
+      "at": "2026-12-08T09:53:32Z",
+      "title": "Status board started",
+      "detail": "The work timeline will show recorded start and finish times."
+    },
+    {
+      "at": "2026-12-08T09:54:01Z",
+      "title": "Morning Brief built",
+      "detail": "The local brief is ready for browser and response-time checks."
+    }
   ]
 }
