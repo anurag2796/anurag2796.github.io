@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T09:56:19Z",
+  "updatedAt": "2026-12-08T09:58:36Z",
   "lanes": [
     {
       "id": "discovery",
@@ -28,10 +28,10 @@
     {
       "id": "verification",
       "title": "Browser verification",
-      "status": "running",
+      "status": "done",
       "startedAt": "2026-12-08T09:54:38Z",
-      "endedAt": null,
-      "detail": "Chrome checks passed. A crash during simultaneous local reads is being fixed and retested."
+      "endedAt": "2026-12-08T09:58:36Z",
+      "detail": "Desktop, phone and empty-state checks passed. The brief now serves simultaneous reads without the crash."
     },
     {
       "id": "board",
@@ -72,6 +72,16 @@
       "at": "2026-12-08T09:56:19Z",
       "title": "Concurrent-read check found a crash",
       "detail": "Browser walkthroughs passed. The simultaneous API reads revealed a database issue to fix."
+    },
+    {
+      "at": "2026-12-08T09:57:37Z",
+      "title": "Concurrent-read fix passed",
+      "detail": "A regression check passed 80 requests across four simultaneous clients."
+    },
+    {
+      "at": "2026-12-08T09:58:36Z",
+      "title": "Morning Brief verified",
+      "detail": "Chrome walkthroughs passed at three widths. All 20 simultaneous-check requests returned the expected project notes."
     }
   ]
 }
