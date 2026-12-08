@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>Merlin · Capstone workspace preview</title>
+<style>
+:root{--paper:#f6f3eb;--white:#fffcf6;--ink:#212c29;--muted:#505b54;--line:#d9d6ca;--pine:#1b3730;--mint:#dcece2;--brass:#eac992;--gold:#714816;--serif:Georgia,serif;--sans:system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 var(--sans)}
+button,a{font:inherit}
+a{color:var(--pine)}
+button{color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #a05c18;outline-offset:4px}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:auto;padding:0 28px}
+.site-header{border-bottom:1px solid var(--line);background:var(--white)}
+.header-inner{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.wordmark{font:700 1.65rem var(--serif);letter-spacing:-.04em;display:flex;align-items:center;gap:10px}
+.mark{display:inline-grid;place-items:center;background:var(--pine);color:var(--brass);width:32px;height:32px;font:700 1rem var(--serif);border-radius:50%}
+.tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:7px}
+.tabs button{padding:6px 10px;background:transparent;border:1px solid transparent;border-radius:4px;font-weight:650;font-size:.87rem}
+.tabs button[aria-pressed="true"]{background:var(--pine);color:white}
+main{padding-top:28px!important;padding-bottom:42px!important}
+.notice{margin:0 0 14px;color:var(--muted);font-size:.86rem}
+.hero{display:grid;grid-template-columns:1.55fr 1fr;background:var(--pine);color:white;min-height:225px;overflow:hidden;border-radius:10px}
+.hero-copy{padding:34px 38px;position:relative;z-index:1}
+.eyebrow{margin:0 0 7px;font-size:.73rem;letter-spacing:.09em;text-transform:uppercase;font-weight:750;color:var(--gold)}
+.hero .eyebrow{color:var(--brass)}
+h1,h2,h3,p{margin-top:0}
+h1,h2{font-family:var(--serif);font-weight:550;line-height:1.08;letter-spacing:-.035em}
+h1{font-size:clamp(2.35rem,6.4vw,4.8rem);margin-bottom:12px}
+h2{font-size:clamp(1.55rem,3.7vw,2.55rem);margin-bottom:10px}
+h3{font-size:1.04rem;margin-bottom:5px}
+.hero p:last-child{color:#dce8e1;margin:0;max-width:43ch}
+.motif{position:relative;display:grid;place-items:center;overflow:hidden;isolation:isolate}
+.motif::before,.motif::after,.orbit{position:absolute;border:1px solid #a8c0aa73;border-radius:50%;aspect-ratio:1;width:min(76%,295px)}
+.motif::before,.motif::after{content:"";transform:translateX(-15%)}
+.motif::after{transform:translateX(15%)}
+.orbit{width:min(43%,174px);border-color:#eac9928c}
+.glint{color:var(--brass);font:2.7rem var(--serif);z-index:1}
+.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin:16px 0}
+.card{background:var(--white);border:1px solid var(--line);border-radius:8px;padding:22px}
+.card p:last-child{margin-bottom:0}
+.lead{color:var(--muted);max-width:70ch}
+.nav-link{font-weight:700;text-underline-offset:4px}
+.journal{margin:16px 0 0;padding:0;list-style:none}
+.journal li{display:flex;gap:8px;justify-content:space-between;align-items:start;border-top:1px solid var(--line);padding:8px 0}
+.journal li:last-child{padding-bottom:0}
+.pill{display:inline-flex;align-items:center;flex-shrink:0;border-radius:4px;padding:2px 8px;background:#f1e3c6;color:#583b18;font-size:.75rem;font-weight:750}
+.pill.good{background:var(--mint);color:var(--pine)}
+.action{display:inline-block;background:var(--pine);border:1px solid var(--pine);border-radius:5px;color:white;padding:8px 13px;margin-top:7px;font-weight:650}
+.action:disabled{background:#e7e7db;border-color:#d8d8ca;color:#535c52;cursor:default}
+.status-line{color:var(--muted);min-height:1.55em;margin:8px 0 0;font-size:.9rem}
+.section-head{display:flex;justify-content:space-between;align-items:start;gap:16px}
+.plan{margin-top:16px;scroll-margin-top:14px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.steps article{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:12px}
+.steps p{font-size:.89rem;color:var(--muted);margin:0}
+details{border-top:1px solid var(--line);padding-top:11px;margin-top:12px}
+summary{cursor:pointer;font-weight:700;color:var(--pine)}
+details p,details ul{margin-top:8px;margin-bottom:0}
+ul.notes{padding-left:20px}
+.footer{font-size:.85rem;color:var(--muted);margin:16px 0 0}
+.skip{position:absolute;top:-70px;left:12px;background:var(--white);padding:8px;z-index:4}
+.skip:focus{top:8px}
+@media(max-width:760px){.wrap{padding-left:16px;padding-right:16px}.hero{grid-template-columns:1fr;min-height:0}.motif{display:none}.hero-copy,.card{padding:20px}.layout{grid-template-columns:1fr;gap:12px}.steps{grid-template-columns:1fr}.section-head{flex-wrap:wrap;gap:4px}}
+@media(max-width:350px){.header-inner{align-items:start;flex-direction:column}.tabs{max-width:100%}.tabs button{font-size:.81rem;padding:5px 7px}.journal li{flex-wrap:wrap}}
+</style>
+</head>
+<body data-initial-role="archmage">
+<a class="skip" href="#main">Skip to workspace</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="wordmark"><span class="mark" aria-hidden="true">M</span>Merlin</div>
+    <div class="tabs" role="group" aria-label="Dashboard preview">
+      <button type="button" data-role="archmage" aria-pressed="true" aria-controls="archmage">Archmage</button>
+      <button type="button" data-role="friend" aria-pressed="false" aria-controls="friend">First Friend</button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <p class="notice">Capstone UI prototype · Sample workspace and actions</p>
+  <div id="archmage">
+    <section class="hero" aria-labelledby="archmage-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Archmages of Merlin</p>
+        <h1 id="archmage-title">Archmage dashboard</h1>
+        <p>See your next assignment, share what you found, and follow the team’s plan.</p>
+      </div>
+      <div class="motif" aria-hidden="true"><span class="orbit"></span><span class="glint">✦</span></div>
+    </section>
+    <div class="layout">
+      <section class="card" aria-labelledby="work-title">
+        <p class="eyebrow">Your next action</p>
+        <h2 id="work-title">Review the dashboard</h2>
+        <p class="lead">Walk through the Archmage view. Identify what to do first and where you would check for a decision.</p>
+        <button type="button" id="submit-review" class="action">Submit sample review</button>
+        <p class="status-line" id="archmage-status" role="status">Review is in progress.</p>
+      </section>
+      <section class="card" aria-labelledby="updates-title">
+        <p class="eyebrow">What changed</p>
+        <h2 id="updates-title">Team updates</h2>
+        <ul class="journal">
+          <li><span>Capstone demo scope</span><span class="pill good">Recorded</span></li>
+          <li><span>Dashboard review</span><span class="pill" id="archmage-review-state">In progress</span></li>
+        </ul>
+        <p><a class="nav-link" href="#ground-truth">Read Ground truth ↓</a></p>
+      </section>
+    </div>
+  </div>
+  <div id="friend" hidden>
+    <section class="hero" aria-labelledby="friend-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Friends of Merlin</p>
+        <h1 id="friend-title">First Friend dashboard</h1>
+        <p>Review what’s ready, surface decisions, and keep the capstone work moving.</p>
+      </div>
+      <div class="motif" aria-hidden="true"><span class="orbit"></span><span class="glint">✦</span></div>
+    </section>
+    <div class="layout">
+      <section class="card" aria-labelledby="review-title">
+        <p class="eyebrow">Needs your attention</p>
+        <h2 id="review-title">Review queue</h2>
+        <p class="lead">Try submitting the sample review as an Archmage, then come back to approve it here.</p>
+        <button type="button" id="approve-review" class="action" disabled>Approve sample review</button>
+        <p class="status-line" id="friend-status" role="status">Waiting for an Archmage submission.</p>
+      </section>
+      <section class="card" aria-labelledby="readiness-title">
+        <p class="eyebrow">Capstone readiness</p>
+        <h2 id="readiness-title">Team status</h2>
+        <ul class="journal">
+          <li><span>Shared plan</span><span class="pill good">Ready to review</span></li>
+          <li><span>Dashboard review</span><span class="pill" id="friend-review-state">In progress</span></li>
+        </ul>
+        <p><a class="nav-link" href="#ground-truth">Read Ground truth ↓</a></p>
+      </section>
+    </div>
+  </div>
+  <section class="card plan" id="ground-truth" aria-labelledby="plan-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Shared across both dashboards</p>
+        <h2 id="plan-title">Ground truth</h2>
+      </div>
+      <span class="pill good">Capstone review draft</span>
+    </div>
+    <p class="lead">Merlin explores how a personal workspace can give source-backed guidance while keeping the user in control. This demo brings the project plan and two team roles into one page.</p>
+    <div class="steps">
+      <article><h3>Review the dashboards</h3><p>Find your next action in each role and check that both lead to the same project plan.</p></article>
+      <article><h3>Show the local prototype</h3><p>Ask a question against sample sources. Inspect a citation and show what happens when evidence is missing.</p></article>
+      <article><h3>Explain the next build</h3><p>Preview a work plan, approve parallel assignments, and show results and failures in one place.</p></article>
+    </div>
+    <details>
+      <summary>What exists today</summary>
+      <p>The Merlin member workspace has role-aware dashboards, tasks, updates, and a Ground truth tab. The local research prototype has source-backed Q&amp;A. TaskSip has coding backends, parallel chat runs, and a comparison step.</p>
+    </details>
+    <details>
+      <summary>What the coordinator needs</summary>
+      <p>Translate a project request into a proposed plan with independent tasks, dependencies, and a review checkpoint. After approval, run independent tasks concurrently and report results, failures, retries, and evidence under the same run.</p>
+    </details>
+    <details>
+      <summary>HCI reviewer handoff</summary>
+      <p>A one-page review is enough. Include your name, area of study or work, and these observations.</p>
+      <ul class="notes">
+        <li>As an Archmage, what would you click first? Where would you check whether your work was accepted?</li>
+        <li>As First Friend, can you tell what needs a decision? What information is missing to make it?</li>
+        <li>Can both roles find the same Ground truth? What should stay role-specific?</li>
+        <li>Include up to three friction points and one sketch or screenshot if it helps.</li>
+      </ul>
+    </details>
+  </section>
+  <p class="footer">Sample actions reset when you reload the preview.</p>
+</main>
+<script>
+  const roleButtons = document.querySelectorAll('[data-role]');
+  const submitReview = document.querySelector('#submit-review');
+  const approveReview = document.querySelector('#approve-review');
+  const roleStatus = {
+    archmage: document.querySelector('#archmage-status'),
+    friend: document.querySelector('#friend-status'),
+  };
+  const reviewStates = document.querySelectorAll('#archmage-review-state, #friend-review-state');
+  const reviewCopy = {
+    submitted: ['Submitted', 'Your sample review is waiting for First Friend.', 'One sample review is ready to approve.'],
+    approved: ['Approved', 'First Friend approved your sample review.', 'Sample review approved.'],
+  };
+
+  function selectRole(role) {
+    for (const button of roleButtons) {
+      const active = button.dataset.role === role;
+      button.setAttribute('aria-pressed', String(active));
+      document.getElementById(button.dataset.role).hidden = !active;
+    }
+  }
+
+  function showReview(state) {
+    const [label, archmage, friend] = reviewCopy[state];
+    submitReview.disabled = true;
+    approveReview.disabled = state === 'approved';
+    roleStatus.archmage.textContent = archmage;
+    roleStatus.friend.textContent = friend;
+    for (const badge of reviewStates) {
+      badge.textContent = label;
+      badge.classList.toggle('good', state === 'approved');
+    }
+  }
+
+  for (const button of roleButtons) {
+    button.addEventListener('click', () => selectRole(button.dataset.role));
+  }
+  submitReview.addEventListener('click', () => showReview('submitted'));
+  approveReview.addEventListener('click', () => showReview('approved'));
+  selectRole(document.body.dataset.initialRole);
+</script>
+</body>
+</html>

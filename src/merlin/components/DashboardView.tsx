@@ -3,6 +3,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { fetchDashboardData, formatMerlinError } from "../api";
 import { ROLE_LABELS, type DashboardData, type MerlinMember } from "../types";
 import { useStandings } from "../useStandings";
+import capstonePreview from "../capstone-preview.html?raw";
 import { formatStandingsPct, formatTimeHHMM, memberLabel } from "../utils";
 import { AdminTab } from "./tabs/AdminTab";
 import { ContributionsTab } from "./tabs/ContributionsTab";
@@ -105,6 +106,7 @@ export function DashboardView({ member }: DashboardViewProps) {
   }, [data?.members]);
 
   const currentMember = membersById.get(member.user_id) ?? member;
+  const previewRole = currentMember.role === "owner" ? "friend" : "archmage";
   const ownerStanding =
     currentMember.role === "owner"
       ? standings.find((r) => r.user_id === currentMember.user_id)
@@ -172,6 +174,9 @@ export function DashboardView({ member }: DashboardViewProps) {
               <TabsTrigger value="overview" className="merlin-tab-trigger">
                 Ground truth
               </TabsTrigger>
+              <TabsTrigger value="capstone-preview" className="merlin-tab-trigger">
+                Capstone preview
+              </TabsTrigger>
               <TabsTrigger value="outreach" className="merlin-tab-trigger">
                 Outreach
               </TabsTrigger>
@@ -217,6 +222,18 @@ export function DashboardView({ member }: DashboardViewProps) {
                 kb={data.kb}
                 membersById={membersById}
                 onChanged={() => loadData(false, true)}
+              />
+            </TabsContent>
+
+            <TabsContent value="capstone-preview">
+              <iframe
+                title="Merlin capstone dashboard preview"
+                sandbox="allow-scripts"
+                srcDoc={capstonePreview.replace(
+                  'data-initial-role="archmage"',
+                  `data-initial-role="${previewRole}"`,
+                )}
+                className="merlin-capstone-preview"
               />
             </TabsContent>
 
