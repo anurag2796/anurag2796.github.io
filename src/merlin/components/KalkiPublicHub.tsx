@@ -10,6 +10,7 @@ import {
 } from "recharts";
 import { SignInView } from "./SignInView";
 import { WaitlistView } from "./WaitlistView";
+import { ROSTER_STANDING_DEFAULTS } from "./rosterDefaults";
 import { copyText } from "../utils";
 
 interface KalkiPublicHubProps {
@@ -383,15 +384,10 @@ function loadAccounts(): LocalAccountRecord[] {
 function defaultWorkspaceData(username: string): LocalWorkspaceData {
   return {
     calendar: [
-      { id: "c1", date: new Date().toISOString().slice(0, 10), time: "10:00 AM", title: `${username}: Daily plan check-in`, location: "Personal space" },
+      { id: "c1", date: new Date().toISOString().slice(0, 10), time: "10:00 AM", title: `[Sample] ${username}: Add your first personal event`, location: "Your browser only" },
     ],
-    reminders: [
-      { id: "r1", title: "Review top 3 priorities before replying externally", when: "Daily 9:00 AM", approved: false, done: false },
-      { id: "r2", title: "Evening walk & hydration check", when: "Daily 6:30 PM", approved: true, done: false },
-    ],
-    trips: [
-      { id: "t1", title: "Upcoming weekend trip comparison", month: "Next Month", options: "Flight (2h fast) · Train (scenic lower cost) · Drive (flexible)", approved: false },
-    ],
+    reminders: [],
+    trips: [],
     outreach: [],
   };
 }
@@ -585,7 +581,7 @@ export function KalkiPublicHub({
               </div>
             </div>
             <div className="merlin-actions">
-              <a href="#/" className="btn btn-secondary btn-sm">← Portfolio</a>
+              <a href="#/" className="btn btn-secondary btn-sm" title="Leaves Kalki and opens Anurag's personal portfolio site">Anurag&apos;s Portfolio ↗</a>
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
@@ -707,6 +703,36 @@ export function KalkiPublicHub({
                   <span className="merlin-muted">{entry.note}</span>
                 </div>
               ))}
+            </div>
+          </details>
+
+          <details style={{ marginTop: 12, borderTop: "1px solid #d9dfd6", paddingTop: 10 }} open>
+            <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: 13.5, color: "#1b4d38" }}>
+              Live Team Standings ({ROSTER_STANDING_DEFAULTS.length} Members · Showing 0.0% Onboarding Rows Too)
+            </summary>
+            <div className="merlin-table-wrap" style={{ marginTop: 10 }}>
+              <table className="merlin-table">
+                <thead>
+                  <tr>
+                    <th>Member</th>
+                    <th>Assigned Title</th>
+                    <th>Pool Share %</th>
+                    <th>Approved Pts</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ROSTER_STANDING_DEFAULTS.map((row) => (
+                    <tr key={row.name}>
+                      <td><strong>{row.name}</strong></td>
+                      <td><span className={row.role === "owner" || row.role === "archmage" ? "status status--demo" : "status"}>{row.titleLabel}</span></td>
+                      <td className="merlin-mono-meta">{row.contributionPct.toFixed(1)}% ({row.pool49Pct.toFixed(1)}% of 49% pool)</td>
+                      <td className="merlin-mono-meta">{row.points}</td>
+                      <td className="merlin-mono-meta">{row.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </details>
         </section>
@@ -1038,7 +1064,21 @@ export function KalkiPublicHub({
                 </form>
                 {spaceData.calendar.map((ev) => (
                   <div key={ev.id} className="merlin-waitlist-item">
-                    <strong>{ev.title}</strong>
+                    <div className="merlin-row-between">
+                      <strong>{ev.title}</strong>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() =>
+                          saveSpace({
+                            ...spaceData,
+                            calendar: spaceData.calendar.filter((x) => x.id !== ev.id),
+                          })
+                        }
+                      >
+                        Remove
+                      </button>
+                    </div>
                     <span className="merlin-mono-meta">{ev.date} · {ev.time}</span>
                   </div>
                 ))}
@@ -1091,6 +1131,18 @@ export function KalkiPublicHub({
                         }
                       >
                         {r.done ? "Reopen" : "Done"}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() =>
+                          saveSpace({
+                            ...spaceData,
+                            reminders: spaceData.reminders.filter((x) => x.id !== r.id),
+                          })
+                        }
+                      >
+                        Remove
                       </button>
                     </div>
                   </div>

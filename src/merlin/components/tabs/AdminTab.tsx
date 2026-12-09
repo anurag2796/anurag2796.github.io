@@ -517,7 +517,7 @@ export function AdminTab({
       });
       setInviteEmail("");
       setInviteNote("");
-      setNotice("Invite added.");
+      setNotice("Email added to allowlist (no automatic email is sent — ask them to open #/kalki -> Invited Team Sign In -> Send Code).");
       await onChanged();
     } catch (err) {
       setError(formatMerlinError(err));
@@ -536,7 +536,7 @@ export function AdminTab({
         role: "member",
         note: entry.name ? `From waitlist (${entry.name})` : "From waitlist",
       });
-      setNotice(`Invited ${entry.email}.`);
+      setNotice(`Allowlisted ${entry.email} (no automatic email is sent — ask them to open #/kalki -> Invited Team Sign In -> Send Code).`);
       await onChanged();
     } catch (err) {
       setError(formatMerlinError(err));
@@ -749,7 +749,7 @@ export function AdminTab({
           <div className="merlin-form-grid">
             <div className="merlin-field">
               <Label htmlFor="grant-member" className="merlin-label">
-                Friend of Merlin <span className="merlin-req">*</span>
+                Friend of Kalki <span className="merlin-req">*</span>
               </Label>
               <select
                 id="grant-member"

@@ -1,6 +1,7 @@
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { type MerlinStandingRow } from "../../types";
 import { formatStandingsPct, resolveMemberAccess } from "../../utils";
+import { ROSTER_STANDING_DEFAULTS } from "../rosterDefaults";
 
 interface StandingsTabProps {
   currentUserId: string;
@@ -17,7 +18,31 @@ export function StandingsTab({
   loading,
   error,
 }: StandingsTabProps) {
-  const chartData = standings.map((r) => ({
+  const existingKeys = new Set(
+    standings.map((r) => (r.display_name || "").trim().toLowerCase().split(/\s+/)[0]).filter(Boolean),
+  );
+  const pendingTitleById = new Map<string, string>();
+  const rosterFillers: MerlinStandingRow[] = ROSTER_STANDING_DEFAULTS.filter(
+    (d) => !existingKeys.has(d.name.trim().toLowerCase().split(/\s+/)[0]),
+  ).map((d, idx) => {
+    const uid = `pending-${idx}-${d.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+    pendingTitleById.set(uid, d.titleLabel);
+    return {
+      user_id: uid,
+      display_name: d.name,
+      role: d.role === "owner" ? "owner" : "member",
+      contribution_pct: 0,
+      share_pct: 0,
+      approved_points: 0,
+      pending_points: 0,
+      reached: 0,
+      reach_target: d.reachTarget,
+      people_count: 0,
+    };
+  });
+  const displayStandings = [...standings, ...rosterFillers];
+
+  const chartData = displayStandings.map((r) => ({
     name: (r.display_name || "Friend").slice(0, 14),
     pct: Number((Number(r.contribution_pct) || 0).toFixed(1)),
     fill: r.role === "owner" ? "#1b4d38" : "#2457d6",
@@ -25,7 +50,7 @@ export function StandingsTab({
 
   return (
     <div className="merlin-stack-lg">
-      {standings.length > 0 && (
+      {displayStandings.length > 0 && (
         <section className="merlin-card">
           <div className="merlin-row-between">
             <h2 className="merlin-h2">Contribution Split Visual</h2>
@@ -49,20 +74,19 @@ export function StandingsTab({
       )}
 
       <section className="merlin-card">
-        <h2 className="merlin-h2">Live standings</h2>
+        <h2 className="merlin-h2">Live standings (All Team Members · Including 0%)</h2>
         <p className="merlin-muted">
           Contribution % = your approved points ÷ everyone&apos;s approved points.
-          The First Friend&apos;s equity share is fixed at 51%; the other 49% is
-          earned proportionally across approved contributions.
+          First Friend floor vs competitive 49% pool tracks everyone on the roster (including 0% members currently completing Email OTP onboarding).
         </p>
 
         <div aria-live="polite">
           {error && <p className="merlin-error">{error}</p>}
         </div>
 
-        {loading && standings.length === 0 ? (
+        {loading && displayStandings.length === 0 ? (
           <p className="merlin-muted">Loading standings…</p>
-        ) : standings.length === 0 ? (
+        ) : displayStandings.length === 0 ? (
           <p className="merlin-muted">No standings rows yet.</p>
         ) : (
           <div className="merlin-table-wrap">
@@ -79,7 +103,7 @@ export function StandingsTab({
                 </tr>
               </thead>
               <tbody>
-                {standings.map((row) => {
+                {displayStandings.map((row) => {
                   const isSelf = row.user_id === currentUserId;
                   const access = resolveMemberAccess(
                     { user_id: row.user_id, role: row.role },
@@ -112,7 +136,7 @@ export function StandingsTab({
                             access.isArchmage ? "status status--demo" : "status"
                           }
                         >
-                          {access.titleLabel}
+                          {pendingTitleById.get(row.user_id) ?? access.titleLabel}
                         </span>
                       </td>
                       <td>

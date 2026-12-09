@@ -374,7 +374,7 @@ export function OnboardingView({ member, onCompleted }: OnboardingViewProps) {
 
             <div className="merlin-field">
               <Label htmlFor="ob-wants" className="merlin-label">
-                What you want to do in Merlin <span className="merlin-req">*</span>
+                What you want to do in Kalki <span className="merlin-req">*</span>
               </Label>
               <textarea
                 id="ob-wants"
