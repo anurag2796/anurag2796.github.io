@@ -30,6 +30,8 @@ import type {
   MerlinWaitlistEntry,
   OutreachChannel,
   OutreachOutcome,
+  PeopleListRow,
+  PeopleListStatus,
   PersonGender,
   PrivateOnboardingInput,
   PublicOnboardingInput,
@@ -913,4 +915,31 @@ export async function grantContribution(input: {
   });
   if (error) throw new Error(formatMerlinError(error));
   return Number(data);
+}
+
+// ---------------------------------------------------------------- mandatory 10-people list gate
+
+export async function fetchPeopleListStatus(): Promise<PeopleListStatus> {
+  const client = requireClient();
+  const { data, error } = await client.rpc("merlin_people_list_status");
+  if (error) throw new Error(formatMerlinError(error));
+  const row = (Array.isArray(data) ? data[0] : data) as
+    | { have?: unknown; need?: unknown }
+    | null
+    | undefined;
+  const have = Number(row?.have);
+  const need = Number(row?.need);
+  return {
+    have: Number.isFinite(have) && have >= 0 ? have : 0,
+    need: Number.isFinite(need) && need > 0 ? need : 10,
+  };
+}
+
+export async function submitPeopleList(rows: PeopleListRow[]): Promise<number> {
+  const client = requireClient();
+  const { data, error } = await client.rpc("merlin_submit_people_list", {
+    p_rows: rows,
+  });
+  if (error) throw new Error(formatMerlinError(error));
+  return Number(data) || 0;
 }

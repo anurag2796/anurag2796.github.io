@@ -94,6 +94,18 @@ export function OutreachTab({
         ? 10000
         : 2000;
   const progressPct = target > 0 ? Math.min(100, Math.max(0, (reached / target) * 100)) : 0;
+  const highSignalOutcomes = new Set<OutreachOutcome>([
+    "replied",
+    "meeting",
+    "interested",
+    "sponsored",
+  ]);
+  const ownRows = outreach.filter((r) => r.member_id === currentUserId);
+  const replyBatches = ownRows.filter((r) => highSignalOutcomes.has(r.outcome)).length;
+  const replyPeople = ownRows
+    .filter((r) => highSignalOutcomes.has(r.outcome))
+    .reduce((sum, r) => sum + (Number(r.people_reached) || 0), 0);
+  const sponsoredCount = ownRows.filter((r) => r.outcome === "sponsored").length;
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -223,8 +235,9 @@ export function OutreachTab({
           <div className="merlin-bar-fill" style={{ width: `${progressPct}%` }} />
         </div>
         <p className="merlin-muted">
-          Log every sponsorship or support outreach batch. Each entry also creates a
-          pending contribution.
+          Log every sponsorship or support outreach batch. Real replies,
+          meetings, and sponsors weigh far more than unanswered cold sends (e.g.
+          5 genuine replies beat 1,000 unanswered emails).
         </p>
         {channelChartData.length > 0 && (
           <div style={{ width: "100%", height: 170, marginTop: 10 }}>
@@ -242,6 +255,14 @@ export function OutreachTab({
             </ResponsiveContainer>
           </div>
         )}
+        <div className="merlin-signal-strip">
+          <span className="status status--prototype">
+            Replies / Meetings / Sponsors: {replyBatches} batches ({replyPeople.toLocaleString()} people)
+          </span>
+          <span className="status status--active">
+            Sponsored: {sponsoredCount}
+          </span>
+        </div>
       </section>
 
       <section className="merlin-card">
