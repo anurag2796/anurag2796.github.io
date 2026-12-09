@@ -67,13 +67,244 @@ const OUTREACH_SNIPPETS = [
   },
 ];
 
+interface RoleGuideCard {
+  slug: string;
+  member: string;
+  roleTitle: string;
+  track: string;
+  summary: string;
+  needToKnow: string[];
+  actions: string[];
+}
+
+const EXEC_BI_CARDS = [
+  {
+    label: "What Kalki Is",
+    headline: "Personal AI you own (\"AI like UPI\")",
+    detail: "Organizes daily schedule, reminders, travel trade-offs, and outreach locally first ($0 Ollama routing) and pauses for human approval before spending or sending.",
+  },
+  {
+    label: "How We Execute",
+    headline: "10-day Core -> 20-day Sprint -> Public",
+    detail: "Shipping with 15-20 early testers and the 1,000-Sponsor Sprint. Ownership pool is 51% First Friend / 49% Earned Contributor Pool via logged shipped work.",
+  },
+  {
+    label: "Delivery Timeline",
+    headline: "Web Live Now · App Store 3-5w",
+    detail: "GitHub Pages (#/kalki) is live today. Dedicated HTTPS domain takes 1-3 days; TestFlight & APK beta take 1-2 weeks; public app stores take 3-5 weeks.",
+  },
+  {
+    label: "Active Team & Access",
+    headline: "Isolated Personal + Gated Archmage",
+    detail: "Anyone creates a Username + Password workspace immediately. Invited team members sync via Email OTP; only Anurag (First Friend) grants Archmage seats.",
+  },
+];
+
+const SHARED_ACTIVITY_LOG = [
+  { when: "Live Today", area: "GitHub Pages (#/kalki)", note: "Rebranded user-facing portal to Kalki, added Username/Password workspaces, Executive BI summary, charts, and printable <Name>-<Role> guides." },
+  { when: "Live Today", area: "Role & Access Gate", note: "Enforced strict founder-only control for granting/revoking Archmage privileges or custom titles across backend and web UI." },
+  { when: "Live Today", area: "Team PDFs & Briefs", note: "Generated Master Team PDF and 8 personalized <Name>-<Role> guides plus copy-ready RIT and creator outreach drafts." },
+  { when: "Ready Next", area: "Private Data Vault", note: "Added kalki_intake.py to stage personal exports into an encrypted AES-256 macOS .sparsebundle using standard macOS consent." },
+  { when: "Pending Host", area: "Live Broadcast & Custom Domain", note: "Host HTTPS tunnel and OBS live stream configuration remain standby until triggered by First Friend." },
+];
+
+const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
+  {
+    slug: "Aryan-Outreach-Archmage",
+    member: "Aryan",
+    roleTitle: "Archmage · Primary Outreach Lead",
+    track: "Growth & 1,000-Sponsor Sprint",
+    summary: "Lead external community outreach, RIT opt-in campus momentum, and creator/sponsor conversations.",
+    needToKnow: [
+      "Archmage means core track lead with team visibility granted strictly by Anurag (First Friend).",
+      "Earned equity/pool comes from measurable shipped contributions inside the 49% contributor pool.",
+      "Your submitted waitlist CV is stored in Anurag's Admin view (waitlist resume bucket); no action is blocked for your outreach sprint.",
+    ],
+    actions: [
+      "Read the 4 Executive BI cards above so you can explain What / How / Timeline in 60 seconds.",
+      "Open 'Design System & Outreach Drafts' to copy the Aryan Irani and RIT CampusGroups/opt-in templates.",
+      "Log your first outreach targets inside your Personal Dashboard or Invited Team workspace.",
+    ],
+  },
+  {
+    slug: "Awadh-Design-Archmage",
+    member: "Awadh Seth",
+    roleTitle: "Archmage · Visual Design (MFA RIT)",
+    track: "Brand & Dashboard Visual System",
+    summary: "Own the calm visual hierarchy, Warm Parchment / Forest Emerald tokens, and Figma component review.",
+    needToKnow: [
+      "Five core visual elements: 3-step SVG workflow map, Recharts figures above tables, isolated 3-column day grid, explicit role badge wall, and warm/emerald/amber palette.",
+      "Figma desktop bridge can mirror swatches and components directly once a Figma frame is open.",
+    ],
+    actions: [
+      "Review the color swatches and 5 visual elements under 'Design System & Outreach Drafts'.",
+      "Audit hierarchy: ensure newcomers see summary figures before diving into operational logs.",
+      "Share Figma frame refinements for the mobile companion and public hub.",
+    ],
+  },
+  {
+    slug: "Prakhyat-AI-Engineering",
+    member: "Prakhyat",
+    roleTitle: "AI Engineering Contributor",
+    track: "Model Routing & Workflows",
+    summary: "Support local-first Ollama + frontier routing, reliability benchmarks, and approval-gated tool execution.",
+    needToKnow: [
+      "All user-facing experiences carry the Kalki name; underlying database tables stay stable so cloud auth does not break.",
+      "You can sign in immediately with a personal Username/Password workspace or Invited Team Email OTP.",
+    ],
+    actions: [
+      "Create your Username/Password workspace on #/kalki or verify your prakyat02@gmail.com Email OTP invite.",
+      "Inspect the live charts and workflow cards to propose telemetry metrics worth surfacing.",
+      "Track daily engineering milestones inside your workspace.",
+    ],
+  },
+  {
+    slug: "Kushagra-Onboarding",
+    member: "Kushagra",
+    roleTitle: "Contributor (Pending Final Title)",
+    track: "Onboarding & Product Support",
+    summary: "Get oriented quickly via the BI summary, pick your focus area with Anurag, and test the daily flow.",
+    needToKnow: [
+      "Email g.kushagra30@gmail.com is registered in onboarding with no premature Archmage label until Anurag assigns your exact title.",
+      "You can test reminders, calendar .ics export, and outreach logging right now.",
+    ],
+    actions: [
+      "Create your personal workspace below (or accept your Email OTP invite).",
+      "Download your Kushagra-Onboarding guide from this tab and test the 3-column daily workflow.",
+      "Confirm your preferred specialization with Anurag so your title updates in Team Roster.",
+    ],
+  },
+  {
+    slug: "Anna-Onboarding",
+    member: "Anna",
+    roleTitle: "Contributor (Onboarding)",
+    track: "Product Walkthrough & Onboarding",
+    summary: "Join via Email OTP or personal workspace, explore the simplified BI view, and log your initial tasks.",
+    needToKnow: [
+      "Your isolated personal workspace keeps your notes, schedule, and tasks private from team admin tools unless promoted by Anurag.",
+    ],
+    actions: [
+      "Open a personal Username/Password dashboard right now on #/kalki.",
+      "Flag any confusing labels so newcomer UX keeps getting simpler.",
+      "Pick your primary track with Anurag during kickoff.",
+    ],
+  },
+  {
+    slug: "Shlok-UX-Design",
+    member: "Shlok",
+    roleTitle: "UX Design Contributor",
+    track: "Flows & Clarity",
+    summary: "Streamline multi-screen flows into high-level executive cards before progressive disclosure.",
+    needToKnow: [
+      "First-time visitors asked for summary-first progressive disclosure rather than dense raw tables.",
+    ],
+    actions: [
+      "Test the first-visit experience from header -> BI cards -> personal workspace.",
+      "Suggest friction cuts for Email OTP onboarding and approval banners.",
+    ],
+  },
+  {
+    slug: "Shruti-Security-Architecture",
+    member: "Shruti",
+    roleTitle: "Security Architecture Contributor",
+    track: "Privacy, Encryption & Role Gates",
+    summary: "Audit explicit consent boundaries, role gates, and zero-silent-egress guarantees.",
+    needToKnow: [
+      "Personal vaults rely strictly on macOS AES-256 .sparsebundle and official OS consent — never cookie/keychain scraping.",
+    ],
+    actions: [
+      "Verify that non-Archmage accounts see zero team admin panels or other members' private data.",
+      "Review approval-first gates for external messages and calendar writes.",
+    ],
+  },
+  {
+    slug: "Shubh-Visual-3D-Design",
+    member: "Shubh",
+    roleTitle: "Visual & 3D Design Contributor",
+    track: "Motion & Spatial Identity",
+    summary: "Explore spatial visual assets and subtle calm motion cues matching the Warm Parchment system.",
+    needToKnow: [
+      "Palette centers on #f7f5ef parchment, #1b4d38 emerald, and #a66c00 amber approval highlights.",
+    ],
+    actions: [
+      "Inspect the SVG workflow strip and emblem on #/kalki.",
+      "Coordinate spatial/hero visual studies with Awadh.",
+    ],
+  },
+];
+
 const WORKSTREAMS = [
-  { name: "GitHub Pages Multi-User Portal (#/kalki)", status: "Live", pct: 95, detail: "Username/password personal workspaces + Supabase OTP team sync" },
+  { name: "GitHub Pages Multi-User Portal (#/kalki)", status: "Live", pct: 100, detail: "Username/password workspaces + Executive BI + Supabase OTP team sync" },
   { name: "Visual Charts & Figures (Recharts + SVG)", status: "Live", pct: 100, detail: "Effort pool, outreach channel bars, daily approval charts" },
   { name: "Strict Role & Archmage Gate", status: "Live", pct: 100, detail: "Only First Friend assigns Archmage seats or custom titles" },
-  { name: "Team Briefs & Design System (/briefs, /design)", status: "Live", pct: 100, detail: "Awadh, Prakhyat, Kushagra, Aryan Irani & RIT group mail drafts" },
+  { name: "Role Guides (<Name>-<Role>) & Activity Log", status: "Live", pct: 100, detail: "8 downloadable/printable role sheets + collapsible shared activity log" },
   { name: "Live Streaming & External Exports", status: "Ready Next", pct: 55, detail: "Intake script ready; OBS / HTTPS tunnel awaits host activation" },
 ];
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function buildRoleGuideHtml(card: RoleGuideCard): string {
+  const knows = card.needToKnow.map((k) => `<li>${escapeHtml(k)}</li>`).join("");
+  const acts = card.actions.map((a) => `<li>${escapeHtml(a)}</li>`).join("");
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>${escapeHtml(card.slug)} — Kalki Role Guide</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f7f5ef; color: #141f19; margin: 36px auto; max-width: 720px; padding: 0 20px; line-height: 1.5; }
+  .card { background: #fff; border: 1px solid #d9dfd6; border-radius: 14px; padding: 24px; }
+  .kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #1b4d38; text-transform: uppercase; margin: 0 0 6px; }
+  h1 { margin: 0 0 6px; font-size: 26px; }
+  .sub { color: #526259; margin: 0 0 18px; }
+  h2 { font-size: 16px; color: #1b4d38; margin: 18px 0 8px; }
+  ul { margin: 0; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  .foot { margin-top: 22px; font-size: 12px; color: #526259; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <p class="kicker">KALKI · ${escapeHtml(card.slug)}</p>
+    <h1>${escapeHtml(card.member)} — ${escapeHtml(card.roleTitle)}</h1>
+    <p class="sub">${escapeHtml(card.track)} · ${escapeHtml(card.summary)}</p>
+    <h2>What You Need to Know</h2>
+    <ul>${knows}</ul>
+    <h2>Your Action Plan</h2>
+    <ul>${acts}</ul>
+    <p class="foot">Portal: https://anurag2796.github.io/#/kalki · Use File → Print → Save as PDF anytime.</p>
+  </div>
+</body>
+</html>`;
+}
+
+function downloadRoleGuideHtml(card: RoleGuideCard) {
+  const html = buildRoleGuideHtml(card);
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${card.slug}.html`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function printRoleGuide(card: RoleGuideCard) {
+  const win = window.open("", "_blank", "noopener,noreferrer");
+  if (!win) {
+    downloadRoleGuideHtml(card);
+    return;
+  }
+  win.document.open();
+  win.document.write(buildRoleGuideHtml(card));
+  win.document.close();
+  setTimeout(() => win.print(), 250);
+}
 
 async function sha256Hex(input: string): Promise<string> {
   const bytes = new TextEncoder().encode(input);
@@ -148,7 +379,7 @@ export function KalkiPublicHub({
   onClearCallbackError,
   canUseTeamAuth,
 }: KalkiPublicHubProps) {
-  const [section, setSection] = useState<"personal" | "signin" | "waitlist" | "briefs">(
+  const [section, setSection] = useState<"personal" | "guides" | "signin" | "waitlist" | "briefs">(
     initialMode === "signin" ? "signin" : initialMode === "waitlist" ? "waitlist" : "personal",
   );
   const [authTab, setAuthTab] = useState<"signin" | "signup">("signup");
@@ -364,6 +595,13 @@ export function KalkiPublicHub({
             </button>
             <button
               type="button"
+              className={`btn btn-sm ${section === "guides" ? "btn-primary" : "btn-secondary"}`}
+              onClick={() => setSection("guides")}
+            >
+              Role Guides (&lt;Name&gt;-&lt;Role&gt;)
+            </button>
+            <button
+              type="button"
               className={`btn btn-sm ${section === "briefs" ? "btn-primary" : "btn-secondary"}`}
               onClick={() => setSection("briefs")}
             >
@@ -371,6 +609,59 @@ export function KalkiPublicHub({
             </button>
           </div>
         </header>
+
+        {/* Executive BI Summary First — Plain-English High-Level Overview */}
+        <section className="merlin-card" aria-label="Executive BI Summary">
+          <div className="merlin-row-between">
+            <div>
+              <h2 className="merlin-h2">Executive BI Summary (High-Level First)</h2>
+              <p className="merlin-muted">
+                Read these 4 boxes to get up to speed in 30 seconds before opening detailed charts, logs, or your workspace.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setSection("guides")}
+            >
+              Find Your &lt;Name&gt;-&lt;Role&gt; Guide →
+            </button>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12, marginTop: 8 }}>
+            {EXEC_BI_CARDS.map((card) => (
+              <div
+                key={card.label}
+                style={{
+                  background: "#f7f5ef",
+                  border: "1px solid #d9dfd6",
+                  borderRadius: 10,
+                  padding: "12px 14px",
+                }}
+              >
+                <div className="kicker" style={{ margin: 0 }}>{card.label}</div>
+                <strong style={{ display: "block", marginTop: 4, fontSize: 14, color: "#141f19" }}>{card.headline}</strong>
+                <p className="merlin-muted" style={{ marginTop: 6, marginBottom: 0, fontSize: 12.5 }}>{card.detail}</p>
+              </div>
+            ))}
+          </div>
+
+          <details style={{ marginTop: 14, borderTop: "1px solid #d9dfd6", paddingTop: 10 }}>
+            <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: 13.5, color: "#1b4d38" }}>
+              Shared Plain-English Activity Log ({SHARED_ACTIVITY_LOG.length} updates — expand to catch up anytime)
+            </summary>
+            <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
+              {SHARED_ACTIVITY_LOG.map((entry) => (
+                <div key={entry.area} className="merlin-waitlist-item" style={{ background: "#fff" }}>
+                  <div className="merlin-row-between">
+                    <strong>{entry.area}</strong>
+                    <span className="status status--demo">{entry.when}</span>
+                  </div>
+                  <span className="merlin-muted">{entry.note}</span>
+                </div>
+              ))}
+            </div>
+          </details>
+        </section>
 
         {/* Live Charts Overview Strip (Visual Metrics) */}
         <section className="merlin-task-grid" aria-label="Visual Figures">
@@ -417,7 +708,65 @@ export function KalkiPublicHub({
           </div>
         </section>
 
-        {section === "briefs" ? (
+        {section === "guides" ? (
+          <section className="merlin-stack-lg" aria-label="Personalized Role Guides">
+            <div className="merlin-card">
+              <div className="merlin-row-between">
+                <div>
+                  <h2 className="merlin-h2">Personalized Role Guides (&lt;Name&gt;-&lt;Role&gt;)</h2>
+                  <p className="merlin-muted">
+                    Plain-English onboarding briefs for every team member — download your standalone sheet or click Print / Save PDF directly from the browser. (Host PDF bundles are also served on Tailscale at <code>/pdfs/&lt;Name&gt;-&lt;Role&gt;.pdf</code>.)
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="merlin-task-grid">
+              {ROLE_GUIDE_CARDS.map((card) => (
+                <article key={card.slug} className="merlin-card">
+                  <div className="merlin-row-between">
+                    <div>
+                      <p className="kicker" style={{ margin: 0 }}>{card.slug}</p>
+                      <h3 className="merlin-h3" style={{ marginTop: 4 }}>{card.member} — {card.roleTitle}</h3>
+                    </div>
+                    <span className="status">{card.track}</span>
+                  </div>
+                  <p className="merlin-p" style={{ fontSize: 13.5 }}>{card.summary}</p>
+                  <details style={{ marginBottom: 10 }}>
+                    <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: 13, color: "#1b4d38" }}>
+                      Read What You Need to Know &amp; First Actions
+                    </summary>
+                    <div style={{ marginTop: 8, fontSize: 12.5 }}>
+                      <strong>Need to know:</strong>
+                      <ul style={{ margin: "4px 0 8px", paddingLeft: 18 }}>
+                        {card.needToKnow.map((k) => <li key={k}>{k}</li>)}
+                      </ul>
+                      <strong>Action steps:</strong>
+                      <ol style={{ margin: "4px 0 0", paddingLeft: 18 }}>
+                        {card.actions.map((a) => <li key={a}>{a}</li>)}
+                      </ol>
+                    </div>
+                  </details>
+                  <div className="merlin-actions">
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => printRoleGuide(card)}
+                    >
+                      Print / Save PDF
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => downloadRoleGuideHtml(card)}
+                    >
+                      Download {card.slug}.html
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : section === "briefs" ? (
           <section className="merlin-stack-lg">
             <div className="merlin-card">
               <h2 className="merlin-h2">Design System &amp; Key Dashboard Elements (Awadh Seth)</h2>
