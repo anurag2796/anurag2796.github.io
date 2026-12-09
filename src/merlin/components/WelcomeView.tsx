@@ -92,8 +92,8 @@ export function WelcomeView({ member, onCompleted }: WelcomeViewProps) {
       <div className="merlin-onboard-wrap">
         <header className="merlin-topbar">
           <div>
-            <p className="kicker">MERLIN · WELCOME</p>
-            <h1 className="merlin-h1">Welcome, Friend of Merlin</h1>
+            <p className="kicker">KALKI · WELCOME</p>
+            <h1 className="merlin-h1">Welcome, Friend of Kalki</h1>
             <p className="merlin-muted">Signed in as {member.email}</p>
           </div>
           <button
@@ -118,7 +118,7 @@ export function WelcomeView({ member, onCompleted }: WelcomeViewProps) {
               aria-labelledby="welcome-ways-heading"
             >
               <p className="merlin-lead">
-                Merlin exists to give everyone a friend who understands them,
+                Kalki exists to give everyone a friend who understands them,
                 learns the good in them and guides them. Everything you do here
                 counts. These are the ways you can contribute:
               </p>
@@ -149,7 +149,7 @@ export function WelcomeView({ member, onCompleted }: WelcomeViewProps) {
                     Task 1 – Sponsorship outreach (30 days)
                   </h3>
                   <p className="merlin-p">
-                    Reach people who could sponsor or support Merlin and log
+                    Reach people who could sponsor or support Kalki and log
                     every batch: whom, which channel, what came of it. Target:
                     2,000 people each (the First Friend: 10,000).
                   </p>
@@ -199,7 +199,7 @@ export function WelcomeView({ member, onCompleted }: WelcomeViewProps) {
               className="btn btn-primary"
               disabled={!acknowledged || submitting}
             >
-              {submitting ? "Entering…" : "Enter Merlin"}
+              {submitting ? "Entering…" : "Enter Kalki"}
             </button>
           </div>
         </form>

@@ -31,6 +31,10 @@ function MerlinRoute() {
 // without a 404.html redirect. See CLAUDE.md.
 export const router = createHashRouter([
   {
+    path: "kalki",
+    Component: MerlinRoute,
+  },
+  {
     path: "merlin",
     Component: MerlinRoute,
   },

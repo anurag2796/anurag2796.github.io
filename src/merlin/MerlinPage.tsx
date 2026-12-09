@@ -8,10 +8,9 @@ import {
   signOut,
 } from "./api";
 import { DashboardView } from "./components/DashboardView";
+import { KalkiPublicHub } from "./components/KalkiPublicHub";
 import { NotInvitedView } from "./components/NotInvitedView";
 import { OnboardingView } from "./components/OnboardingView";
-import { SignInView } from "./components/SignInView";
-import { WaitlistView } from "./components/WaitlistView";
 import { WelcomeView } from "./components/WelcomeView";
 import { isMerlinConfigured } from "./config";
 import "./merlin.css";
@@ -44,7 +43,7 @@ export function MerlinPage() {
 
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = "Merlin";
+    document.title = "Kalki";
     return () => {
       document.title = prevTitle;
     };
@@ -153,7 +152,12 @@ export function MerlinPage() {
   return (
     <main className="merlin-root" id="main" tabIndex={-1}>
       {!isMerlinConfigured ? (
-        <WaitlistView onGoToSignIn={() => setAuthView("signin")} />
+        <KalkiPublicHub
+          initialMode="hub"
+          callbackError={callbackError}
+          onClearCallbackError={() => setCallbackError(null)}
+          canUseTeamAuth={false}
+        />
       ) : gate.kind === "loading" ? (
         <div className="merlin-shell">
           <div className="merlin-auth-wrap">
@@ -163,21 +167,12 @@ export function MerlinPage() {
           </div>
         </div>
       ) : gate.kind === "signed_out" ? (
-        authView === "signin" ? (
-          <SignInView
-            initialError={callbackError}
-            onBackToWaitlist={() => {
-              setCallbackError(null);
-              setAuthView("waitlist");
-            }}
-            onSignedIn={() => {
-              setCallbackError(null);
-              /* onAuthStateChange updates session */
-            }}
-          />
-        ) : (
-          <WaitlistView onGoToSignIn={() => setAuthView("signin")} />
-        )
+        <KalkiPublicHub
+          initialMode={authView === "signin" ? "signin" : "hub"}
+          callbackError={callbackError}
+          onClearCallbackError={() => setCallbackError(null)}
+          canUseTeamAuth={true}
+        />
       ) : gate.kind === "not_invited" ? (
         <NotInvitedView email={gate.email} />
       ) : gate.kind === "onboarding" ? (

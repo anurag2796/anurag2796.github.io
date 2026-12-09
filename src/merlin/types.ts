@@ -1,9 +1,9 @@
 export type MemberRole = "owner" | "member";
 
-/** Display names: every vetted member is an Archmage; the owner role is First Friend. */
+/** Default role labels: only explicitly designated members carry the Archmage title. */
 export const ROLE_LABELS: Record<MemberRole, string> = {
   owner: "First Friend",
-  member: "Archmage",
+  member: "Contributor",
 };
 
 export const CONTRIBUTION_CATEGORIES = [

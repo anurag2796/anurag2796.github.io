@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
+import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Label } from "@/components/ui/label";
 import { addOutreach, deleteOutreach, formatMerlinError } from "../../api";
 import {
@@ -197,6 +198,17 @@ export function OutreachTab({
     }
   }
 
+  const channelChartData = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const row of outreach) {
+      const label = OUTREACH_CHANNEL_LABELS[row.channel] || row.channel;
+      map.set(label, (map.get(label) || 0) + (Number(row.people_reached) || 0));
+    }
+    return Array.from(map.entries())
+      .map(([channelLabel, total]) => ({ channelLabel, total }))
+      .slice(0, 6);
+  }, [outreach]);
+
   return (
     <div className="merlin-stack-lg">
       <section className="merlin-card">
@@ -214,6 +226,22 @@ export function OutreachTab({
           Log every sponsorship or support outreach batch. Each entry also creates a
           pending contribution.
         </p>
+        {channelChartData.length > 0 && (
+          <div style={{ width: "100%", height: 170, marginTop: 10 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={channelChartData} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
+                <XAxis dataKey="channelLabel" tick={{ fontSize: 12, fill: "#526259" }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#526259" }} />
+                <Tooltip />
+                <Bar dataKey="total" radius={[6, 6, 0, 0]}>
+                  {channelChartData.map((row) => (
+                    <Cell key={row.channelLabel} fill="#1b4d38" />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        )}
       </section>
 
       <section className="merlin-card">

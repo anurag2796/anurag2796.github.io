@@ -24,7 +24,7 @@ export function NotInvitedView({ email }: NotInvitedViewProps) {
     <div className="merlin-shell">
       <div className="merlin-auth-wrap">
         <header className="merlin-auth-head">
-          <p className="kicker">MERLIN</p>
+          <p className="kicker">KALKI</p>
           <h1 className="merlin-h1">Account not invited yet</h1>
         </header>
 

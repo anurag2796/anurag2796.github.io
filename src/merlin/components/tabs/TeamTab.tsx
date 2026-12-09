@@ -1,5 +1,4 @@
 import {
-  ROLE_LABELS,
   type MemberRole,
   type MerlinMember,
   type MerlinMemberPrivate,
@@ -10,27 +9,30 @@ import {
   githubProfileUrl,
   isValidEmail,
   memberLabel,
+  resolveMemberAccess,
   safeHttpsUrl,
 } from "../../utils";
 
 interface TeamTabProps {
   members: MerlinMember[];
   currentRole: MemberRole;
+  settings?: Record<string, string>;
   allPrivate: MerlinMemberPrivate[];
 }
 
-export function TeamTab({ members, currentRole, allPrivate }: TeamTabProps) {
+export function TeamTab({ members, currentRole, settings, allPrivate }: TeamTabProps) {
   const activeMembers = members.filter((m) => m.active);
   const privateByUserId = new Map(allPrivate.map((p) => [p.user_id, p]));
 
   return (
     <div className="merlin-stack-md">
-      <h2 className="merlin-h2">Archmages ({activeMembers.length})</h2>
+      <h2 className="merlin-h2">Council &amp; Team Roster ({activeMembers.length})</h2>
       {activeMembers.length === 0 ? (
-        <p className="merlin-muted">No active Archmages yet.</p>
+        <p className="merlin-muted">No active team members yet.</p>
       ) : (
         <div className="merlin-team-grid">
           {activeMembers.map((member) => {
+            const access = resolveMemberAccess(member, settings);
             const ghHandle = githubHandle(member.github);
             const ghUrl = githubProfileUrl(member.github);
             const priv =
@@ -52,14 +54,14 @@ export function TeamTab({ members, currentRole, allPrivate }: TeamTabProps) {
               >
                 <div className="merlin-row-between">
                   <h3 className="merlin-h3">
-                    {memberLabel(member, "Archmage")}
+                    {memberLabel(member, access.titleLabel)}
                   </h3>
                   <span
                     className={
-                      member.role === "owner" ? "status status--demo" : "status"
+                      access.isArchmage ? "status status--demo" : "status"
                     }
                   >
-                    {ROLE_LABELS[member.role]}
+                    {access.titleLabel}
                   </span>
                 </div>
 

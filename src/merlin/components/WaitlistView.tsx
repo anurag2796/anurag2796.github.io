@@ -190,8 +190,8 @@ export function WaitlistView({ onGoToSignIn }: WaitlistViewProps) {
     <div className="merlin-shell">
       <div className="merlin-join-wrap">
         <header className="merlin-auth-head">
-          <p className="kicker">MERLIN</p>
-          <h1 className="merlin-h1">Join Merlin</h1>
+          <p className="kicker">KALKI</p>
+          <h1 className="merlin-h1">Join Kalki</h1>
           <p className="merlin-lead">Invite-only. Applications are open.</p>
         </header>
 

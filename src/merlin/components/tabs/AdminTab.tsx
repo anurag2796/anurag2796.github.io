@@ -43,6 +43,8 @@ import {
   isValidEmail,
   isValidHttpsUrl,
   memberLabel,
+  parseJsonStringArray,
+  parseJsonStringMap,
   PERSON_GENDER_LABELS,
   recordOwnerId,
   splitHttpsLinks,
@@ -431,7 +433,7 @@ export function AdminTab({
     setNotice(null);
 
     if (!grantMemberId) {
-      setError("Select a Friend of Merlin to grant credit to.");
+      setError("Select a Friend of Kalki to grant credit to.");
       return;
     }
     if (!grantTitle.trim()) {
@@ -654,6 +656,47 @@ export function AdminTab({
     try {
       await setMemberStatus({ user_id: userId, role, active });
       setNotice("Member updated.");
+      await onChanged();
+    } catch (err) {
+      setError(formatMerlinError(err));
+    } finally {
+      setBusyMemberId(null);
+    }
+  }
+
+  const archmageIds = new Set(parseJsonStringArray(settings.archmage_ids));
+  const memberTitles = parseJsonStringMap(settings.member_titles);
+
+  async function handleToggleArchmage(userId: string) {
+    setError(null);
+    setNotice(null);
+    setBusyMemberId(userId);
+    try {
+      const next = new Set(archmageIds);
+      const granted = !next.has(userId);
+      if (granted) next.add(userId);
+      else next.delete(userId);
+      await saveSetting("archmage_ids", JSON.stringify(Array.from(next)));
+      setNotice(granted ? "Archmage access granted." : "Archmage access revoked.");
+      await onChanged();
+    } catch (err) {
+      setError(formatMerlinError(err));
+    } finally {
+      setBusyMemberId(null);
+    }
+  }
+
+  async function handleSetCustomTitle(userId: string, rawTitle: string) {
+    setError(null);
+    setNotice(null);
+    setBusyMemberId(userId);
+    try {
+      const nextTitles = { ...memberTitles };
+      const cleaned = rawTitle.trim();
+      if (cleaned) nextTitles[userId] = cleaned;
+      else delete nextTitles[userId];
+      await saveSetting("member_titles", JSON.stringify(nextTitles));
+      setNotice("Custom member title updated.");
       await onChanged();
     } catch (err) {
       setError(formatMerlinError(err));
@@ -1092,20 +1135,26 @@ export function AdminTab({
 
       {/* Members management */}
       <section className="merlin-card">
-        <h2 className="merlin-h2">Archmages ({members.length})</h2>
+        <h2 className="merlin-h2">Council &amp; Team Members ({members.length})</h2>
+        <p className="merlin-muted">
+          Only members explicitly granted <strong>Archmage</strong> see Council/Archmage tools. Assign any custom title below without granting Archmage privileges.
+        </p>
         <div className="merlin-table-wrap">
           <table className="merlin-table">
             <thead>
               <tr>
-                <th>Archmage</th>
+                <th>Member</th>
                 <th>Email</th>
                 <th>Role</th>
+                <th>Archmage Gate &amp; Custom Title</th>
                 <th>Status</th>
               </tr>
             </thead>
             <tbody>
               {members.map((m) => {
                 const isSelf = m.user_id === currentUserId;
+                const isArchmage = m.role === "owner" || archmageIds.has(m.user_id);
+                const curTitle = m.role === "owner" ? "First Friend" : (memberTitles[m.user_id] ?? "");
                 return (
                   <tr key={m.user_id}>
                     <td>{memberLabel(m)}</td>
@@ -1127,6 +1176,34 @@ export function AdminTab({
                         <option value="member">{ROLE_LABELS.member}</option>
                         <option value="owner">{ROLE_LABELS.owner}</option>
                       </select>
+                    </td>
+                    <td>
+                      {m.role === "owner" ? (
+                        <span className="status status--demo">First Friend (Owner)</span>
+                      ) : (
+                        <div className="merlin-actions" style={{ gap: 6 }}>
+                          <button
+                            type="button"
+                            className={`btn btn-sm ${isArchmage ? "btn-primary" : "btn-secondary"}`}
+                            disabled={busyMemberId === m.user_id}
+                            onClick={() => void handleToggleArchmage(m.user_id)}
+                          >
+                            {isArchmage ? "Revoke Archmage" : "Grant Archmage"}
+                          </button>
+                          <input
+                            type="text"
+                            defaultValue={curTitle}
+                            placeholder="Title (e.g. Designer)"
+                            className="merlin-input"
+                            style={{ width: 130, padding: "4px 8px", fontSize: 12 }}
+                            onBlur={(e) => {
+                              if (e.target.value.trim() !== curTitle.trim()) {
+                                void handleSetCustomTitle(m.user_id, e.target.value);
+                              }
+                            }}
+                          />
+                        </div>
+                      )}
                     </td>
                     <td>
                       <button

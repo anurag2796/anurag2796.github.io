@@ -69,8 +69,8 @@ export function SignInView({
     <div className="merlin-shell">
       <div className="merlin-auth-wrap">
         <header className="merlin-auth-head">
-          <p className="kicker">MERLIN</p>
-          <h1 className="merlin-h1">Member sign in</h1>
+          <p className="kicker">KALKI</p>
+          <h1 className="merlin-h1">Team Member Sign In</h1>
           <p className="merlin-lead">
             Sign in with the email address you were invited with.
           </p>

@@ -30,7 +30,7 @@ async function bootstrap() {
       shouldRedirect = true;
     }
     if (shouldRedirect) {
-      window.history.replaceState(null, "", `${window.location.pathname}#/merlin`);
+      window.history.replaceState(null, "", `${window.location.pathname}#/kalki`);
     }
   }
 

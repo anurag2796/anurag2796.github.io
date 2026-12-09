@@ -254,3 +254,58 @@ export async function copyText(text: string): Promise<boolean> {
     return false;
   }
 }
+
+export interface ResolvedMemberAccess {
+  isFounder: boolean;
+  isArchmage: boolean;
+  titleLabel: string;
+}
+
+export function parseJsonStringArray(raw: string | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map((v) => String(v).trim()).filter(Boolean) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function parseJsonStringMap(raw: string | undefined): Record<string, string> {
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const out: Record<string, string> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (typeof v === "string" && v.trim()) out[k] = v.trim();
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export function resolveMemberAccess(
+  member: Pick<MerlinMember, "user_id" | "role">,
+  settings: Record<string, string> | undefined,
+): ResolvedMemberAccess {
+  if (member.role === "owner") {
+    return { isFounder: true, isArchmage: true, titleLabel: "First Friend" };
+  }
+  const archIds = new Set(parseJsonStringArray(settings?.archmage_ids));
+  const titles = parseJsonStringMap(settings?.member_titles);
+  const custom = titles[member.user_id];
+  if (archIds.has(member.user_id)) {
+    return {
+      isFounder: false,
+      isArchmage: true,
+      titleLabel: custom || "Archmage",
+    };
+  }
+  return {
+    isFounder: false,
+    isArchmage: false,
+    titleLabel: custom || "Contributor (Title Pending)",
+  };
+}

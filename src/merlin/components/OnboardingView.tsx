@@ -161,7 +161,7 @@ export function OnboardingView({ member, onCompleted }: OnboardingViewProps) {
       <div className="merlin-onboard-wrap">
         <header className="merlin-topbar">
           <div>
-            <p className="kicker">MERLIN · ONBOARDING</p>
+            <p className="kicker">KALKI · ONBOARDING</p>
             <h1 className="merlin-h1">Complete your profile</h1>
             <p className="merlin-muted">Signed in as {member.email}</p>
           </div>

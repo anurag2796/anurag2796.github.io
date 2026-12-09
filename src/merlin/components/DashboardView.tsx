@@ -4,7 +4,7 @@ import { fetchDashboardData, formatMerlinError } from "../api";
 import { ROLE_LABELS, type DashboardData, type MerlinMember } from "../types";
 import { useStandings } from "../useStandings";
 import capstonePreview from "../capstone-preview.html?raw";
-import { formatStandingsPct, formatTimeHHMM, memberLabel } from "../utils";
+import { formatStandingsPct, formatTimeHHMM, memberLabel, resolveMemberAccess } from "../utils";
 import { AdminTab } from "./tabs/AdminTab";
 import { ContributionsTab } from "./tabs/ContributionsTab";
 import { DocumentsTab } from "./tabs/DocumentsTab";
@@ -106,7 +106,8 @@ export function DashboardView({ member }: DashboardViewProps) {
   }, [data?.members]);
 
   const currentMember = membersById.get(member.user_id) ?? member;
-  const previewRole = currentMember.role === "owner" ? "friend" : "archmage";
+  const memberAccess = resolveMemberAccess(currentMember, data?.settings);
+  const previewRole = memberAccess.isFounder ? "friend" : "archmage";
   const ownerStanding =
     currentMember.role === "owner"
       ? standings.find((r) => r.user_id === currentMember.user_id)
@@ -119,18 +120,18 @@ export function DashboardView({ member }: DashboardViewProps) {
       <div className="merlin-dash-wrap">
         <header className="merlin-topbar">
           <div>
-            <p className="kicker">MERLIN · WORKSPACE</p>
+            <p className="kicker">KALKI · WORKSPACE</p>
             <div className="merlin-title-row">
               <h1 className="merlin-h1">
                 Welcome back,{" "}
-                {memberLabel(currentMember, ROLE_LABELS[currentMember.role])}
+                {memberLabel(currentMember, memberAccess.titleLabel)}
               </h1>
               <span
                 className={
-                  currentMember.role === "owner" ? "status status--demo" : "status"
+                  memberAccess.isArchmage ? "status status--demo" : "status"
                 }
               >
-                {ROLE_LABELS[currentMember.role]}
+                {memberAccess.titleLabel}
               </span>
             </div>
           </div>
@@ -166,96 +167,115 @@ export function DashboardView({ member }: DashboardViewProps) {
             <p className="merlin-muted">Loading workspace…</p>
           </div>
         ) : data ? (
-          <Tabs defaultValue="standings" className="merlin-tabs">
+          <Tabs defaultValue={memberAccess.isArchmage ? "standings" : "contributions"} className="merlin-tabs">
+            {!memberAccess.isArchmage && (
+              <div className="merlin-card" style={{ marginBottom: 16 }}>
+                <strong>Standard Workspace Access ({memberAccess.titleLabel})</strong>
+                <p className="merlin-muted" style={{ marginTop: 4 }}>
+                  Archmage / Council tabs (Ground truth, Outreach, People record, Team Standings) are restricted strictly to members explicitly assigned Archmage status by First Friend (Anurag).
+                </p>
+              </div>
+            )}
             <TabsList className="merlin-tabs-list">
-              <TabsTrigger value="standings" className="merlin-tab-trigger">
-                Standings
-              </TabsTrigger>
-              <TabsTrigger value="overview" className="merlin-tab-trigger">
-                Ground truth
-              </TabsTrigger>
-              <TabsTrigger value="capstone-preview" className="merlin-tab-trigger">
-                Capstone preview
-              </TabsTrigger>
-              <TabsTrigger value="outreach" className="merlin-tab-trigger">
-                Outreach
-              </TabsTrigger>
-              <TabsTrigger value="people" className="merlin-tab-trigger">
-                People record
-              </TabsTrigger>
+              {memberAccess.isArchmage && (
+                <>
+                  <TabsTrigger value="standings" className="merlin-tab-trigger">
+                    Standings
+                  </TabsTrigger>
+                  <TabsTrigger value="overview" className="merlin-tab-trigger">
+                    Ground truth
+                  </TabsTrigger>
+                  <TabsTrigger value="capstone-preview" className="merlin-tab-trigger">
+                    Capstone preview
+                  </TabsTrigger>
+                  <TabsTrigger value="outreach" className="merlin-tab-trigger">
+                    Outreach
+                  </TabsTrigger>
+                  <TabsTrigger value="people" className="merlin-tab-trigger">
+                    People record
+                  </TabsTrigger>
+                </>
+              )}
               <TabsTrigger value="contributions" className="merlin-tab-trigger">
                 Contributions
               </TabsTrigger>
               <TabsTrigger value="documents" className="merlin-tab-trigger">
                 Documents
               </TabsTrigger>
-              <TabsTrigger value="team" className="merlin-tab-trigger">
-                Archmages
-              </TabsTrigger>
+              {memberAccess.isArchmage && (
+                <TabsTrigger value="team" className="merlin-tab-trigger">
+                  Council &amp; Team
+                </TabsTrigger>
+              )}
               <TabsTrigger value="profile" className="merlin-tab-trigger">
                 Profile
               </TabsTrigger>
-              {currentMember.role === "owner" && (
+              {memberAccess.isFounder && (
                 <TabsTrigger value="admin" className="merlin-tab-trigger">
                   First Friend
                 </TabsTrigger>
               )}
             </TabsList>
 
-            <TabsContent value="standings">
-              <StandingsTab
-                currentUserId={currentMember.user_id}
-                standings={standings}
-                loading={standingsLoading}
-                error={standingsError}
-              />
-            </TabsContent>
+            {memberAccess.isArchmage && (
+              <>
+                <TabsContent value="standings">
+                  <StandingsTab
+                    currentUserId={currentMember.user_id}
+                    standings={standings}
+                    settings={data.settings}
+                    loading={standingsLoading}
+                    error={standingsError}
+                  />
+                </TabsContent>
 
-            <TabsContent value="overview">
-              <OverviewTab
-                currentUserId={currentMember.user_id}
-                currentRole={currentMember.role}
-                links={data.links}
-                driveFolderUrl={data.settings.drive_folder_url}
-                tasks={data.tasks}
-                updates={data.updates}
-                kb={data.kb}
-                membersById={membersById}
-                onChanged={() => loadData(false, true)}
-              />
-            </TabsContent>
+                <TabsContent value="overview">
+                  <OverviewTab
+                    currentUserId={currentMember.user_id}
+                    currentRole={currentMember.role}
+                    links={data.links}
+                    driveFolderUrl={data.settings.drive_folder_url}
+                    tasks={data.tasks}
+                    updates={data.updates}
+                    kb={data.kb}
+                    membersById={membersById}
+                    onChanged={() => loadData(false, true)}
+                  />
+                </TabsContent>
 
-            <TabsContent value="capstone-preview">
-              <iframe
-                title="Merlin capstone dashboard preview"
-                sandbox="allow-scripts"
-                srcDoc={capstonePreview.replace(
-                  'data-initial-role="archmage"',
-                  `data-initial-role="${previewRole}"`,
-                )}
-                className="merlin-capstone-preview"
-              />
-            </TabsContent>
+                <TabsContent value="capstone-preview">
+                  <iframe
+                    title="Kalki capstone dashboard preview"
+                    sandbox="allow-scripts"
+                    srcDoc={capstonePreview.replace(
+                      'data-initial-role="archmage"',
+                      `data-initial-role="${previewRole}"`,
+                    )}
+                    className="merlin-capstone-preview"
+                  />
+                </TabsContent>
 
-            <TabsContent value="outreach">
-              <OutreachTab
-                currentUserId={currentMember.user_id}
-                currentRole={currentMember.role}
-                outreach={data.outreach}
-                standings={standings}
-                membersById={membersById}
-                onChanged={() => loadData(false, true)}
-              />
-            </TabsContent>
+                <TabsContent value="outreach">
+                  <OutreachTab
+                    currentUserId={currentMember.user_id}
+                    currentRole={currentMember.role}
+                    outreach={data.outreach}
+                    standings={standings}
+                    membersById={membersById}
+                    onChanged={() => loadData(false, true)}
+                  />
+                </TabsContent>
 
-            <TabsContent value="people">
-              <PeopleTab
-                currentUserId={currentMember.user_id}
-                people={data.people}
-                transcripts={data.transcripts}
-                onChanged={() => loadData(false, true)}
-              />
-            </TabsContent>
+                <TabsContent value="people">
+                  <PeopleTab
+                    currentUserId={currentMember.user_id}
+                    people={data.people}
+                    transcripts={data.transcripts}
+                    onChanged={() => loadData(false, true)}
+                  />
+                </TabsContent>
+              </>
+            )}
 
             <TabsContent value="contributions">
               <ContributionsTab
@@ -278,13 +298,16 @@ export function DashboardView({ member }: DashboardViewProps) {
               />
             </TabsContent>
 
-            <TabsContent value="team">
-              <TeamTab
-                members={data.members}
-                currentRole={currentMember.role}
-                allPrivate={data.allPrivate}
-              />
-            </TabsContent>
+            {memberAccess.isArchmage && (
+              <TabsContent value="team">
+                <TeamTab
+                  members={data.members}
+                  currentRole={currentMember.role}
+                  settings={data.settings}
+                  allPrivate={data.allPrivate}
+                />
+              </TabsContent>
+            )}
 
             <TabsContent value="profile">
               <ProfileTab
