@@ -1,0 +1,198 @@
+{
+  "source": {
+    "file": "results/simulation/scale_m4max.json",
+    "sha256": "9f939e6919dd3a6aa73cb1b39a957f9200d0be5354c63f7e5de7c443ec26d411",
+    "collection": "FedLearn research record",
+    "export_note": "Selected fields from a local research record. Machine identifiers, addresses and local paths omitted. This is an excerpt, not a new benchmark run. The full research repository is not publicly accessible."
+  },
+  "configuration": {
+    "device": "cpu",
+    "model": "linear (8 -> 4)",
+    "dataset": "synthetic linearly-separable",
+    "participation": 0.1,
+    "rounds": 20,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "alpha": 0.5,
+    "samples_per_client": 64,
+    "batch_size": 32,
+    "local_epochs": 1,
+    "learning_rate": 0.1,
+    "dropout_rate": 0.0,
+    "caveat": "Measures SIMULATOR scaling (driver overhead, coordinator throughput, memory per client) on a deliberately tiny model. A cell's wall-clock is a FLOOR on what a real architecture would cost, never an estimate of it."
+  },
+  "cells": [
+    {
+      "seed": 0,
+      "num_clients": 10,
+      "clients_per_round": 1,
+      "num_rounds": 20,
+      "wall_seconds": 0.36058737500570714,
+      "stopped_early": false
+    },
+    {
+      "seed": 1,
+      "num_clients": 10,
+      "clients_per_round": 1,
+      "num_rounds": 20,
+      "wall_seconds": 0.021606249967589974,
+      "stopped_early": false
+    },
+    {
+      "seed": 2,
+      "num_clients": 10,
+      "clients_per_round": 1,
+      "num_rounds": 20,
+      "wall_seconds": 0.017979459138587117,
+      "stopped_early": false
+    },
+    {
+      "seed": 0,
+      "num_clients": 50,
+      "clients_per_round": 5,
+      "num_rounds": 20,
+      "wall_seconds": 0.08278020820580423,
+      "stopped_early": false
+    },
+    {
+      "seed": 1,
+      "num_clients": 50,
+      "clients_per_round": 5,
+      "num_rounds": 20,
+      "wall_seconds": 0.08089958317577839,
+      "stopped_early": false
+    },
+    {
+      "seed": 2,
+      "num_clients": 50,
+      "clients_per_round": 5,
+      "num_rounds": 20,
+      "wall_seconds": 0.08986012497916818,
+      "stopped_early": false
+    },
+    {
+      "seed": 0,
+      "num_clients": 100,
+      "clients_per_round": 10,
+      "num_rounds": 20,
+      "wall_seconds": 0.16406591702252626,
+      "stopped_early": false
+    },
+    {
+      "seed": 1,
+      "num_clients": 100,
+      "clients_per_round": 10,
+      "num_rounds": 20,
+      "wall_seconds": 0.155381791992113,
+      "stopped_early": false
+    },
+    {
+      "seed": 2,
+      "num_clients": 100,
+      "clients_per_round": 10,
+      "num_rounds": 20,
+      "wall_seconds": 0.16512937494553626,
+      "stopped_early": false
+    },
+    {
+      "seed": 0,
+      "num_clients": 500,
+      "clients_per_round": 50,
+      "num_rounds": 20,
+      "wall_seconds": 0.8296697500627488,
+      "stopped_early": false
+    },
+    {
+      "seed": 1,
+      "num_clients": 500,
+      "clients_per_round": 50,
+      "num_rounds": 20,
+      "wall_seconds": 0.8380923338700086,
+      "stopped_early": false
+    },
+    {
+      "seed": 2,
+      "num_clients": 500,
+      "clients_per_round": 50,
+      "num_rounds": 20,
+      "wall_seconds": 0.825802915962413,
+      "stopped_early": false
+    },
+    {
+      "seed": 0,
+      "num_clients": 1000,
+      "clients_per_round": 100,
+      "num_rounds": 20,
+      "wall_seconds": 1.5982167499605566,
+      "stopped_early": false
+    },
+    {
+      "seed": 1,
+      "num_clients": 1000,
+      "clients_per_round": 100,
+      "num_rounds": 20,
+      "wall_seconds": 1.687532417010516,
+      "stopped_early": false
+    },
+    {
+      "seed": 2,
+      "num_clients": 1000,
+      "clients_per_round": 100,
+      "num_rounds": 20,
+      "wall_seconds": 1.601764207938686,
+      "stopped_early": false
+    },
+    {
+      "seed": 0,
+      "num_clients": 2000,
+      "clients_per_round": 200,
+      "num_rounds": 20,
+      "wall_seconds": 3.3206842499785125,
+      "stopped_early": false
+    },
+    {
+      "seed": 1,
+      "num_clients": 2000,
+      "clients_per_round": 200,
+      "num_rounds": 20,
+      "wall_seconds": 3.189310000045225,
+      "stopped_early": false
+    },
+    {
+      "seed": 2,
+      "num_clients": 2000,
+      "clients_per_round": 200,
+      "num_rounds": 20,
+      "wall_seconds": 3.2223833750467747,
+      "stopped_early": false
+    },
+    {
+      "seed": 0,
+      "num_clients": 5000,
+      "clients_per_round": 500,
+      "num_rounds": 20,
+      "wall_seconds": 8.20381037495099,
+      "stopped_early": false
+    },
+    {
+      "seed": 1,
+      "num_clients": 5000,
+      "clients_per_round": 500,
+      "num_rounds": 20,
+      "wall_seconds": 8.092226666165516,
+      "stopped_early": false
+    },
+    {
+      "seed": 2,
+      "num_clients": 5000,
+      "clients_per_round": 500,
+      "num_rounds": 20,
+      "wall_seconds": 8.14541312516667,
+      "stopped_early": false
+    }
+  ],
+  "scope": "CPU in-process simulator on Apple M4 Max; 5,000 configured clients with 10% participation. No networked device scale is established."
+}

@@ -1,0 +1,15 @@
+{
+  "source": {
+    "file": "review/repository-reviews/08-heatwaves-reproduction.md",
+    "sha256": "85b0df990965f2153d2edcd46a0be0980098099224e3b651470c94110d94d31b",
+    "basis": "Supplied repository review dated 29 September 2026. The underlying verification report was not available for independent inspection."
+  },
+  "reported_results": {
+    "analytical_checks_passed": 33,
+    "analytical_checks_total": 35,
+    "random_forest_topological_error_rate_pct": 6.98,
+    "paper_topological_error_rate_pct": 1.35,
+    "harvest_shift_days": -12.94
+  },
+  "scope": "Reproduction of an existing study. Values are reported by the review, not remeasured for this website."
+}

@@ -1,5 +1,5 @@
 import { useParams, useNavigate, Link } from 'react-router';
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { projects } from '../content/projects';
 import type { Evidence } from '../types/content';
 import { Seo, projectSchema } from '../components/Seo';
@@ -10,59 +10,18 @@ import { HeatwavesReproduction } from '../components/HeatwavesReproduction';
 
 /* ── Evidence Card with expandable drawer ─────────────────────────── */
 function EvidenceCard({ evidence }: { evidence: Evidence }) {
-  const [open, setOpen] = useState(false);
-
   return (
-    <div
-      className="evidence-card"
-      role="button"
-      tabIndex={0}
-      aria-expanded={open}
-      onClick={() => setOpen(!open)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          setOpen(!open);
-        }
-      }}
-    >
-      <div className="flex items-baseline justify-between gap-4">
-        <span className="font-mono text-xs" style={{ color: 'var(--muted-custom)' }}>
-          {evidence.label}
-        </span>
-        <span className="font-display text-lg font-semibold" style={{ color: 'var(--accent-teal)' }}>
-          {evidence.value}
-        </span>
+    <details className="evidence-card">
+      <summary>
+        <span className="text-xs" style={{ color: 'var(--muted-custom)' }}>{evidence.label}</span>
+        <span className="font-medium text-sm" style={{ color: 'var(--accent-teal)' }}>{evidence.value}</span>
+      </summary>
+      <div>
+        <p><strong>Evidence type:</strong> {evidence.kind}</p>
+        {evidence.caveat && <p style={{ color: 'var(--muted-custom)' }}>{evidence.caveat}</p>}
+        {evidence.sourceUrl ? <a href={evidence.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-link">Inspect source</a> : <p style={{ color: 'var(--muted-custom)' }}>Described in the project review; a claim-specific source is not yet linked.</p>}
       </div>
-
-      <div className={`evidence-detail ${open ? 'open' : ''}`}>
-        <div className="mt-3 border-t pt-3 text-xs" style={{ borderColor: 'var(--border-custom)' }}>
-          <p>
-            <strong>Kind:</strong>{' '}
-            <span className="font-mono">{evidence.kind}</span>
-          </p>
-          {evidence.caveat && (
-            <p className="mt-1 italic" style={{ color: 'var(--muted-custom)' }}>
-              ⚠ {evidence.caveat}
-            </p>
-          )}
-          {evidence.sourceUrl && (
-            <p className="mt-1">
-              <a
-                href={evidence.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline"
-                style={{ color: 'var(--accent-teal)' }}
-                onClick={(e) => e.stopPropagation()}
-              >
-                View source →
-              </a>
-            </p>
-          )}
-        </div>
-      </div>
-    </div>
+    </details>
   );
 }
 
@@ -157,7 +116,7 @@ export function CaseStudyPage() {
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-md px-5 py-2.5 text-sm font-medium text-white transition-colors"
-              style={{ background: 'var(--accent-teal)' }}
+              style={{ background: 'var(--accent-teal)', color: 'var(--on-accent)' }}
             >
               View Repository
             </a>
@@ -215,7 +174,7 @@ export function CaseStudyPage() {
             </ul>
           ) : (
             <p className="font-mono text-sm" style={{ color: 'var(--text)' }}>
-              Branch: {project.branch || 'main'}
+              Reviewed commit: {project.branch || 'main'}
             </p>
           )}
         </div>
@@ -258,7 +217,7 @@ export function CaseStudyPage() {
             </section>
             <section>
               <h2 className="text-xl font-semibold mb-4" style={{ color: 'var(--text)' }}>
-                Research Timeline
+                Recorded Experiments
               </h2>
               <ExperimentTimeline />
             </section>
@@ -339,7 +298,7 @@ export function CaseStudyPage() {
               Results &amp; Evidence
             </h2>
             <p className="text-xs mb-4 italic" style={{ color: 'var(--muted-custom)' }}>
-              Click a metric to see provenance and caveats.
+              Expand a result for its scope and source. Linked research excerpts preserve recorded values; they are not new benchmark runs.
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               {project.evidence.map((e, i) => (
@@ -410,7 +369,7 @@ export function CaseStudyPage() {
             )}
             {project.branch && (
               <span className="font-mono" style={{ color: 'var(--muted-custom)' }}>
-                Branch: {project.branch}
+                Reviewed commit: {project.branch}
               </span>
             )}
           </div>

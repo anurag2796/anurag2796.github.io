@@ -1,7 +1,7 @@
 export type Evidence = {
   label: string;
   value: string;
-  kind: 'measured' | 'implemented' | 'observed' | 'scope';
+  kind: 'measured' | 'implemented' | 'observed' | 'scope' | 'reported';
   sourceUrl?: string;
   caveat?: string;
 };

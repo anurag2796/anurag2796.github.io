@@ -1,3 +1,4 @@
+import { evidenceUrls, researchEvidence } from './researchEvidence';
 import { Project } from '../types/content';
 
 export const projects: Project[] = [
@@ -13,6 +14,7 @@ export const projects: Project[] = [
     technologies: ['Java', 'Spring Boot', 'Python', 'PyTorch', 'TypeScript', 'React', 'React Native', 'Electron', 'C++', 'Docker', 'gRPC', 'GitHub Actions'],
     repoUrl: 'https://github.com/Learning-Optimization-Group/FedLearn-Platform',
     branch: '006c6e1',
+    reportUrl: '/evidence/multidevice-fedavg.json',
     problem: 'FL research code often stops at an algorithm notebook and obscures deployment, security, heterogeneity and reproducibility.',
     constraints: ['Security', 'Heterogeneous hardware'],
     contributions: [
@@ -24,28 +26,26 @@ export const projects: Project[] = [
     architecture: 'Seven-surface federated-learning platform spanning Spring Boot, PyTorch/gRPC, React, Electron, Docker and React Native/C++.',
     decisions: [
       { decision: 'Custom FL core instead of Flower', rationale: 'Needed tight control over custom strategies like DeComFL and in-process simulator sharing identical objects.', tradeoff: 'Increased maintenance burden over delegating FL semantics to an existing framework.' },
-      { decision: 'gRPC over HTTP', rationale: 'Enables deterministic safetensors transfer with versioning and chunk hashes.', tradeoff: 'Harder to inspect raw traffic compared to simple REST endpoints.' },
-      { decision: 'Spring Boot orchestrator', rationale: 'Provides robust multi-tenant access control, cookie/keychain auth, and database migration tooling out of the box.', tradeoff: 'Introduces a Java service dependency in an otherwise Python/JS-heavy ecosystem.' }
+      { decision: 'gRPC for model transfer', rationale: 'Typed messages and streaming support model transfer; safetensors encoding, hashes and version checks are separate application contracts.', tradeoff: 'Requires generated clients and more specialized debugging than REST/JSON.' },
+      { decision: 'Spring Boot orchestrator', rationale: 'Uses the Java ecosystem for an application-specific access model, web authentication and versioned database migrations.', tradeoff: 'Introduces a Java service dependency in an otherwise Python/JS-heavy ecosystem.' }
     ],
-    evaluation: 'Framework equivalence checks, reproducible harnesses, physical-device runs, CI gates, cross-language golden contracts, security regression tests and preserved negative results.',
+    evaluation: 'Recorded FedAvg checks compare 200 weighted aggregations and training trajectories against Flower 1.20.0. A separate run completed 10 FedAvg rounds across three physical computers. Inspect the excerpts below for configurations and limits.',
     evidence: [
-      { label: 'Surfaces', value: '7', kind: 'implemented', caveat: 'Requires scope' },
-      { label: 'Simulator Clients', value: '5000', kind: 'measured', caveat: 'Simulator capacity, not real distributed deployment' },
-      { label: 'DP Utility', value: 'Collapsed', kind: 'measured', caveat: 'Negative result at tested realistic cohort sizes' },
-      { label: 'Commits', value: '882 commits (828 by Anurag)', kind: 'measured' },
-      { label: 'RDP Accountant', value: 'RDP vs Opacus 154 sampling orders', kind: 'measured' },
-      { label: 'Validation', value: 'Cross-validated against Flower at float32 equivalence', kind: 'measured' }
+      { label: 'Physical-device run', value: '3 computers · 10 rounds', kind: 'measured', sourceUrl: evidenceUrls.cluster, caveat: 'One LAN, one seed, small CNN, IID CIFAR-10; phone excluded. Development transport without TLS or client token authentication.' },
+      { label: 'FedAvg vs Flower', value: '≤ 2.39 × 10⁻⁷ aggregation difference', kind: 'measured', sourceUrl: evidenceUrls.flower, caveat: '200 weighted aggregation trials; recorded tolerance 10⁻⁶. FedAvg only.' },
+      { label: 'Simulator capacity', value: '5,000 configured clients', kind: 'measured', sourceUrl: evidenceUrls.simulator, caveat: 'Tiny 8→4 linear model on CPU; 10% participation, 20 rounds, three seeds. Not 5,000 networked devices.' },
+      { label: 'DP utility', value: '48.7–49.2% with DP; 57.9% without', kind: 'measured', sourceUrl: evidenceUrls.privacy, caveat: 'SST-2, eight clients, 10 rounds, one seed; ε = 1, 4, 8. Specific to this configuration.' },
     ],
     limitations: [
-      'DP utility collapsed at realistic cohort sizes',
+      'DP utility approached chance in the recorded eight-client SST-2 experiment; this is not a general verdict on differential privacy',
       'Not all gRPC transport is TLS by default',
       'Simulator capacity does not equal real distributed deployment capacity',
       'Federation-over-Text is not validated (no LLM has run through its backend)'
     ],
     lessons: [
-      'DP utility collapse at tested realistic cohort sizes is a valuable negative result to preserve.',
+      'The eight-client SST-2 run shows why privacy experiments must report utility alongside the privacy budget.',
       'Tuning reversal: a zeroth-order-versus-first-order conclusion was reversed after tuning both arms properly.',
-      'Cross-validation methodology against frameworks like Flower at float32 equivalence builds strong confidence.'
+      'FedAvg agreement with Flower supports the tested configurations; it does not establish equivalence for every strategy.'
     ],
     nextSteps: [
       'Enforce TLS by default across all gRPC transport deployments.',
@@ -83,9 +83,9 @@ export const projects: Project[] = [
       { label: 'Deployment', value: 'Jetson Orin hardware', kind: 'implemented' }
     ],
     limitations: [
-      'No retrieval benchmark or answer-quality metrics',
+      'Retrieval and answer quality have not been quantified with a held-out benchmark',
       'Not open source (proprietary license)',
-      'Branches fragmented (valuable functionality stranded on unmerged agent branch)',
+      'Some functionality remains on separate development branches',
       'No CI'
     ],
     lessons: [
@@ -93,7 +93,7 @@ export const projects: Project[] = [
       'Treating edge hardware as a first-class target requires dedicated profiles and deployment playbooks, not just an arm64 build.'
     ],
     nextSteps: [
-      'Reconcile dev branch with the Jules agent branch to unify conversational memory and hybrid retrieval.',
+      'Unify conversational memory and hybrid retrieval changes across development branches.',
       'Build a held-out evaluation set for faculty lookup and multi-hop graph questions to compute MRR/NDCG.',
       'Add CI and one-command demo data, and move datasets out of Git.'
     ]
@@ -154,7 +154,7 @@ export const projects: Project[] = [
     decisions: [],
     evaluation: 'Virtual-money decision pipeline. No real wagers placed.',
     evidence: [
-      { label: 'Training Corpus', value: '>16,000 matches', kind: 'measured', caveat: 'Stated in project context' },
+      { label: 'Training Corpus', value: '>16,000 matches', kind: 'reported', caveat: 'Dataset size stated in project context; no training manifest inspected'  },
       { label: 'Execution', value: 'Virtual money only', kind: 'scope' }
     ],
     limitations: [
@@ -287,11 +287,11 @@ export const projects: Project[] = [
     ],
     architecture: 'R-based eight-stage pipeline with generated figures and outputs.',
     decisions: [],
-    evaluation: '33 of 35 automated checks passing (94%), with transparent divergences recorded.',
+    evaluation: 'The supplied review reports 33 of 35 analytical checks passing (94%). The underlying verification report has not been independently inspected for this website.',
     evidence: [
-      { label: 'Checks passing', value: '33/35', kind: 'measured' },
-      { label: 'RF TER', value: '6.98%', kind: 'measured', caveat: 'Mismatches paper\'s 1.35%' },
-      { label: 'Harvest shift', value: '-12.94-day', kind: 'measured' }
+      { label: 'Reported analytical checks', value: '33/35', kind: 'reported', sourceUrl: '/evidence/heatwaves-review.json', caveat: 'From the supplied review; underlying report not independently inspected' },
+      { label: 'Reported RF TER', value: '6.98%', kind: 'reported', sourceUrl: '/evidence/heatwaves-review.json', caveat: 'Review reports a mismatch with the paper’s 1.35%' },
+      { label: 'Reported harvest shift', value: '−12.94 days', kind: 'reported', sourceUrl: '/evidence/heatwaves-review.json' }
     ],
     limitations: [
       'Reproduction of another study, not original science',
@@ -322,27 +322,26 @@ export const projects: Project[] = [
     ],
     architecture: 'Single-file C++ runtime kernel patch.',
     decisions: [
-      { decision: 'Zero-initialization of arena memory', rationale: 'Required to prevent accumulating into stale memory during max-pool backward passes.', tradeoff: 'Adds a +0.06% latency overhead to the kernel execution.' }
+      { decision: 'Zero-initialize gradient memory', rationale: 'Prevents scatter-add accumulation into stale arena memory.', tradeoff: 'The recorded whole-step median changed from 239.94 ms to 240.09 ms on one handset. This is not an isolated kernel benchmark or a statistically established overhead.' }
     ],
     evaluation: 'Loss on test CNN moved from 2.309544 to 0.003952 with no NaNs. Validated on macOS arm64 and Snapdragon 845.',
     evidence: [
-      { label: 'Platform validation', value: 'macOS arm64 and Snapdragon 845', kind: 'implemented' },
-      { label: 'Latency overhead', value: '+0.06%', kind: 'measured' },
-      { label: 'NaN Elimination', value: '291 NaN steps → 0', kind: 'measured' },
-      { label: 'Loss Improvement', value: 'Loss 2.309544 → 0.003952', kind: 'measured' },
-      { label: 'Fix Size', value: '9-line fix', kind: 'scope' }
+      { label: 'NaN steps', value: '291 → 0 / 300', kind: 'measured', sourceUrl: evidenceUrls.kernel, caveat: 'Fixed-batch CNN training, ExecuTorch 1.3.1, one Snapdragon 845 handset; also checked on macOS arm64.' },
+      { label: 'Final handset loss', value: researchEvidence.kernel.device_results.after.last_loss.toFixed(8), kind: 'measured', sourceUrl: evidenceUrls.kernel, caveat: '300 SGD steps on one fixed batch. Not held-out accuracy.' },
+      { label: 'Unaffected controls', value: '5 byte-identical curves', kind: 'measured', sourceUrl: evidenceUrls.kernel },
+      { label: 'Upstream status', value: 'Closed, unmerged', kind: 'observed', sourceUrl: 'https://github.com/pytorch/executorch/pull/21687', caveat: 'Status checked 29 September 2026; local patch validated separately.' },
     ],
     limitations: [
       'Fork contribution',
-      'Prepared upstream fix, verify merge status (#21686)'
+      'PR #21687 closed without merging on 15 September 2026; the result is a local patch and upstream submission'
     ],
     lessons: [
       'Zero-initialization patterns in C++ kernels are critical when recycling arena memory across operations.',
       'Testing across hardware targets (macOS arm64 and Snapdragon 845) is necessary to ensure portable kernel correctness.'
     ],
     nextSteps: [
-      'Verify the final PR/merge status of upstream issue #21686.',
-      'Include a tiny before/after loss plot and the nine-line patch in the portfolio case study.'
+      'Track any future upstream resolution separately from the validated local patch.',
+      'Expand validation beyond one handset and one runtime version.'
     ]
   },
   {

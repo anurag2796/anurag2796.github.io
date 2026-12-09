@@ -1,346 +1,167 @@
 import { Link } from 'react-router';
-import { projects } from '../content/projects';
-import { experiences } from '../content/experience';
+import { ArrowUpRight, Github, Linkedin } from 'lucide-react';
 import { Seo, PERSON_SCHEMA } from '../components/Seo';
-
-/** The 6 homepage-featured projects in spec order */
-const FEATURED_SLUGS = [
-  'fedlearn-platform',
-  'tiger-research-buddy',
-  'executorch-maxpool-fix',
-  'leafmd',
-  'heatwaves-reproduction',
-  'hybrid-ml-scheduler',
-];
-
-const featured = FEATURED_SLUGS.map((s) => projects.find((p) => p.slug === s)!);
+import { FedLearnBenchmark } from '../components/FedLearnBenchmark';
+import { experiences } from '../content/experience';
+import { projects } from '../content/projects';
 
 export function HomePage() {
   return (
-    <div className="px-6">
-      <Seo
-        title="Anurag Lnu — AI Systems Engineer & Federated Learning Researcher"
-        description="AI systems engineer building measurable, privacy-aware systems from distributed backends to edge devices. Federated learning, local RAG, on-device training, computer vision."
-        jsonLd={PERSON_SCHEMA}
-      />
-      {/* ── HERO ───────────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-5xl py-20 md:py-28">
-        <p
-          className="font-mono text-sm mb-5"
-          style={{ color: 'var(--muted-custom)' }}
-        >
-          Rochester, NY · Open to AI/ML and research-engineering opportunities
-        </p>
-
-        <h1
-          className="font-display text-4xl font-bold tracking-tight md:text-5xl lg:text-6xl"
-          style={{ color: 'var(--text)', lineHeight: 1.15 }}
-        >
-          AI Systems Engineer &amp;&nbsp;Federated Learning Researcher
-        </h1>
-
-        <p
-          className="mt-6 text-lg leading-relaxed md:text-xl"
-          style={{ color: 'var(--muted-custom)', maxWidth: 'var(--prose-width)' }}
-        >
-          I build privacy-aware AI systems that connect research algorithms to
-          distributed infrastructure and edge devices. My work spans federated
-          learning, local RAG, on-device training, computer vision and production
-          backend systems.
-        </p>
-
-        <div className="mt-8 flex flex-wrap items-center gap-4">
-          <Link
-            to="/work"
-            className="rounded-md px-5 py-2.5 text-sm font-medium text-white transition-colors"
-            style={{ background: 'var(--accent-teal)' }}
-          >
-            View selected work
-          </Link>
-          <a
-            href="/resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-md px-5 py-2.5 text-sm font-medium transition-colors"
-            style={{
-              border: '1px solid var(--border-custom)',
-              color: 'var(--text)',
-              background: 'var(--surface)',
-            }}
-          >
-            Download résumé
-          </a>
-          <a
-            href="mailto:anuragpandey2796@gmail.com"
-            className="text-sm underline underline-offset-4 transition-colors"
-            style={{ color: 'var(--muted-custom)' }}
-          >
-            Contact Anurag
-          </a>
-          <div className="ml-auto flex gap-3">
-            <a
-              href="https://github.com/anurag2796"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub"
-              style={{ color: 'var(--muted-custom)' }}
-            >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
-              </svg>
-            </a>
-            <a
-              href="https://www.linkedin.com/in/anurag2796/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-              style={{ color: 'var(--muted-custom)' }}
-            >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-              </svg>
-            </a>
+    <div className="portfolio-home">
+      <Seo title="Anurag Lnu — AI Systems Engineer" description="Distributed training, on-device ML, and the engineering that makes research run. Explore FedLearn, a measured kernel fix, and local research discovery." jsonLd={PERSON_SCHEMA} />
+      
+      {/* SECTION A: Hero */}
+      <section className="home-intro">
+        <div className="intro-location"><span className="availability-dot" aria-hidden="true" />Rochester, NY · Open to engineering & research roles</div>
+        <h1>I build ML systems<br className="hidden sm:block" /> that run on real devices.</h1>
+        <div className="intro-bottom">
+          <p>I’m Anurag, an AI systems engineer and researcher at RIT. I connect distributed training to real hardware—and investigate what breaks along the way.</p>
+          <div className="intro-actions">
+            <button type="button" className="action-primary" onClick={() => { document.getElementById('experience-section')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); }}>Explore my work</button>
+            <a className="text-link" href="/resume.pdf" target="_blank" rel="noopener noreferrer">Read résumé <ArrowUpRight size={16} aria-hidden="true" /></a>
           </div>
         </div>
       </section>
 
-      {/* ── PROOF STRIP ────────────────────────────────────────────────── */}
-      <section
-        className="mx-auto max-w-5xl border-y py-8"
-        style={{ borderColor: 'var(--border-custom)' }}
-      >
-        <ul className="grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4" style={{ color: 'var(--text)' }}>
-          {[
-            { text: 'Primary architect of a seven-surface FL platform', link: '/work/fedlearn-platform' },
-            { text: 'Benchmarked across Apple Silicon, NVIDIA/x86, Jetson ARM64 and Android', link: '/work/fedlearn-platform' },
-            { text: 'Five years of industry software-engineering experience', link: '/experience' },
-            { text: 'Built and owned transaction-processing services at EY; operated high-volume lending services at TCS', link: '/experience' },
-          ].map((item) => (
-            <li key={item.text} className="flex items-start">
-              <span className="mr-2 mt-0.5 flex-shrink-0" style={{ color: 'var(--accent-teal)' }}>✦</span>
-              <Link to={item.link} className="hover:underline underline-offset-2">
-                {item.text}
-              </Link>
-            </li>
+      {/* SECTION B: Detailed Experience Section */}
+      <section id="experience-section" style={{ scrollMarginTop: '80px' }} className="py-16">
+         <div className="mb-8">
+           <h2 className="font-display text-2xl font-bold" style={{ color: 'var(--text)' }}>Industry & Research Experience</h2>
+           <p className="mt-2 text-sm" style={{ color: 'var(--muted-custom)' }}>Five years building production software, now researching federated learning.</p>
+         </div>
+         <div className="flex flex-col gap-8">
+            <div>
+               <div className="flex items-center gap-2 mb-2">
+                 <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--accent-teal)' }} />
+                 <h3 className="font-display font-semibold" style={{ color: 'var(--text)' }}>RIT <small style={{ color: 'var(--muted-custom)' }}>— Research Assistant — Prof. Haibo Yang</small></h3>
+                 <span className="font-mono text-xs ml-auto" style={{ color: 'var(--muted-custom)' }}>Aug 2024 – Present</span>
+               </div>
+               <p className="text-sm pl-4" style={{ color: 'var(--text)' }}>
+                 Primary architect of the FedLearn Platform — a seven-surface federated-learning research platform. Designing and implementing custom FL algorithms, privacy mechanisms, Byzantine-robust aggregation, cross-platform orchestration, and reproducible benchmark infrastructure across heterogeneous hardware.
+               </p>
+            </div>
+            
+            {experiences.map((exp, i) => (
+              <div key={i}>
+                <div className="flex items-center gap-2 mb-2">
+                 <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--border-custom)' }} />
+                 <h3 className="font-display font-semibold" style={{ color: 'var(--text)' }}>{exp.company} <small style={{ color: 'var(--muted-custom)' }}>— {exp.role}</small></h3>
+                 <span className="font-mono text-xs ml-auto" style={{ color: 'var(--muted-custom)' }}>{exp.period}</span>
+               </div>
+               <div className="pl-4 text-sm" style={{ color: 'var(--text)' }}>
+                 {exp.clients ? (
+                   exp.clients.map((client, j) => (
+                     <div key={j} className="mb-3 last:mb-0">
+                       <strong style={{ color: 'var(--text)' }}>{client.name} — {client.project}</strong>
+                       <ul className="list-disc pl-5 mt-1 space-y-1">
+                         {client.bullets.map((b, k) => <li key={k} style={{ color: 'var(--muted-custom)' }}>{b}</li>)}
+                       </ul>
+                     </div>
+                   ))
+                 ) : (
+                   <ul className="list-disc pl-5 space-y-1">
+                     {exp.bullets?.map((b, k) => <li key={k} style={{ color: 'var(--muted-custom)' }}>{b}</li>)}
+                   </ul>
+                 )}
+               </div>
+              </div>
+            ))}
+         </div>
+         <div className="mt-8">
+            <Link className="text-link flex items-center gap-1" to="/experience" style={{ color: 'var(--text)' }}>View full experience <ArrowUpRight size={17} aria-hidden="true" /></Link>
+         </div>
+      </section>
+
+      {/* SECTION C: Featured Project — FedLearn */}
+      <section className="flagship-section" aria-labelledby="flagship-title">
+        <div className="flagship-copy">
+          <p className="section-context">Selected work / Federated learning</p>
+          <h2 id="flagship-title">FedLearn.<br />From server<br />to device.</h2>
+          <p className="flagship-lead">FedLearn connects a custom PyTorch runtime to web, desktop, container, and native mobile clients.</p>
+          <p>I designed and primarily implemented the platform: training strategies, orchestration, model transfer, access control, and benchmark infrastructure.</p>
+          <p className="ownership-note">Research at RIT with Prof. Haibo Yang. Early-stage contributions by Chinmay Lokare.</p>
+          <Link className="action-primary" to="/work/fedlearn-platform">Inside FedLearn <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          <a className="flagship-source text-link" href="https://github.com/Learning-Optimization-Group/FedLearn-Platform" target="_blank" rel="noopener noreferrer">Browse the code</a>
+        </div>
+        <FedLearnBenchmark />
+      </section>
+
+      {/* SECTION D: All Projects Grid */}
+      <section className="py-16">
+        <div className="flex justify-between items-end mb-8">
+          <div>
+            <h2 className="font-display text-2xl font-bold" style={{ color: 'var(--text)' }}>Projects</h2>
+            <p className="mt-2 text-sm" style={{ color: 'var(--muted-custom)' }}>Systems, experiments, and contributions.</p>
+          </div>
+          <Link className="text-link flex items-center gap-1" to="/work" style={{ color: 'var(--text)' }}>All projects <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {projects.map(project => (
+            <Link 
+              key={project.slug} 
+              to={`/work/${project.slug}`}
+              className="project-grid-card relative"
+              style={{ background: 'var(--bg)', border: '1px solid var(--border-custom)', borderRadius: '0.5rem', padding: '1.25rem', minHeight: '220px', display: 'flex', flexDirection: 'column' }}
+            >
+              <div className="absolute top-4 right-4 px-2 py-0.5 text-xs rounded border" style={{ borderColor: 'var(--border-custom)', color: 'var(--muted-custom)' }}>{project.scope[0]}</div>
+              <h3 className="font-display font-semibold mt-6 mb-2 pr-12" style={{ color: 'var(--text)' }}>{project.title}</h3>
+              <p className="text-sm line-clamp-3 hover:line-clamp-none flex-1" style={{ color: 'var(--muted-custom)' }}>{project.oneLine}</p>
+              <div className="mt-4 flex flex-wrap gap-2 text-xs font-mono" style={{ color: 'var(--muted-custom)' }}>
+                {project.technologies.slice(0, 4).map(t => <span key={t}>{t}</span>)}
+              </div>
+              <div className="mt-3 font-mono text-xs pt-3 border-t" style={{ borderColor: 'var(--border-custom)', color: 'var(--muted-custom)' }}>{project.dates}</div>
+            </Link>
           ))}
-        </ul>
-      </section>
-
-      {/* ── SPLIT SECTION: EXPERIENCE & SELECTED WORK ──────────────────── */}
-      <section className="mx-auto max-w-5xl py-20">
-        <div className="grid grid-cols-1 gap-16 lg:grid-cols-12 lg:gap-12">
-          
-          {/* LEFT: Experience Timeline */}
-          <div className="lg:col-span-5">
-            <div className="sticky top-12">
-              <h2
-                className="font-display text-2xl font-semibold mb-10"
-                style={{ color: 'var(--text)' }}
-              >
-                Experience
-              </h2>
-
-              <div className="space-y-10">
-                {/* RIT Research */}
-                <div className="relative border-l-2 pl-6" style={{ borderColor: 'var(--border-custom)' }}>
-                  <div
-                    className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full"
-                    style={{ background: 'var(--accent-teal)' }}
-                  />
-                  <h3 className="font-medium text-base" style={{ color: 'var(--text)' }}>
-                    RIT — Research Assistant
-                  </h3>
-                  <p className="font-mono text-xs mt-1 mb-3" style={{ color: 'var(--muted-custom)' }}>
-                    Aug 2024 – Present
-                  </p>
-                  <p className="text-sm leading-relaxed" style={{ color: 'var(--muted-custom)' }}>
-                    Primary architect of the FedLearn Platform. Designing and implementing custom FL algorithms, privacy mechanisms, and reproducible benchmark infrastructure.
-                  </p>
-                </div>
-
-                {experiences.map((exp) => (
-                  <div
-                    key={`${exp.company}-${exp.role}`}
-                    className="relative border-l-2 pl-6"
-                    style={{ borderColor: 'var(--border-custom)' }}
-                  >
-                    <div
-                      className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full"
-                      style={{ background: 'var(--border-custom)' }}
-                    />
-                    <h3 className="font-medium text-base" style={{ color: 'var(--text)' }}>
-                      {exp.company} — {exp.role}
-                    </h3>
-                    <p className="font-mono text-xs mt-1 mb-3" style={{ color: 'var(--muted-custom)' }}>
-                      {exp.period}
-                    </p>
-                    
-                    {/* Render top-level bullets if any */}
-                    {exp.bullets && exp.bullets.length > 0 && (
-                      <ul className="list-disc pl-4 text-sm space-y-1.5 mb-4" style={{ color: 'var(--muted-custom)' }}>
-                        {exp.bullets.map((b, i) => <li key={i}>{b}</li>)}
-                      </ul>
-                    )}
-
-                    {/* Render nested clients for homepage (concise) */}
-                    {exp.clients && exp.clients.length > 0 && (
-                      <div className="space-y-4">
-                        {exp.clients.map((client) => (
-                          <div key={client.name}>
-                            <h4 className="font-medium text-sm mb-1" style={{ color: 'var(--text)' }}>
-                              {client.name} <span style={{ color: 'var(--muted-custom)' }}>— {client.project}</span>
-                            </h4>
-                            <ul className="list-disc pl-4 text-sm space-y-1.5" style={{ color: 'var(--muted-custom)' }}>
-                              {client.bullets.map((b, i) => <li key={i}>{b}</li>)}
-                            </ul>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              {/* View full experience link */}
-              <div className="mt-8 border-l-2 pl-6" style={{ borderColor: 'transparent' }}>
-                 <Link to="/experience" className="text-sm font-medium underline underline-offset-4" style={{ color: 'var(--accent-teal)' }}>
-                   Read detailed experience →
-                 </Link>
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT: Selected Work & Research */}
-          <div className="lg:col-span-7">
-            <h2
-              className="font-display text-2xl font-semibold mb-10"
-              style={{ color: 'var(--text)' }}
-            >
-              Selected Work
-            </h2>
-
-            <div className="grid gap-6">
-              {featured.map((project, i) => (
-                <Link
-                  key={project.slug}
-                  to={`/work/${project.slug}`}
-                  className={`project-card-link ${i === 0 ? 'sm:p-8' : ''}`}
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
-                    <h3
-                      className={`font-display font-semibold ${i === 0 ? 'text-xl' : 'text-base'}`}
-                      style={{ color: 'var(--text)' }}
-                    >
-                      {project.title}
-                    </h3>
-                    <span className="scope-badge">{project.scope[0]}</span>
-                  </div>
-
-                  <p className="text-sm mb-3" style={{ color: 'var(--muted-custom)' }}>
-                    {project.oneLine}
-                  </p>
-
-                  <p className="text-sm mb-4" style={{ color: 'var(--muted-custom)' }}>
-                    <strong style={{ color: 'var(--text)' }}>Role:</strong> {project.role}
-                  </p>
-
-                  {/* One evidence item */}
-                  {project.evidence[0] && (
-                    <div
-                      className="mb-4 rounded px-3 py-2 text-sm"
-                      style={{ background: 'var(--surface)', border: '1px solid var(--border-custom)' }}
-                    >
-                      <span className="font-medium" style={{ color: 'var(--text)' }}>
-                        {project.evidence[0].label}:{' '}
-                      </span>
-                      <span style={{ color: 'var(--accent-teal)' }}>{project.evidence[0].value}</span>
-                      {project.evidence[0].caveat && (
-                        <span className="ml-1 italic" style={{ color: 'var(--muted-custom)' }}>
-                          ({project.evidence[0].caveat})
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Tech tags (max 5) */}
-                  <div className="mt-auto flex flex-wrap gap-1.5">
-                    {project.technologies.slice(0, 5).map((tech) => (
-                      <span key={tech} className="tech-tag">{tech}</span>
-                    ))}
-                  </div>
-                </Link>
-              ))}
-            </div>
-
-            {/* RESEARCH FOCUS (Placed below Selected Work in the right column) */}
-            <div className="mt-20">
-              <h2
-                className="font-display text-2xl font-semibold mb-8"
-                style={{ color: 'var(--text)' }}
-              >
-                Research Focus
-              </h2>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                {[
-                  'Federated optimization and system correctness',
-                  'Privacy, robust aggregation and threat modeling',
-                  'On-device and heterogeneous training',
-                  'Reproducible empirical methodology and negative results',
-                ].map((theme) => (
-                  <div
-                    key={theme}
-                    className="rounded-md p-5"
-                    style={{
-                      background: 'var(--surface)',
-                      border: '1px solid var(--border-custom)',
-                    }}
-                  >
-                    <p className="text-sm font-medium" style={{ color: 'var(--text)' }}>
-                      {theme}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              <p
-                className="mt-6 border-l-2 pl-4 py-1 text-sm italic"
-                style={{
-                  borderColor: 'var(--accent-teal)',
-                  color: 'var(--muted-custom)',
-                }}
-              >
-                In all my work, corrections and negative results are retained and
-                published rather than hidden. I believe honest documentation of failures
-                is essential for building trustworthy AI systems.
-              </p>
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* ── CONTACT CTA ────────────────────────────────────────────────── */}
-      <section
-        className="mx-auto max-w-5xl border-t py-16 text-center"
-        style={{ borderColor: 'var(--border-custom)' }}
-      >
-        <h2
-          className="font-display text-2xl font-semibold mb-4"
-          style={{ color: 'var(--text)' }}
-        >
-          Get in Touch
-        </h2>
-        <p className="text-sm mb-6" style={{ color: 'var(--muted-custom)' }}>
-          Open to AI/ML engineering, distributed systems, and research roles.
-        </p>
-        <a
-          href="mailto:anuragpandey2796@gmail.com"
-          className="inline-block rounded-md px-6 py-3 text-sm font-medium text-white transition-colors"
-          style={{ background: 'var(--accent-teal)' }}
-        >
-          Contact Anurag
-        </a>
+      {/* SECTION E: Research Themes Summary */}
+      <section className="py-16">
+        <div className="flex justify-between items-end mb-8">
+          <div>
+            <h2 className="font-display text-2xl font-bold" style={{ color: 'var(--text)' }}>Research Focus</h2>
+            <p className="mt-2 text-sm" style={{ color: 'var(--muted-custom)' }}>Connecting machine-learning theory to working distributed infrastructure.</p>
+          </div>
+          <Link className="text-link flex items-center gap-1" to="/research" style={{ color: 'var(--text)' }}>Explore research <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          {[
+            {
+              emoji: '🔗',
+              title: 'Federated Optimization',
+              description: 'Implementing federated-learning strategies and testing their behavior. Recorded FedAvg checks cover weighted aggregation and selected training trajectories against Flower.',
+              projectLink: '/work/fedlearn-platform'
+            },
+            {
+              emoji: '🔒',
+              title: 'Privacy',
+              description: 'Implementing central differential privacy with a from-scratch Rényi DP accountant, Byzantine-robust aggregators, and Secure Aggregation protocols.',
+              projectLink: '/work/fedlearn-platform'
+            },
+            {
+              emoji: '📱',
+              title: 'On-Device',
+              description: 'Running native training on Apple Silicon, NVIDIA/x86, Jetson ARM64, and physical Android handsets via ExecuTorch. Diagnosing runtime kernel bugs that cause silent convergence failures.',
+              projectLink: '/work/executorch-maxpool-fix'
+            },
+            {
+              emoji: '📊',
+              title: 'Reproducibility',
+              description: 'Building seeded, provenance-rich benchmark infrastructure. Transparently documenting failures, corrections, and mismatches.',
+              projectLink: '/work/heatwaves-reproduction'
+            }
+          ].map((theme, i) => (
+            <Link key={i} to={theme.projectLink} className="block rounded-lg p-5 hover:bg-[var(--bg)] transition-colors" style={{ background: 'var(--surface)', border: '1px solid var(--border-custom)' }}>
+              <div className="text-2xl mb-3">{theme.emoji}</div>
+              <h3 className="font-display font-semibold mb-2" style={{ color: 'var(--text)' }}>{theme.title}</h3>
+              <p className="text-sm" style={{ color: 'var(--muted-custom)' }}>{theme.description}</p>
+            </Link>
+          ))}
+        </div>
       </section>
+
+      {/* SECTION F: Contact CTA */}
+      <section className="home-contact"><div><h2>Have a hard systems problem?</h2><p>Open to AI/ML engineering, distributed systems, and research engineering.</p></div><a className="action-primary" href="mailto:anuragpandey2796@gmail.com">Let’s talk <ArrowUpRight size={17} aria-hidden="true" /></a><div className="contact-socials"><a href="https://github.com/anurag2796" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><Github size={21} /></a><a href="https://www.linkedin.com/in/anurag2796/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><Linkedin size={21} /></a></div></section>
     </div>
   );
 }

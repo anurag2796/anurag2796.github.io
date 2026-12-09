@@ -2,10 +2,9 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useLocation } from 'react-router';
 
 const NAV_LINKS = [
-  { name: 'Work', path: '/work' },
-  { name: 'Research', path: '/research' },
   { name: 'Experience', path: '/experience' },
-  { name: 'Writing', path: '/writing' },
+  { name: 'Projects', path: '/work' },
+  { name: 'Research', path: '/research' },
   { name: 'About', path: '/about' },
 ] as const;
 
@@ -15,7 +14,6 @@ export function Navigation() {
   const [isDark, setIsDark] = useState(
     () => document.documentElement.getAttribute('data-theme') === 'dark'
   );
-  const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   // Close mobile menu on route change
@@ -23,7 +21,7 @@ export function Navigation() {
     setMobileOpen(false);
   }, [pathname]);
 
-  // Focus trap and Escape handling for mobile menu
+  // Disclosure navigation keeps normal Tab order; Escape returns to the toggle.
   useEffect(() => {
     if (!mobileOpen) return;
 
@@ -31,22 +29,6 @@ export function Navigation() {
       if (e.key === 'Escape') {
         setMobileOpen(false);
         toggleRef.current?.focus();
-      }
-
-      if (e.key === 'Tab' && menuRef.current) {
-        const focusable = menuRef.current.querySelectorAll<HTMLElement>(
-          'a, button'
-        );
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last?.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first?.focus();
-        }
       }
     };
 
@@ -93,6 +75,7 @@ export function Navigation() {
             <Link
               key={link.path}
               to={link.path}
+              aria-current={isActive(link.path) ? 'page' : undefined}
               className="transition-colors"
               style={{
                 color: isActive(link.path) ? 'var(--accent-teal)' : 'var(--muted-custom)',
@@ -142,7 +125,7 @@ export function Navigation() {
           <a
             href="mailto:anuragpandey2796@gmail.com"
             className="rounded-md px-4 py-2 text-sm font-medium text-white transition-colors"
-            style={{ background: 'var(--accent-teal)' }}
+            style={{ background: 'var(--accent-teal)', color: 'var(--on-accent)' }}
           >
             Contact
           </a>
@@ -184,20 +167,18 @@ export function Navigation() {
       {mobileOpen && (
         <div
           id="mobile-menu"
-          ref={menuRef}
           className="border-t px-6 py-4 md:hidden"
           style={{
             background: 'var(--bg)',
             borderColor: 'var(--border-custom)',
           }}
-          role="menu"
         >
           <div className="flex flex-col gap-3">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.path}
                 to={link.path}
-                role="menuitem"
+                aria-current={isActive(link.path) ? 'page' : undefined}
                 className="rounded-md px-3 py-2 text-base font-medium"
                 style={{
                   color: isActive(link.path) ? 'var(--accent-teal)' : 'var(--text)',
@@ -211,7 +192,6 @@ export function Navigation() {
               href="/resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              role="menuitem"
               className="rounded-md px-3 py-2 text-base font-medium"
               style={{ color: 'var(--text)' }}
             >
@@ -219,9 +199,8 @@ export function Navigation() {
             </a>
             <a
               href="mailto:anuragpandey2796@gmail.com"
-              role="menuitem"
               className="mt-2 rounded-md px-3 py-2 text-center text-sm font-medium text-white"
-              style={{ background: 'var(--accent-teal)' }}
+              style={{ background: 'var(--accent-teal)', color: 'var(--on-accent)' }}
             >
               Contact Anurag
             </a>

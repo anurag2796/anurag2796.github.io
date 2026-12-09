@@ -1,0 +1,172 @@
+{
+  "source": {
+    "file": "results/benchmark/executorch_maxpool_backward_fix.json",
+    "sha256": "b7f0003ccfa944deda7a08ed7b7f2c6b6cbbb8b2d387a5e131fcf48bf42d0a8f",
+    "collection": "FedLearn research record",
+    "export_note": "Selected fields from a local research record. Machine identifiers, addresses and local paths omitted. This is an excerpt, not a new benchmark run. The full research repository is not publicly accessible."
+  },
+  "date": "2026-08-06",
+  "configuration": {
+    "executorch_version": "1.3.1",
+    "executorch_commit": "e2f18eb",
+    "kernels": "portable (EXECUTORCH_BUILD_KERNELS_OPTIMIZED=OFF)",
+    "optimizer": "SGD, momentum=0",
+    "steps": 300,
+    "dtype": "float32",
+    "control": "same binary flags, same fixed batch, same .pte; ONLY the kernel .cpp differs"
+  },
+  "device": {
+    "model": "vivo 1805",
+    "soc": "Qualcomm SDM845 (Snapdragon 845)",
+    "android": "10",
+    "abi": "arm64-v8a",
+    "cpu_pinning": "taskset f0 (big cluster) \u2014 big.LITTLE migration otherwise makes latency bimodal"
+  },
+  "host_results": [
+    {
+      "model": "cnn_maxpool",
+      "lr": 0.05,
+      "steps": 300,
+      "before": {
+        "first_loss": 2.30954,
+        "last_loss": null,
+        "last_loss_is_nan": true,
+        "nan_steps": 291
+      },
+      "after": {
+        "first_loss": 2.30954,
+        "last_loss": 0.00395219,
+        "last_loss_is_nan": false,
+        "nan_steps": 0
+      },
+      "curves_byte_identical": false
+    },
+    {
+      "model": "cnn_trainable",
+      "lr": 0.05,
+      "steps": 300,
+      "before": {
+        "first_loss": 2.31241,
+        "last_loss": 0.00355062,
+        "last_loss_is_nan": false,
+        "nan_steps": 0
+      },
+      "after": {
+        "first_loss": 2.31241,
+        "last_loss": 0.00355062,
+        "last_loss_is_nan": false,
+        "nan_steps": 0
+      },
+      "curves_byte_identical": true
+    },
+    {
+      "model": "f_strided",
+      "lr": 0.02,
+      "steps": 300,
+      "before": {
+        "first_loss": 2.37635,
+        "last_loss": 0.00740678,
+        "last_loss_is_nan": false,
+        "nan_steps": 0
+      },
+      "after": {
+        "first_loss": 2.37635,
+        "last_loss": 0.00740678,
+        "last_loss_is_nan": false,
+        "nan_steps": 0
+      },
+      "curves_byte_identical": true
+    },
+    {
+      "model": "convonly_trainable",
+      "lr": 0.02,
+      "steps": 300,
+      "before": {
+        "first_loss": 2.2493,
+        "last_loss": 0.00265985,
+        "last_loss_is_nan": false,
+        "nan_steps": 0
+      },
+      "after": {
+        "first_loss": 2.2493,
+        "last_loss": 0.00265985,
+        "last_loss_is_nan": false,
+        "nan_steps": 0
+      },
+      "curves_byte_identical": true
+    },
+    {
+      "model": "poolonly_trainable",
+      "lr": 0.05,
+      "steps": 300,
+      "before": {
+        "first_loss": 2.62392,
+        "last_loss": 0.00481881,
+        "last_loss_is_nan": false,
+        "nan_steps": 0
+      },
+      "after": {
+        "first_loss": 2.62392,
+        "last_loss": 0.00481881,
+        "last_loss_is_nan": false,
+        "nan_steps": 0
+      },
+      "curves_byte_identical": true
+    },
+    {
+      "model": "mlp_trainable",
+      "lr": 0.05,
+      "steps": 300,
+      "before": {
+        "first_loss": 2.28188,
+        "last_loss": 0.00186758,
+        "last_loss_is_nan": false,
+        "nan_steps": 0
+      },
+      "after": {
+        "first_loss": 2.28188,
+        "last_loss": 0.00186758,
+        "last_loss_is_nan": false,
+        "nan_steps": 0
+      },
+      "curves_byte_identical": true
+    }
+  ],
+  "device_results": {
+    "before": {
+      "first_loss": 2.30954,
+      "last_loss_is_nan": true,
+      "nan_steps": 291,
+      "first_6": [
+        2.30954,
+        12211.5,
+        1.32748e+24,
+        1336720000000.0,
+        28223.4,
+        8.40619
+      ]
+    },
+    "after": {
+      "first_loss": 2.30954,
+      "last_loss": 0.00395218,
+      "nan_steps": 0
+    },
+    "latency_median_ms": {
+      "before": 239.9358,
+      "after": 240.0899,
+      "delta_pct": 0.064
+    },
+    "peak_rss_mb": {
+      "before": 10.38,
+      "after": 10.48
+    }
+  },
+  "device_controls": {
+    "cnn_trainable": "byte-identical",
+    "f_strided": "byte-identical",
+    "convonly_trainable": "byte-identical",
+    "poolonly_trainable": "byte-identical",
+    "mlp_trainable": "byte-identical"
+  },
+  "scope": "One fixed batch, 300 SGD steps, macOS arm64 and one Snapdragon 845 handset. This verifies a kernel correction, not held-out model accuracy. Latency is the complete training-step median, not isolated kernel time."
+}

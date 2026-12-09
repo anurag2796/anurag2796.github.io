@@ -1,0 +1,103 @@
+{
+  "source": {
+    "file": "results/benchmark/cluster_multidevice_fedavg_cifar10.json",
+    "sha256": "04fc4ca4204f8979be830c1d77b9acab9861904c5013654fc22094806b711135",
+    "collection": "FedLearn research record",
+    "export_note": "Selected fields from a local research record. Machine identifiers, addresses and local paths omitted. This is an excerpt, not a new benchmark run. The full research repository is not publicly accessible."
+  },
+  "date": "2026-07-28",
+  "configuration": {
+    "strategy": "FedAvg",
+    "seed": 0,
+    "tls": false,
+    "client_token_auth": false,
+    "model": {
+      "recipe": "CNN",
+      "name": "cluster-cnn",
+      "architecture": "LeNet-style conv net",
+      "dataset": "CIFAR-10 via flwr_datasets FederatedDataset, 10 IID partitions",
+      "partition_size": 5000,
+      "batches_per_round_per_client": 125
+    },
+    "clients": [
+      {
+        "partition_id": 0,
+        "device": "Mac M4 Max",
+        "accelerator": "mps",
+        "torch": "2.9.1"
+      },
+      {
+        "partition_id": 1,
+        "device": "Jetson AGX Orin",
+        "accelerator": "cuda (Tegra)",
+        "torch": "2.11.0"
+      },
+      {
+        "partition_id": 2,
+        "device": "envy RTX 4060 Laptop",
+        "accelerator": "cuda",
+        "torch": "2.6.0+cu124"
+      }
+    ]
+  },
+  "results": {
+    "rounds_completed": 10,
+    "clients_reporting_every_round": 3,
+    "dropouts": 0,
+    "accuracy_curve": [
+      {
+        "round": 1,
+        "accuracy_pct": 28.99,
+        "loss": 1.931
+      },
+      {
+        "round": 2,
+        "accuracy_pct": 36.08,
+        "loss": 1.7086
+      },
+      {
+        "round": 3,
+        "accuracy_pct": 39.12,
+        "loss": 1.6518
+      },
+      {
+        "round": 4,
+        "accuracy_pct": 41.22,
+        "loss": 1.5982
+      },
+      {
+        "round": 5,
+        "accuracy_pct": 44.12,
+        "loss": 1.5411
+      },
+      {
+        "round": 6,
+        "accuracy_pct": 45.69,
+        "loss": 1.4994
+      },
+      {
+        "round": 7,
+        "accuracy_pct": 46.3,
+        "loss": 1.4671
+      },
+      {
+        "round": 8,
+        "accuracy_pct": 47.54,
+        "loss": 1.4382
+      },
+      {
+        "round": 9,
+        "accuracy_pct": 48.99,
+        "loss": 1.4167
+      },
+      {
+        "round": 10,
+        "accuracy_pct": 49.91,
+        "loss": 1.3858
+      }
+    ],
+    "final_accuracy_pct": 49.91,
+    "final_loss": 1.3858
+  },
+  "scope": "Three physical computers on one LAN, one seed, FedAvg, small CNN, IID CIFAR-10 partitions. Plaintext development transport with client token authentication disabled. The phone did not participate. This demonstrates integration; it is not a competitive accuracy or deployment-security result."
+}
