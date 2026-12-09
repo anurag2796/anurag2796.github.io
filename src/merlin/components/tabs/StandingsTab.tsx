@@ -74,10 +74,14 @@ export function StandingsTab({
       )}
 
       <section className="merlin-card">
-        <h2 className="merlin-h2">Live standings (All Team Members · Including 0%)</h2>
+        <h2 className="merlin-h2">Live standings (All Team Members · Transparent Pool + 0% Rows)</h2>
         <p className="merlin-muted">
-          Contribution % = your approved points ÷ everyone&apos;s approved points.
-          First Friend floor vs competitive 49% pool tracks everyone on the roster (including 0% members currently completing Email OTP onboarding).
+          <strong>Transparent Pool Formula:</strong> Combined Share ={" "}
+          <code>(First Friend 51% Floor if Owner : 0%) + (Your Approved Pts ÷ Total Approved Pts) × 49%</code>.
+          Until teammates&apos; streams, LinkedIn posts, Kalki discussion transcripts, or build hours are logged and approved, First Friend holds 100% (51% floor + 49% pool) — shifting transparently (e.g. ~70% or 51%+) as approved team contributions land.
+        </p>
+        <p className="merlin-notice" style={{ marginTop: 4 }}>
+          <strong>What Counts Immediately in Contributions:</strong> Live streams &amp; clips, LinkedIn / social posts about Kalki, transcripts of discussing Kalki with anyone, outreach contacts, design, and coding hours.
         </p>
 
         <div aria-live="polite">
@@ -95,7 +99,7 @@ export function StandingsTab({
                 <tr>
                   <th>Name</th>
                   <th>Role / Title</th>
-                  <th>Contribution %</th>
+                  <th>49% Pool % (Combined)</th>
                   <th>Approved pts</th>
                   <th>Pending pts</th>
                   <th>Outreach progress</th>
@@ -122,6 +126,11 @@ export function StandingsTab({
                       ? Math.min(100, Math.max(0, (row.reached / row.reach_target) * 100))
                       : 0;
 
+                  const combinedPct =
+                    row.role === "owner"
+                      ? 51 + contribPct * 0.49
+                      : contribPct * 0.49;
+
                   return (
                     <tr
                       key={row.user_id}
@@ -145,7 +154,12 @@ export function StandingsTab({
                       </td>
                       <td>
                         <div className="merlin-standings-cell">
-                          <strong>{formatStandingsPct(contribPct)}%</strong>
+                          <strong>
+                            {formatStandingsPct(contribPct)}%{" "}
+                            <span className="merlin-mono-meta">
+                              ({formatStandingsPct(combinedPct)}% total)
+                            </span>
+                          </strong>
                           <div
                             className="merlin-bar-track merlin-bar-track--thin"
                             aria-hidden="true"

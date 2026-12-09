@@ -40,6 +40,41 @@ const ACCOUNTS_KEY = "kalki_portal_accounts_v1";
 const SESSION_KEY = "kalki_portal_session_v1";
 const DATA_PREFIX = "kalki_portal_space_v1_";
 const PASSKEYS_KEY = "kalki_portal_passkeys_v1";
+const CONTRIB_PROOFS_KEY = "kalki_portal_contrib_proofs_v1";
+
+interface ContributionProofItem {
+  id: string;
+  member: string;
+  kind: "Live Stream" | "LinkedIn Post" | "Kalki Transcript" | "Build / Design Hours" | "Outreach";
+  hours: number;
+  summary: string;
+  proofUrl: string;
+  status: "Verified Base" | "Pending Review";
+  createdAt: string;
+}
+
+const VERIFIED_BASE_PROOFS: ContributionProofItem[] = [
+  {
+    id: "base-anurag-arch",
+    member: "Anurag Pandey (Kalki)",
+    kind: "Build / Design Hours",
+    hours: 24,
+    summary: "Built local-first Kalki server, SQLite WAL store, multi-user auth, AES-256 vault intake, 10 role PDFs, and GitHub Pages SPA (#/kalki).",
+    proofUrl: "https://anurag2796.github.io/#/kalki",
+    status: "Verified Base",
+    createdAt: "2026-12-08",
+  },
+];
+
+function loadContribProofs(): ContributionProofItem[] {
+  try {
+    const raw = localStorage.getItem(CONTRIB_PROOFS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 function toBase64Url(bytes: Uint8Array): string {
   let binary = "";
@@ -501,6 +536,12 @@ export function KalkiPublicHub({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [passkeys, setPasskeys] = useState<Record<string, string>>(() => loadPasskeys());
   const [bioMessage, setBioMessage] = useState<string | null>(null);
+  const [contribProofs, setContribProofs] = useState<ContributionProofItem[]>(() => loadContribProofs());
+  const [proofMember, setProofMember] = useState("");
+  const [proofKind, setProofKind] = useState<ContributionProofItem["kind"]>("Live Stream");
+  const [proofHours, setProofHours] = useState("1");
+  const [proofSummary, setProofSummary] = useState("");
+  const [proofUrl, setProofUrl] = useState("");
   const hasWebAuthn =
     typeof window !== "undefined" &&
     Boolean(window.PublicKeyCredential && navigator.credentials);
@@ -869,15 +910,21 @@ export function KalkiPublicHub({
 
           <details style={{ marginTop: 12, borderTop: "1px solid #d9dfd6", paddingTop: 10 }} open>
             <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: 13.5, color: "#1b4d38" }}>
-              Live Team Standings ({ROSTER_STANDING_DEFAULTS.length} Members · Showing 0.0% Onboarding Rows Too)
+              Live Team Standings ({ROSTER_STANDING_DEFAULTS.length} Members · Transparent 51% / 49% Pool + 0.0% Rows)
             </summary>
+            <p className="merlin-muted" style={{ marginTop: 8 }}>
+              <strong>Transparent Ownership Math:</strong>{" "}
+              <code>Combined % = (First Friend 51% Floor : 0%) + (Your Approved Pts ÷ Total Approved Pts) × 49%</code>.
+              First Friend shows 100.0% right now only because shipped streams, LinkedIn posts, Kalki transcripts, and hours from teammates are still being logged into the ledger below (shifting smoothly toward ~70% or 51%+ as team proofs get verified).
+            </p>
             <div className="merlin-table-wrap" style={{ marginTop: 10 }}>
               <table className="merlin-table">
                 <thead>
                   <tr>
                     <th>Member</th>
                     <th>Assigned Title</th>
-                    <th>Pool Share %</th>
+                    <th>Earned 49% Pool %</th>
+                    <th>Combined Total %</th>
                     <th>Approved Pts</th>
                     <th>Status</th>
                   </tr>
@@ -887,13 +934,119 @@ export function KalkiPublicHub({
                     <tr key={row.name}>
                       <td><strong>{row.name}</strong></td>
                       <td><span className={row.role === "owner" || row.role === "archmage" ? "status status--demo" : "status"}>{row.titleLabel}</span></td>
-                      <td className="merlin-mono-meta">{row.contributionPct.toFixed(1)}% ({row.pool49Pct.toFixed(1)}% of 49% pool)</td>
+                      <td className="merlin-mono-meta">{row.contributionPct.toFixed(1)}% ({row.pool49Pct.toFixed(1)} pts)</td>
+                      <td className="merlin-mono-meta"><strong>{(row.role === "owner" ? 51 + row.contributionPct * 0.49 : row.contributionPct * 0.49).toFixed(1)}%</strong></td>
                       <td className="merlin-mono-meta">{row.points}</td>
                       <td className="merlin-mono-meta">{row.status}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+            </div>
+          </details>
+
+          <details style={{ marginTop: 12, borderTop: "1px solid #d9dfd6", paddingTop: 10 }} open>
+            <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: 13.5, color: "#1b4d38" }}>
+              Transparent Contribution &amp; Proof Ledger (Streams · LinkedIn Posts · Kalki Transcripts · Hours)
+            </summary>
+            <p className="merlin-muted" style={{ marginTop: 8 }}>
+              <strong>Every share counts:</strong> Going live on stream, posting on LinkedIn right now, sharing a transcript of discussing Kalki with anyone, or logging build/design hours is a recognized contribution. Log your proof below (saved locally + copyable proof pack to send Anurag for official pool approval).
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!proofSummary.trim()) return;
+                const parsedH = Math.max(0.25, Math.min(200, Number(proofHours) || 1));
+                const next: ContributionProofItem = {
+                  id: `p-${Date.now()}`,
+                  member: (proofMember.trim() || activeUser?.username || "Team Member"),
+                  kind: proofKind,
+                  hours: parsedH,
+                  summary: proofSummary.trim(),
+                  proofUrl: proofUrl.trim(),
+                  status: "Pending Review",
+                  createdAt: new Date().toISOString().slice(0, 10),
+                };
+                const updated = [next, ...contribProofs];
+                localStorage.setItem(CONTRIB_PROOFS_KEY, JSON.stringify(updated));
+                setContribProofs(updated);
+                setProofSummary("");
+                setProofUrl("");
+              }}
+              className="merlin-form-grid"
+              style={{ marginTop: 10 }}
+            >
+              <input
+                className="merlin-input"
+                placeholder="Your name (e.g. Aryan, Shruti Shivani, Anna, Ishan, Tanvi)"
+                value={proofMember}
+                onChange={(e) => setProofMember(e.target.value)}
+              />
+              <select
+                className="merlin-select"
+                value={proofKind}
+                onChange={(e) => setProofKind(e.target.value as ContributionProofItem["kind"])}
+                aria-label="Contribution Type"
+              >
+                <option value="Live Stream">Live Stream / Video</option>
+                <option value="LinkedIn Post">LinkedIn / Social Post</option>
+                <option value="Kalki Transcript">Kalki Conversation Transcript</option>
+                <option value="Build / Design Hours">Build / Design Hours</option>
+                <option value="Outreach">Outreach / Campus Contact</option>
+              </select>
+              <input
+                className="merlin-input"
+                type="number"
+                min={0.25}
+                max={200}
+                step={0.25}
+                placeholder="Hours / Weight"
+                value={proofHours}
+                onChange={(e) => setProofHours(e.target.value)}
+              />
+              <input
+                className="merlin-input"
+                placeholder="Stream URL, LinkedIn link, or short transcript note"
+                value={proofUrl}
+                onChange={(e) => setProofUrl(e.target.value)}
+              />
+              <input
+                className="merlin-input"
+                style={{ gridColumn: "1 / -1" }}
+                placeholder="Describe your stream, LinkedIn post, transcript summary, or shipped hours..."
+                value={proofSummary}
+                onChange={(e) => setProofSummary(e.target.value)}
+                required
+              />
+              <div className="merlin-actions" style={{ gridColumn: "1 / -1" }}>
+                <button type="submit" className="btn btn-primary btn-sm">Log Proof to My Ledger</button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    void copyText(JSON.stringify([...VERIFIED_BASE_PROOFS, ...contribProofs], null, 2)).then((ok) => {
+                      if (ok) {
+                        setCopiedId("proof-pack");
+                        setTimeout(() => setCopiedId(null), 1800);
+                      }
+                    });
+                  }}
+                >
+                  {copiedId === "proof-pack" ? "Copied Proof Pack!" : "Copy Proof JSON to Send Anurag"}
+                </button>
+              </div>
+            </form>
+            <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
+              {[...contribProofs, ...VERIFIED_BASE_PROOFS].map((item) => (
+                <div key={item.id} className="merlin-waitlist-item" style={{ background: "#fff" }}>
+                  <div className="merlin-row-between">
+                    <strong>{item.member} · {item.kind} ({item.hours}h)</strong>
+                    <span className={item.status === "Verified Base" ? "status status--demo" : "status"}>{item.status} · {item.createdAt}</span>
+                  </div>
+                  <span className="merlin-muted">{item.summary}</span>
+                  {item.proofUrl && <span className="merlin-mono-meta">{item.proofUrl}</span>}
+                </div>
+              ))}
             </div>
           </details>
         </section>

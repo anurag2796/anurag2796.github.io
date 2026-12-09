@@ -160,7 +160,10 @@ export function ContributionsTab({
       </section>
 
       <section className="merlin-card">
-        <h2 className="merlin-h2">Log a contribution</h2>
+        <h2 className="merlin-h2">Log a contribution (Code · Outreach · Stream · LinkedIn · Transcript)</h2>
+        <p className="merlin-muted">
+          Log build hours, live streams, LinkedIn posts, or full transcripts of any Kalki discussion with someone outside. First Friend reviews &amp; approves points into the 49% Earned Pool.
+        </p>
         <form onSubmit={handleSubmit} className="merlin-form" noValidate>
           <div className="merlin-form-grid">
             <div className="merlin-field">
@@ -228,13 +231,13 @@ export function ContributionsTab({
               onChange={(e) => setTitle(e.target.value)}
               disabled={submitting}
               maxLength={200}
-              placeholder="Short summary of what you did"
+              placeholder="e.g. LinkedIn post, Stream clip, Kalki conversation transcript, or PR shipped"
             />
           </div>
 
           <div className="merlin-field">
             <Label htmlFor="contrib-details" className="merlin-label">
-              Details
+              Details / Discussion Transcript / Notes
             </Label>
             <textarea
               id="contrib-details"
