@@ -97,7 +97,7 @@ export function OnboardingView({ member, onCompleted }: OnboardingViewProps) {
       return;
     }
     if (!wantsToDo.trim()) {
-      setError("Please share what you want to do in Merlin.");
+      setError("Please share what you want to do in Kalki.");
       return;
     }
     if (linkedin.trim() && !isValidHttpsUrl(linkedin)) {

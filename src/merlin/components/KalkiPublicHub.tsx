@@ -306,6 +306,54 @@ function printRoleGuide(card: RoleGuideCard) {
   setTimeout(() => win.print(), 250);
 }
 
+const FEATURES_2PAGE = {
+  plain: [
+    "Personal assistant ('AI like UPI') organizing daily schedule, reminders, travel options, notes & outreach in one calm space.",
+    "Runs local-first on your machine before touching external clouds — saving cost and protecting private life data.",
+    "Always pauses for explicit human approval before sending messages externally or spending money.",
+    "Instant browser preview via Username + Password on #/kalki; invited teammates sync via Email OTP.",
+    "Executive BI cards (What, How, Timeline, Team) + charts come first so anyone understands in 30 seconds.",
+    "Personalized <Name>-<Role> briefs and Fair 49% Earned Contributor Pool track what every builder ships.",
+  ],
+  technical: [
+    "Hybrid model router: local Ollama (qwen3.5:9b at $0/token) handles capture & triage before frontier cloud escalation.",
+    "Host Python HTTP daemon (merlin_dashboard.py) with WAL SQLite persistence (merlin_store.py) and REST /api/state telemetry.",
+    "Multi-user auth (merlin_auth.py): salted scrypt password hashing, HTTP-only sessions, strict per-user SQLite data isolation.",
+    "Founder-only RBAC gate (_require_founder HTTP 403 on host; Supabase RLS & owner/archmage claim on cloud).",
+    "Privacy-preserving FTS5 memory search (merlin_memory.py) with automatic contact stripping on shared/research exports.",
+    "AES-256 macOS encrypted vault helper (kalki_intake.py --create-encrypted-vault) using interactive getpass & native macOS TCC.",
+    "Built today: multi-user dashboards, BI visuals, PDFs, vault staging. Roadmap next: domain HTTPS, mobile apps, Playwright automation & cloud PII redaction.",
+  ],
+};
+
+function openFeaturesTwoPageSheet() {
+  const p1 = FEATURES_2PAGE.plain.map((x) => `<li>${escapeHtml(x)}</li>`).join("");
+  const p2 = FEATURES_2PAGE.technical.map((x) => `<li>${escapeHtml(x)}</li>`).join("");
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Kalki — 2-Page Features Guide</title><style>
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f7f5ef;color:#141f19;margin:32px auto;max-width:740px;padding:0 18px;line-height:1.55;}
+    .page{background:#fff;border:1px solid #d9dfd6;border-radius:14px;padding:24px;margin-bottom:22px;page-break-after:always;}
+    .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#1b4d38;text-transform:uppercase;margin:0 0 6px;}
+    h1{margin:0 0 8px;font-size:24px;} li{margin-bottom:8px;}
+  </style></head><body>
+    <section class="page"><p class="kicker">PAGE 1 OF 2 · PLAIN-ENGLISH OVERVIEW (LAYMAN'S TERMS)</p><h1>What Kalki Does for Everyone</h1><ul>${p1}</ul></section>
+    <section class="page"><p class="kicker">PAGE 2 OF 2 · TECHNICAL ARCHITECTURE &amp; CAPABILITIES</p><h1>How Kalki Works Under the Hood</h1><ul>${p2}</ul></section>
+  </body></html>`;
+  const win = window.open("", "_blank", "noopener,noreferrer");
+  if (!win) {
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Kalki-2Page-Features-Guide.html";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    return;
+  }
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+  setTimeout(() => win.print(), 250);
+}
+
 async function sha256Hex(input: string): Promise<string> {
   const bytes = new TextEncoder().encode(input);
   if (window.crypto?.subtle) {
@@ -713,10 +761,31 @@ export function KalkiPublicHub({
             <div className="merlin-card">
               <div className="merlin-row-between">
                 <div>
-                  <h2 className="merlin-h2">Personalized Role Guides (&lt;Name&gt;-&lt;Role&gt;)</h2>
+                  <h2 className="merlin-h2">2-Page Features Guide (Plain-English + Technical) &amp; Role Guides</h2>
                   <p className="merlin-muted">
-                    Plain-English onboarding briefs for every team member — download your standalone sheet or click Print / Save PDF directly from the browser. (Host PDF bundles are also served on Tailscale at <code>/pdfs/&lt;Name&gt;-&lt;Role&gt;.pdf</code>.)
+                    Start with Page 1 (Plain-English) + Page 2 (Technical) feature summary for Anna and new contributors, or grab your personal <code>&lt;Name&gt;-&lt;Role&gt;</code> sheet below.
                   </p>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={openFeaturesTwoPageSheet}
+                >
+                  Open / Print 2-Page Features PDF
+                </button>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12, marginTop: 12 }}>
+                <div style={{ background: "#f7f5ef", border: "1px solid #d9dfd6", borderRadius: 10, padding: "12px 14px" }}>
+                  <div className="kicker" style={{ margin: 0 }}>Page 1 · Plain-English (Layman's Terms)</div>
+                  <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: 12.5 }}>
+                    {FEATURES_2PAGE.plain.map((p) => <li key={p}>{p}</li>)}
+                  </ul>
+                </div>
+                <div style={{ background: "#f7f5ef", border: "1px solid #d9dfd6", borderRadius: 10, padding: "12px 14px" }}>
+                  <div className="kicker" style={{ margin: 0 }}>Page 2 · Technical System Features</div>
+                  <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: 12.5 }}>
+                    {FEATURES_2PAGE.technical.map((t) => <li key={t}>{t}</li>)}
+                  </ul>
                 </div>
               </div>
             </div>

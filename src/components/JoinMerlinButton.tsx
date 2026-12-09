@@ -13,9 +13,9 @@ export function JoinMerlinButton({ variant = "hero" }: JoinMerlinButtonProps) {
 
   return (
     <Go
-      to="/merlin"
+      to="/kalki"
       className={className}
-      aria-label="Join Merlin"
+      aria-label="Join Kalki"
     >
       <svg
         className="join-merlin-sparkle"
@@ -25,7 +25,7 @@ export function JoinMerlinButton({ variant = "hero" }: JoinMerlinButtonProps) {
       >
         <path d="M8 0.75L9.75 6.25L15.25 8L9.75 9.75L8 15.25L6.25 9.75L0.75 8L6.25 6.25L8 0.75Z" />
       </svg>
-      <span>Join Merlin</span>
+      <span>Join Kalki</span>
     </Go>
   );
 }

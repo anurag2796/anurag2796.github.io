@@ -39,7 +39,7 @@ import type {
 
 function requireClient() {
   if (!supabase) {
-    throw new Error("Merlin backend is not configured yet.");
+    throw new Error("Kalki backend is not configured yet.");
   }
   return supabase;
 }
