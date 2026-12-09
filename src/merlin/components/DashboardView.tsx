@@ -6,6 +6,7 @@ import { useStandings } from "../useStandings";
 import capstonePreview from "../capstone-preview.html?raw";
 import { formatStandingsPct, formatTimeHHMM, memberLabel, resolveMemberAccess } from "../utils";
 import { AdminTab } from "./tabs/AdminTab";
+import { LiveWorkstreamsPanel } from "./LiveWorkstreamsPanel";
 import { ContributionsTab } from "./tabs/ContributionsTab";
 import { DocumentsTab } from "./tabs/DocumentsTab";
 import { OutreachTab } from "./tabs/OutreachTab";
@@ -116,7 +117,7 @@ export function DashboardView({ member }: DashboardViewProps) {
     Boolean(ownerStanding) && (ownerStanding?.contribution_pct ?? 100) < 51;
 
   return (
-    <div className="merlin-shell">
+    <div className="merlin-shell" style={{ paddingBottom: 96 }}>
       <div className="merlin-dash-wrap">
         <header className="merlin-topbar">
           <div>
@@ -161,6 +162,8 @@ export function DashboardView({ member }: DashboardViewProps) {
         <div aria-live="polite">
           {error && <p className="merlin-error">{error}</p>}
         </div>
+
+        <LiveWorkstreamsPanel showInline />
 
         {loading && !data ? (
           <div className="merlin-card">

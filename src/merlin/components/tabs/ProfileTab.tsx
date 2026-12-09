@@ -163,7 +163,7 @@ export function ProfileTab({ member, ownPrivate, onChanged }: ProfileTabProps) {
       <section className="merlin-card">
         <h2 className="merlin-h2">Private details (read-only)</h2>
         <p className="merlin-muted">
-          Only you and Merlin&apos;s First Friend can see this information. Terms
+          Only you and Kalki&apos;s First Friend can see this information. Terms
           accepted:{" "}
           {member.terms_version ?? "—"} ({formatDate(member.terms_accepted_at)}).
         </p>

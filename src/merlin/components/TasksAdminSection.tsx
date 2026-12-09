@@ -8,6 +8,7 @@ import {
   type TaskStatus,
 } from "../types";
 import {
+  brandKalki,
   formatDate,
   isTaskOverdue,
   memberLabel,
@@ -116,7 +117,7 @@ function TaskEditorRow({
       <div className="merlin-inline-row">
         <div className="merlin-stack-xs">
           <div className="merlin-badge-row">
-            <strong>{task.title}</strong>
+            <strong>{brandKalki(task.title)}</strong>
             <span className="status">{TASK_STATUS_LABELS[task.status]}</span>
             <span className="merlin-mono-meta">{assigneeName}</span>
             {task.due_on && (

@@ -109,6 +109,10 @@ export function StandingsTab({
                     { user_id: row.user_id, role: row.role },
                     settings,
                   );
+                  const pendingTitle = pendingTitleById.get(row.user_id);
+                  const showArchBadge =
+                    access.isArchmage ||
+                    (pendingTitle?.toLowerCase().includes("archmage") ?? false);
                   const contribPct = Math.min(
                     100,
                     Math.max(0, Number(row.contribution_pct) || 0),
@@ -133,10 +137,10 @@ export function StandingsTab({
                       <td>
                         <span
                           className={
-                            access.isArchmage ? "status status--demo" : "status"
+                            showArchBadge ? "status status--demo" : "status"
                           }
                         >
-                          {pendingTitleById.get(row.user_id) ?? access.titleLabel}
+                          {pendingTitle ?? access.titleLabel}
                         </span>
                       </td>
                       <td>

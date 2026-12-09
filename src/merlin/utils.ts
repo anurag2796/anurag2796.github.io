@@ -309,3 +309,14 @@ export function resolveMemberAccess(
     titleLabel: custom || "Contributor (Title Pending)",
   };
 }
+
+/** Replace legacy capitalized platform name in prose without altering URLs. */
+export function brandKalki(text: string): string {
+  return text.replace(
+    /(https?:\/\/\S+)|\bMerlin('s)?\b/g,
+    (full, url: string | undefined, possessive: string | undefined) => {
+      if (url) return url;
+      return possessive ? "Kalki's" : "Kalki";
+    },
+  );
+}

@@ -12,6 +12,7 @@ import {
   type TaskStatus,
 } from "../../types";
 import {
+  brandKalki,
   formatDate,
   isTaskOverdue,
   isValidHttpsUrl,
@@ -68,7 +69,7 @@ function UpdateCard({
         </div>
         <span className="merlin-mono-meta">{formatDate(update.created_at)}</span>
       </div>
-      <h3 className="merlin-h3">{update.title}</h3>
+      <h3 className="merlin-h3">{brandKalki(update.title)}</h3>
       {update.body && <MarkdownContent content={update.body} />}
       {author && (
         <p className="merlin-mono-meta">Posted by {memberLabel(author)}</p>
@@ -95,10 +96,10 @@ function TaskItem({
   return (
     <article className="merlin-card merlin-task-card">
       <div className="merlin-row-between">
-        <h4 className="merlin-h3">{task.title}</h4>
+        <h4 className="merlin-h3">{brandKalki(task.title)}</h4>
         {canEditStatus ? (
           <select
-            aria-label={`Status for ${task.title}`}
+            aria-label={`Status for ${brandKalki(task.title)}`}
             className="merlin-select merlin-select--compact"
             value={task.status}
             disabled={busy}
@@ -255,8 +256,8 @@ export function OverviewTab({
                       </span>
                     )}
                   </div>
-                  <strong className="merlin-link-title">{item.title}</strong>
-                  {item.note && <span className="merlin-muted">{item.note}</span>}
+                  <strong className="merlin-link-title">{brandKalki(item.title)}</strong>
+                  {item.note && <span className="merlin-muted">{brandKalki(item.note)}</span>}
                 </>
               );
 
@@ -286,7 +287,7 @@ export function OverviewTab({
         {nowSection ? (
           <article className="merlin-card merlin-now-card">
             <div className="merlin-row-between">
-              <h3 className="merlin-h3">{nowSection.title}</h3>
+              <h3 className="merlin-h3">{brandKalki(nowSection.title)}</h3>
               <span className="merlin-mono-meta">
                 Updated {formatDate(nowSection.updated_at)}
               </span>
@@ -390,7 +391,7 @@ export function OverviewTab({
                 className="merlin-card merlin-collapse-card"
               >
                 <summary className="merlin-collapse-summary">
-                  <span className="merlin-h3">{section.title}</span>
+                  <span className="merlin-h3">{brandKalki(section.title)}</span>
                   <span className="merlin-mono-meta">
                     Updated {formatDate(section.updated_at)}
                   </span>

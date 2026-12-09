@@ -36,7 +36,7 @@ export function OnboardingView({ member, onCompleted }: OnboardingViewProps) {
   const [focus, setFocus] = useState<string[]>(member.focus ?? []);
   const [bio, setBio] = useState(member.bio ?? "");
 
-  // Private: only you and Merlin's First Friend see this
+  // Private: only you and Kalki's First Friend see this
   const [legalName, setLegalName] = useState("");
   const [googleEmail, setGoogleEmail] = useState("");
   const [otherEmails, setOtherEmails] = useState("");
@@ -233,7 +233,7 @@ export function OnboardingView({ member, onCompleted }: OnboardingViewProps) {
 
           <section className="merlin-card">
             <h2 className="merlin-h2">
-              Private: only you and Merlin&apos;s First Friend see this
+              Private: only you and Kalki&apos;s First Friend see this
             </h2>
             <p className="merlin-notice">
               Never upload ID documents, passport, SSN or bank details here or in the Drive.

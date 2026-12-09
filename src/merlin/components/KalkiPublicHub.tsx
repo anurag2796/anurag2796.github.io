@@ -10,6 +10,7 @@ import {
 } from "recharts";
 import { SignInView } from "./SignInView";
 import { WaitlistView } from "./WaitlistView";
+import { LiveWorkstreamsPanel } from "./LiveWorkstreamsPanel";
 import { ROSTER_STANDING_DEFAULTS } from "./rosterDefaults";
 import { copyText } from "../utils";
 
@@ -38,6 +39,36 @@ interface LocalWorkspaceData {
 const ACCOUNTS_KEY = "kalki_portal_accounts_v1";
 const SESSION_KEY = "kalki_portal_session_v1";
 const DATA_PREFIX = "kalki_portal_space_v1_";
+const PASSKEYS_KEY = "kalki_portal_passkeys_v1";
+
+function toBase64Url(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function fromBase64Url(str: string): Uint8Array<ArrayBuffer> {
+  const padded = str.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((str.length + 3) % 4);
+  const raw = atob(padded);
+  const buf = new ArrayBuffer(raw.length);
+  const out = new Uint8Array(buf);
+  for (let i = 0; i < raw.length; i += 1) {
+    out[i] = raw.charCodeAt(i);
+  }
+  return out;
+}
+
+function loadPasskeys(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(PASSKEYS_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
 
 const DESIGN_SWATCHES = [
   { token: "--bg", hex: "#f7f5ef", label: "Warm Parchment" },
@@ -102,11 +133,11 @@ const EXEC_BI_CARDS = [
 ];
 
 const SHARED_ACTIVITY_LOG = [
-  { when: "Live Today", area: "GitHub Pages (#/kalki)", note: "Rebranded user-facing portal to Kalki, added Username/Password workspaces, Executive BI summary, charts, and printable <Name>-<Role> guides." },
-  { when: "Live Today", area: "Role & Access Gate", note: "Enforced strict founder-only control for granting/revoking Archmage privileges or custom titles across backend and web UI." },
-  { when: "Live Today", area: "Team PDFs & Briefs", note: "Generated Master Team PDF and 8 personalized <Name>-<Role> guides plus copy-ready RIT and creator outreach drafts." },
-  { when: "Ready Next", area: "Private Data Vault", note: "Added kalki_intake.py to stage personal exports into an encrypted AES-256 macOS .sparsebundle using standard macOS consent." },
-  { when: "Pending Host", area: "Live Broadcast & Custom Domain", note: "Host HTTPS tunnel and OBS live stream configuration remain standby until triggered by First Friend." },
+  { when: "Live Today", area: "GitHub Pages (#/kalki)", note: "Rebranded UI strings to Kalki, added Username/Password + WebAuthn Biometric Passkey workspaces, Executive BI summary, charts, and printable <Name>-<Role> guides." },
+  { when: "Live Today", area: "Team Roster & 0% Standings", note: "Shows all 11 members including Shruti Shivani (merged co-admin Archmage), Anna (Archmage), Ishan (Archmage Infra), and Tanvi even at 0.0%." },
+  { when: "Root Cause Found", area: "Email OTP / Waitlist (HTTP 429)", note: "Waitlist saves SQL rows without sending mail; Supabase default built-in mailer hits HTTP 429 rate limits until custom SMTP is configured in Supabase." },
+  { when: "Synced Today", area: "Private Encrypted Vault", note: "Synced 1,145 local readable files + 14M Messages backup (0600) into /Volumes/KalkiVault; external browser archives remain manual drop-folder imports." },
+  { when: "Log Verified", area: "Study Audit (Dec 7-8)", note: "Confirmed 0 Amazon interview study hours logged across Dec 7-8 archives (correcting earlier voice estimate)." },
 ];
 
 const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
@@ -233,14 +264,36 @@ const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
       "Coordinate spatial/hero visual studies with Awadh.",
     ],
   },
-];
-
-const WORKSTREAMS = [
-  { name: "GitHub Pages Multi-User Portal (#/kalki)", status: "Live", pct: 100, detail: "Username/password workspaces + Executive BI + Supabase OTP team sync" },
-  { name: "Visual Charts & Figures (Recharts + SVG)", status: "Live", pct: 100, detail: "Effort pool, outreach channel bars, daily approval charts" },
-  { name: "Strict Role & Archmage Gate", status: "Live", pct: 100, detail: "Only First Friend assigns Archmage seats or custom titles" },
-  { name: "Role Guides (<Name>-<Role>) & Activity Log", status: "Live", pct: 100, detail: "8 downloadable/printable role sheets + collapsible shared activity log" },
-  { name: "Live Streaming & External Exports", status: "Ready Next", pct: 55, detail: "Intake script ready; OBS / HTTPS tunnel awaits host activation" },
+  {
+    slug: "Ishan-Archmage",
+    member: "Ishan",
+    roleTitle: "Archmage · Backend, Cloud & GPU AI Infra",
+    track: "Cloud & GPU Infrastructure",
+    summary: "Lead backend scalability, encrypted node sync, and distributed GPU / federated inference planning.",
+    needToKnow: [
+      "Local-first privacy model never sends raw user data to external clouds without explicit redaction.",
+      "Orin (100.81.235.83) stays strictly separated by IP boundary and is currently offline on Tailscale.",
+    ],
+    actions: [
+      "Create your Username + Password workspace on #/kalki and register a Biometric Passkey if on a supported device.",
+      "Review local-first Python architecture (/app on Tailscale) and map federated GPU / Ollama worker topology.",
+    ],
+  },
+  {
+    slug: "Tanvi-Onboarding",
+    member: "Tanvi",
+    roleTitle: "Contributor · Product & Onboarding",
+    track: "Team Onboarding & Flows",
+    summary: "Help streamline newcomer onboarding clarity and pick your active focus track with the council.",
+    needToKnow: [
+      "Waitlist/Email OTP currently hits Supabase HTTP 429 rate limits until custom SMTP is enabled; Username + Password works right away.",
+      "Only Anurag (First Friend) approves Archmage badges or custom titles.",
+    ],
+    actions: [
+      "Open your Personal Dashboard below right now and log your first test note or outreach draft.",
+      "Introduce your skills so the team can vote or assign your track title.",
+    ],
+  },
 ];
 
 function escapeHtml(text: string): string {
@@ -445,8 +498,12 @@ export function KalkiPublicHub({
     activeUser ? loadWorkspaceData(activeUser.username) : defaultWorkspaceData("guest"),
   );
   const [hostUrl, setHostUrl] = useState("http://100.73.91.38:8787");
-  const [showWorkstreamsModal, setShowWorkstreamsModal] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [passkeys, setPasskeys] = useState<Record<string, string>>(() => loadPasskeys());
+  const [bioMessage, setBioMessage] = useState<string | null>(null);
+  const hasWebAuthn =
+    typeof window !== "undefined" &&
+    Boolean(window.PublicKeyCredential && navigator.credentials);
 
   // Quick personal add inputs
   const [calTitle, setCalTitle] = useState("");
@@ -516,6 +573,120 @@ export function KalkiPublicHub({
     setPassword("");
   }
 
+  async function handleBiometricSignIn() {
+    setAuthError(null);
+    setBioMessage(null);
+    if (!hasWebAuthn) {
+      setAuthError("Biometric Passkey (WebAuthn) is not supported in this browser. Sign in with Username + Password.");
+      return;
+    }
+    const accounts = loadAccounts();
+    const cleanUser = username.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    const allowList: PublicKeyCredentialDescriptor[] = [];
+    if (cleanUser && passkeys[cleanUser]) {
+      allowList.push({ type: "public-key", id: fromBase64Url(passkeys[cleanUser]) });
+    } else if (!cleanUser) {
+      for (const credId of Object.values(passkeys)) {
+        allowList.push({ type: "public-key", id: fromBase64Url(credId) });
+      }
+    }
+    if (allowList.length === 0) {
+      setAuthError(
+        cleanUser
+          ? `No biometric passkey saved on this browser for @${cleanUser}. Sign in once with Password and click "Enable Biometric Passkey".`
+          : "No biometric passkey saved on this browser yet. Create an account or sign in once with Password first.",
+      );
+      return;
+    }
+    try {
+      const challengeBuf = new ArrayBuffer(32);
+      const challenge = new Uint8Array(challengeBuf);
+      window.crypto.getRandomValues(challenge);
+      const cred = (await navigator.credentials.get({
+        publicKey: {
+          challenge,
+          allowCredentials: allowList,
+          userVerification: "required",
+          timeout: 60000,
+        },
+      })) as PublicKeyCredential | null;
+      if (!cred) {
+        setAuthError("Biometric unlock was cancelled.");
+        return;
+      }
+      const matchedId = toBase64Url(new Uint8Array(cred.rawId));
+      const matchedEntry = Object.entries(passkeys).find(
+        ([, stored]) => stored === matchedId || stored === cred.id,
+      );
+      const targetUser = matchedEntry
+        ? accounts.find((a) => a.username === matchedEntry[0])
+        : undefined;
+      if (!targetUser) {
+        setAuthError("Passkey verified, but its local profile is missing on this browser.");
+        return;
+      }
+      localStorage.setItem(SESSION_KEY, targetUser.username);
+      setActiveUser(targetUser);
+      setPassword("");
+    } catch (err) {
+      setAuthError(
+        err instanceof Error
+          ? `Biometric unlock failed: ${err.message}`
+          : "Biometric unlock could not be completed on this device.",
+      );
+    }
+  }
+
+  async function handleRegisterPasskey() {
+    if (!activeUser || !hasWebAuthn) return;
+    setBioMessage(null);
+    try {
+      const challengeBuf = new ArrayBuffer(32);
+      const challenge = new Uint8Array(challengeBuf);
+      window.crypto.getRandomValues(challenge);
+      const userBytes = new TextEncoder().encode(activeUser.username);
+      const userBuf = new ArrayBuffer(userBytes.length);
+      new Uint8Array(userBuf).set(userBytes);
+      const cred = (await navigator.credentials.create({
+        publicKey: {
+          challenge,
+          rp: { name: "Kalki Local Workspace" },
+          user: {
+            id: new Uint8Array(userBuf),
+            name: activeUser.username,
+            displayName: activeUser.username,
+          },
+          pubKeyCredParams: [
+            { type: "public-key", alg: -7 },
+            { type: "public-key", alg: -257 },
+          ],
+          authenticatorSelection: {
+            authenticatorAttachment: "platform",
+            userVerification: "required",
+          },
+          timeout: 60000,
+        },
+      })) as PublicKeyCredential | null;
+      if (!cred) {
+        setBioMessage("Biometric setup cancelled.");
+        return;
+      }
+      const nextMap = {
+        ...passkeys,
+        [activeUser.username]: toBase64Url(new Uint8Array(cred.rawId)),
+      };
+      localStorage.setItem(PASSKEYS_KEY, JSON.stringify(nextMap));
+      setPasskeys(nextMap);
+      setBioMessage("Face ID / Touch ID / Windows Hello passkey enabled for this browser.");
+    } catch (err) {
+      setBioMessage(
+        err instanceof Error
+          ? `Could not enable passkey: ${err.message}`
+          : "Biometric passkey setup failed on this device.",
+      );
+    }
+  }
+
   const chartSeries = useMemo(() => {
     const doneRem = spaceData.reminders.filter((r) => r.done).length;
     const appRem = spaceData.reminders.filter((r) => r.approved && !r.done).length;
@@ -561,10 +732,6 @@ export function KalkiPublicHub({
     );
   }
 
-  const avgWorkPct = Math.round(
-    WORKSTREAMS.reduce((acc, w) => acc + w.pct, 0) / WORKSTREAMS.length,
-  );
-
   return (
     <div className="merlin-shell" style={{ paddingBottom: 96 }}>
       <div className="merlin-dash-wrap">
@@ -583,13 +750,6 @@ export function KalkiPublicHub({
             </div>
             <div className="merlin-actions">
               <a href="#/" className="btn btn-secondary btn-sm" title="Leaves Kalki and opens Anurag's personal portfolio site">Anurag&apos;s Portfolio ↗</a>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => setShowWorkstreamsModal(true)}
-              >
-                All Tracks Live ({avgWorkPct}%)
-              </button>
             </div>
           </div>
 
@@ -737,6 +897,8 @@ export function KalkiPublicHub({
             </div>
           </details>
         </section>
+
+        <LiveWorkstreamsPanel showInline />
 
         {/* Live Charts Overview Strip (Visual Metrics) */}
         <section className="merlin-task-grid" aria-label="Visual Figures">
@@ -960,9 +1122,20 @@ export function KalkiPublicHub({
                   />
                 )}
                 {authError && <p className="merlin-error">{authError}</p>}
-                <button type="submit" className="btn btn-primary">
-                  {authTab === "signup" ? "Create & Open My Dashboard" : "Sign In"}
-                </button>
+                <div className="merlin-actions">
+                  <button type="submit" className="btn btn-primary">
+                    {authTab === "signup" ? "Create & Open My Dashboard" : "Sign In"}
+                  </button>
+                  {hasWebAuthn && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => void handleBiometricSignIn()}
+                    >
+                      Unlock with Face ID / Touch ID / Windows Hello
+                    </button>
+                  )}
+                </div>
               </form>
             </div>
 
@@ -1018,8 +1191,18 @@ export function KalkiPublicHub({
                   <p className="merlin-muted">
                     Title: <strong>{activeUser.title}</strong> · Browser-isolated personal workspace (Archmage tools are only unlocked for explicitly assigned Archmage accounts via Team Sign-In).
                   </p>
+                  {bioMessage && <p className="merlin-status-box merlin-status-box--info" style={{ marginTop: 6 }}>{bioMessage}</p>}
                 </div>
                 <div className="merlin-actions">
+                  {hasWebAuthn && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => void handleRegisterPasskey()}
+                    >
+                      {passkeys[activeUser.username] ? "Re-enroll Face ID / Touch ID" : "Enable Face ID / Touch ID"}
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
@@ -1209,88 +1392,6 @@ export function KalkiPublicHub({
           </section>
         )}
       </div>
-
-      {/* Sticky Live Workstream Status Dock */}
-      <div
-        role="region"
-        aria-label="Live Workstreams Status Bar"
-        style={{
-          position: "fixed",
-          left: 16,
-          right: 16,
-          bottom: 12,
-          zIndex: 60,
-          background: "#141f19",
-          color: "#f7f5ef",
-          borderRadius: 12,
-          padding: "10px 16px",
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 12,
-          boxShadow: "0 14px 32px rgba(20, 31, 25, 0.28)",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#3ddc84", display: "inline-block" }} />
-          <strong style={{ fontSize: 13 }}>Kalki Live Workstreams:</strong>
-          <span style={{ fontSize: 13 }}>{WORKSTREAMS.length} tracks active ({avgWorkPct}% avg progress)</span>
-        </div>
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          onClick={() => setShowWorkstreamsModal(true)}
-        >
-          Open Live Status Pop-Up
-        </button>
-      </div>
-
-      {showWorkstreamsModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(15, 22, 18, 0.65)",
-            display: "grid",
-            placeItems: "center",
-            padding: 18,
-            zIndex: 90,
-          }}
-          onClick={() => setShowWorkstreamsModal(false)}
-        >
-          <div
-            className="merlin-card"
-            style={{ maxWidth: 740, width: "100%", maxHeight: "82vh", overflow: "auto" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="merlin-row-between">
-              <h2 className="merlin-h2">All Active Kalki Workstreams &amp; Status Bars</h2>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => setShowWorkstreamsModal(false)}
-              >
-                Close
-              </button>
-            </div>
-            {WORKSTREAMS.map((w) => (
-              <div key={w.name} className="merlin-waitlist-item">
-                <div className="merlin-row-between">
-                  <strong>{w.name}</strong>
-                  <span className="status status--demo">{w.status} · {w.pct}%</span>
-                </div>
-                <div className="merlin-bar-track">
-                  <div className="merlin-bar-fill" style={{ width: `${w.pct}%` }} />
-                </div>
-                <span className="merlin-muted">{w.detail}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

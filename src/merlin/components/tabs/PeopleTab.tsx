@@ -287,7 +287,7 @@ export function PeopleTab({
   return (
     <div className="merlin-stack-lg">
       <p className="merlin-notice" role="note">
-        Private: only you and Merlin&apos;s First Friend can see these entries. A
+        Private: only you and Kalki&apos;s First Friend can see these entries. A
         first name or nickname is enough. Delete any entry whenever you want.
       </p>
 

@@ -1,9 +1,10 @@
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { safeHttpsUrl } from "../utils";
+import { brandKalki, safeHttpsUrl } from "../utils";
 
 export function MarkdownContent({ content }: { content: string }) {
-  if (!content.trim()) {
+  const branded = brandKalki(content);
+  if (!branded.trim()) {
     return <p className="merlin-muted">No content yet.</p>;
   }
 
@@ -31,7 +32,7 @@ export function MarkdownContent({ content }: { content: string }) {
           },
         }}
       >
-        {content}
+        {branded}
       </Markdown>
     </div>
   );

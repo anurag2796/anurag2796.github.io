@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Label } from "@/components/ui/label";
 import { deleteLink, formatMerlinError, saveLink } from "../api";
 import { LINK_KINDS, type LinkKind, type MerlinLink } from "../types";
-import { isValidHttpsUrl, LINK_KIND_LABELS, trimOrNull } from "../utils";
+import { brandKalki, isValidHttpsUrl, LINK_KIND_LABELS, trimOrNull } from "../utils";
 
 interface LinksAdminSectionProps {
   links: MerlinLink[];
@@ -103,14 +103,14 @@ function LinkEditorRow({
                 rel="noopener noreferrer"
                 className="merlin-ext-link"
               >
-                {link.title} ↗
+                {brandKalki(link.title)} ↗
               </a>
             ) : (
-              <strong>{link.title}</strong>
+              <strong>{brandKalki(link.title)}</strong>
             )}
             <span className="merlin-mono-meta">sort {link.sort}</span>
           </div>
-          {link.note && <p className="merlin-muted">{link.note}</p>}
+          {link.note && <p className="merlin-muted">{brandKalki(link.note)}</p>}
         </div>
 
         <div className="merlin-badge-row">

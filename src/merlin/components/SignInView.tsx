@@ -72,7 +72,11 @@ export function SignInView({
           <p className="kicker">KALKI</p>
           <h1 className="merlin-h1">Team Member Sign In</h1>
           <p className="merlin-lead">
-            Sign in with the email address you were invited with.
+            Sign in with the email address explicitly allowlisted by First Friend.
+          </p>
+          <p className="merlin-notice" style={{ marginTop: 10 }}>
+            <strong>Heads up on Waitlist vs Email OTP:</strong> Joining the Waitlist only saves your row in SQL (it does not auto-send an email). Supabase&apos;s default built-in mailer is also rate-limited (<code>HTTP 429 Too many attempts</code>) until custom SMTP is configured by Anurag. Use{" "}
+            <strong>Personal Dashboard (Username + Password or Biometric Passkey)</strong> for instant access anytime.
           </p>
         </header>
 
