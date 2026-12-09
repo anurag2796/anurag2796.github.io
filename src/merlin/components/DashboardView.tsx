@@ -105,12 +105,15 @@ export function DashboardView({ member }: DashboardViewProps) {
   }, [data?.members]);
 
   const currentMember = membersById.get(member.user_id) ?? member;
+  const selfStanding = standings.find((r) => r.user_id === currentMember.user_id);
+  const firstFriendStanding = standings.find((r) => r.role === "owner");
   const ownerStanding =
-    currentMember.role === "owner"
-      ? standings.find((r) => r.user_id === currentMember.user_id)
-      : undefined;
+    currentMember.role === "owner" ? firstFriendStanding : undefined;
+  const firstFriendActualPct = firstFriendStanding?.contribution_pct ?? 100;
   const showBelow51Banner =
     Boolean(ownerStanding) && (ownerStanding?.contribution_pct ?? 100) < 51;
+  const showAbove51Log = firstFriendActualPct > 51;
+  const above51Delta = Math.max(0, firstFriendActualPct - 51);
 
   return (
     <div className="merlin-shell">
@@ -150,9 +153,52 @@ export function DashboardView({ member }: DashboardViewProps) {
 
         {showBelow51Banner && ownerStanding && (
           <div className="merlin-alert-banner" role="alert">
-            Your contribution is {formatStandingsPct(ownerStanding.contribution_pct)}%,
-            below 51%.
+            Your actual effort is {formatStandingsPct(ownerStanding.contribution_pct)}%,
+            below 51% (long-term commitment floor: 40% if Merlin scales and First Friend steps back).
           </div>
+        )}
+
+        {showAbove51Log && (
+          <div className="merlin-info-banner" role="status">
+            <strong>Above-51% Effort Log:</strong> First Friend actual effort is{" "}
+            {formatStandingsPct(firstFriendActualPct)}% (+{formatStandingsPct(above51Delta)}%
+            above the 51% cap). The full 49% Archmage pool remains untouched.
+          </div>
+        )}
+
+        {selfStanding && (
+          <section className="merlin-wake-grid" aria-label="Your morning snapshot">
+            <div className="merlin-wake-card">
+              <span className="merlin-mono-meta">YOUR TARGET SHARE</span>
+              <strong className="merlin-wake-val">
+                {formatStandingsPct(selfStanding.share_pct)}%
+              </strong>
+              <span className="merlin-muted">
+                {currentMember.role === "owner"
+                  ? "51% fixed First Friend baseline (40% future floor)"
+                  : "Out of the 49% Archmage pool (vs 51% First Friend)"}
+              </span>
+            </div>
+            <div className="merlin-wake-card">
+              <span className="merlin-mono-meta">YOUR ACTUAL EFFORT</span>
+              <strong className="merlin-wake-val">
+                {formatStandingsPct(selfStanding.contribution_pct)}%
+              </strong>
+              <span className="merlin-muted">
+                Uncapped score ({selfStanding.approved_points} approved ·{" "}
+                {selfStanding.pending_points} pending pts)
+              </span>
+            </div>
+            <div className="merlin-wake-card">
+              <span className="merlin-mono-meta">FIRST FRIEND ACTUAL</span>
+              <strong className="merlin-wake-val">
+                {formatStandingsPct(firstFriendActualPct)}%
+              </strong>
+              <span className="merlin-muted">
+                Pitted live against 51% target cap
+              </span>
+            </div>
+          </section>
         )}
 
         <div aria-live="polite">

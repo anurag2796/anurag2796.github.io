@@ -45,6 +45,9 @@ export function ContributionsTab({
   const [title, setTitle] = useState("");
   const [details, setDetails] = useState("");
   const [hours, setHours] = useState("");
+  const [timerRole, setTimerRole] = useState<"build" | "prompt" | "outreach" | "transcript">("build");
+  const [promptQuality, setPromptQuality] = useState<"high" | "medium" | "baseline">("high");
+  const [minutesWorked, setMinutesWorked] = useState("");
   const [evidenceUrl, setEvidenceUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
@@ -73,6 +76,13 @@ export function ContributionsTab({
         setError("Hours must be between 0 and 200.");
         return;
       }
+    } else if (minutesWorked.trim()) {
+      const mins = Number(minutesWorked);
+      if (Number.isNaN(mins) || mins < 0 || mins > 12000) {
+        setError("Timer minutes must be between 0 and 12,000.");
+        return;
+      }
+      parsedHours = Number((mins / 60).toFixed(2));
     }
 
     if (evidenceUrl.trim() && !isValidHttpsUrl(evidenceUrl)) {
@@ -80,19 +90,23 @@ export function ContributionsTab({
       return;
     }
 
+    const timerTag = `[timer=${timerRole} | quality=${promptQuality}${minutesWorked.trim() ? ` | mins=${minutesWorked.trim()}` : ""}]`;
+    const mergedDetails = details.trim() ? `${timerTag}\n${details.trim()}` : timerTag;
+
     setSubmitting(true);
     try {
       await addContribution({
         occurred_on: occurredOn || todayIsoDate(),
         category,
         title: title.trim(),
-        details: trimOrNull(details),
+        details: trimOrNull(mergedDetails),
         hours: parsedHours,
         evidence_url: trimOrNull(evidenceUrl),
       });
       setTitle("");
       setDetails("");
       setHours("");
+      setMinutesWorked("");
       setEvidenceUrl("");
       setSuccess("Contribution logged.");
       await onChanged();
@@ -160,7 +174,12 @@ export function ContributionsTab({
       </section>
 
       <section className="merlin-card">
-        <h2 className="merlin-h2">Log a contribution</h2>
+        <h2 className="merlin-h2">Log a contribution (Timers, Prompt Quality &amp; Transcripts)</h2>
+        <p className="merlin-muted">
+          Track how long you &amp; Merlin worked, rate prompt quality, and attach
+          consented AI or conversation transcripts (stored in Drive or the People
+          tab) to support our shared Merlin research study.
+        </p>
         <form onSubmit={handleSubmit} className="merlin-form" noValidate>
           <div className="merlin-form-grid">
             <div className="merlin-field">
@@ -210,8 +229,61 @@ export function ContributionsTab({
                 value={hours}
                 onChange={(e) => setHours(e.target.value)}
                 disabled={submitting}
-                placeholder="Optional"
+                placeholder="Optional (or use mins)"
               />
+            </div>
+
+            <div className="merlin-field">
+              <Label htmlFor="contrib-mins" className="merlin-label">
+                Timer (minutes)
+              </Label>
+              <input
+                id="contrib-mins"
+                type="number"
+                step="5"
+                min={0}
+                max={12000}
+                className="merlin-input"
+                value={minutesWorked}
+                onChange={(e) => setMinutesWorked(e.target.value)}
+                disabled={submitting}
+                placeholder="e.g. 45"
+              />
+            </div>
+
+            <div className="merlin-field">
+              <Label htmlFor="contrib-timer-role" className="merlin-label">
+                Timer lane
+              </Label>
+              <select
+                id="contrib-timer-role"
+                className="merlin-select"
+                value={timerRole}
+                onChange={(e) => setTimerRole(e.target.value as "build" | "prompt" | "outreach" | "transcript")}
+                disabled={submitting}
+              >
+                <option value="build">App / Core Build</option>
+                <option value="prompt">Merlin Prompting</option>
+                <option value="outreach">Outreach Session</option>
+                <option value="transcript">Transcript / Research</option>
+              </select>
+            </div>
+
+            <div className="merlin-field">
+              <Label htmlFor="contrib-quality" className="merlin-label">
+                Prompt / signal quality
+              </Label>
+              <select
+                id="contrib-quality"
+                className="merlin-select"
+                value={promptQuality}
+                onChange={(e) => setPromptQuality(e.target.value as "high" | "medium" | "baseline")}
+                disabled={submitting}
+              >
+                <option value="high">High (clear spec / crisp outcome)</option>
+                <option value="medium">Medium (solid iteration)</option>
+                <option value="baseline">Baseline / exploratory</option>
+              </select>
             </div>
           </div>
 

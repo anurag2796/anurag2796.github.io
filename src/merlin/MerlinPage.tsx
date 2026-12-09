@@ -4,12 +4,14 @@ import {
   touchSession,
   claimMembership,
   fetchCurrentMember,
+  fetchPeopleListStatus,
   formatMerlinError,
   signOut,
 } from "./api";
 import { DashboardView } from "./components/DashboardView";
 import { NotInvitedView } from "./components/NotInvitedView";
 import { OnboardingView } from "./components/OnboardingView";
+import { PeopleListView } from "./components/PeopleListView";
 import { SignInView } from "./components/SignInView";
 import { WaitlistView } from "./components/WaitlistView";
 import { WelcomeView } from "./components/WelcomeView";
@@ -24,6 +26,7 @@ type GateState =
   | { kind: "not_invited"; email: string }
   | { kind: "onboarding"; member: MerlinMember }
   | { kind: "welcome"; member: MerlinMember }
+  | { kind: "people_list"; member: MerlinMember; have: number; need: number }
   | { kind: "dashboard"; member: MerlinMember }
   | { kind: "error"; message: string };
 
@@ -88,51 +91,69 @@ export function MerlinPage() {
     };
   }, []);
 
-  const resolveMembership = useCallback(async (activeSession: Session | null) => {
-    if (!isMerlinConfigured) {
-      resolvedUserIdRef.current = null;
-      setGate({ kind: "signed_out" });
-      return;
-    }
-    if (!activeSession) {
-      resolvedUserIdRef.current = null;
-      setGate({ kind: "signed_out" });
-      return;
-    }
-
-    resolvedUserIdRef.current = activeSession.user.id;
-    setGate({ kind: "loading" });
-    try {
-      const role: MemberRole | null = await claimMembership();
-      void touchSession();
-      if (!role) {
-        setGate({
-          kind: "not_invited",
-          email: activeSession.user.email ?? "your account",
-        });
-        return;
-      }
-
-      const member = await fetchCurrentMember(activeSession.user.id);
-      if (!member) {
-        setGate({
-          kind: "error",
-          message: "Could not load your member record. Please try again.",
-        });
-        return;
-      }
-
-      if (!member.onboarded_at) {
-        setGate({ kind: "onboarding", member });
-      } else if (!member.welcomed_at) {
-        setGate({ kind: "welcome", member });
-      } else {
-        setGate({ kind: "dashboard", member });
-      }
-    } catch (err) {
-      setGate({ kind: "error", message: formatMerlinError(err) });
+  const resolvePostWelcomeGate = useCallback(async (member: MerlinMember) => {
+    const status = await fetchPeopleListStatus();
+    if (sessionRef.current?.user.id !== member.user_id) return;
+    if (status.have < status.need) {
+      setGate({
+        kind: "people_list",
+        member,
+        have: status.have,
+        need: status.need,
+      });
+    } else {
+      setGate({ kind: "dashboard", member });
     }
   }, []);
+
+  const resolveMembership = useCallback(
+    async (activeSession: Session | null) => {
+      if (!isMerlinConfigured) {
+        resolvedUserIdRef.current = null;
+        setGate({ kind: "signed_out" });
+        return;
+      }
+      if (!activeSession) {
+        resolvedUserIdRef.current = null;
+        setGate({ kind: "signed_out" });
+        return;
+      }
+
+      resolvedUserIdRef.current = activeSession.user.id;
+      setGate({ kind: "loading" });
+      try {
+        const role: MemberRole | null = await claimMembership();
+        void touchSession();
+        if (!role) {
+          setGate({
+            kind: "not_invited",
+            email: activeSession.user.email ?? "your account",
+          });
+          return;
+        }
+
+        const member = await fetchCurrentMember(activeSession.user.id);
+        if (!member) {
+          setGate({
+            kind: "error",
+            message: "Could not load your member record. Please try again.",
+          });
+          return;
+        }
+
+        if (!member.onboarded_at) {
+          setGate({ kind: "onboarding", member });
+        } else if (!member.welcomed_at) {
+          setGate({ kind: "welcome", member });
+        } else {
+          await resolvePostWelcomeGate(member);
+        }
+      } catch (err) {
+        setGate({ kind: "error", message: formatMerlinError(err) });
+      }
+    },
+    [resolvePostWelcomeGate],
+  );
 
   const currentUserId = session?.user.id ?? null;
 
@@ -188,13 +209,25 @@ export function MerlinPage() {
       ) : gate.kind === "welcome" ? (
         <WelcomeView
           member={gate.member}
-          onCompleted={(welcomedAt) =>
+          onCompleted={(welcomedAt) => {
+            const updatedMember = { ...gate.member, welcomed_at: welcomedAt };
+            setGate({ kind: "loading" });
+            void resolvePostWelcomeGate(updatedMember).catch((err) => {
+              if (sessionRef.current?.user.id === updatedMember.user_id) {
+                setGate({ kind: "error", message: formatMerlinError(err) });
+              }
+            });
+          }}
+        />
+      ) : gate.kind === "people_list" ? (
+        <PeopleListView
+          member={gate.member}
+          have={gate.have}
+          need={gate.need}
+          onCompleted={() =>
             setGate((prev) =>
-              prev.kind === "welcome"
-                ? {
-                    kind: "dashboard",
-                    member: { ...prev.member, welcomed_at: welcomedAt },
-                  }
+              prev.kind === "people_list"
+                ? { kind: "dashboard", member: prev.member }
                 : prev,
             )
           }

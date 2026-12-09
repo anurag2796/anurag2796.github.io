@@ -17,11 +17,13 @@ export function StandingsTab({
   return (
     <div className="merlin-stack-lg">
       <section className="merlin-card">
-        <h2 className="merlin-h2">Live standings</h2>
+        <h2 className="merlin-h2">Live standings &amp; actual effort</h2>
         <p className="merlin-muted">
-          Contribution % = your approved points ÷ everyone&apos;s approved points.
-          The First Friend&apos;s equity share is fixed at 51%; the other 49% is
-          split by approved points.
+          <strong>Target Share %</strong> keeps First Friend at 51% and splits
+          49% across Archmages by approved points (with a 40% First Friend floor
+          if Merlin scales and First Friend ever steps back).{" "}
+          <strong>Actual Effort %</strong> shows everyone&apos;s uncapped score
+          (approved points ÷ total points, e.g. 95–100% vs 0–5% early on).
         </p>
 
         <div aria-live="polite">
@@ -39,7 +41,8 @@ export function StandingsTab({
                 <tr>
                   <th>Name</th>
                   <th>Role</th>
-                  <th>Contribution %</th>
+                  <th>Target Share %</th>
+                  <th>Actual Effort %</th>
                   <th>Approved pts</th>
                   <th>Pending pts</th>
                   <th>Outreach progress</th>
@@ -49,6 +52,10 @@ export function StandingsTab({
               <tbody>
                 {standings.map((row) => {
                   const isSelf = row.user_id === currentUserId;
+                  const targetPct = Math.min(
+                    100,
+                    Math.max(0, Number(row.share_pct) || 0),
+                  );
                   const contribPct = Math.min(
                     100,
                     Math.max(0, Number(row.contribution_pct) || 0),
@@ -78,6 +85,20 @@ export function StandingsTab({
                         >
                           {ROLE_LABELS[row.role]}
                         </span>
+                      </td>
+                      <td>
+                        <div className="merlin-standings-cell">
+                          <strong>{formatStandingsPct(targetPct)}%</strong>
+                          <div
+                            className="merlin-bar-track merlin-bar-track--thin"
+                            aria-hidden="true"
+                          >
+                            <div
+                              className="merlin-bar-fill"
+                              style={{ width: `${targetPct}%` }}
+                            />
+                          </div>
+                        </div>
                       </td>
                       <td>
                         <div className="merlin-standings-cell">

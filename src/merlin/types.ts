@@ -337,6 +337,23 @@ export interface MerlinPerson {
   note: string | null;
 }
 
+export interface PeopleListRow {
+  name: string;
+  occupation: string;
+  first_met: string;
+  last_met: string;
+  good_1: string;
+  good_2: string;
+  bad_1: string;
+  bad_2: string;
+  something_else: string;
+}
+
+export interface PeopleListStatus {
+  have: number;
+  need: number;
+}
+
 export const TRANSCRIPT_KINDS = [
   "people_record",
   "discussion",

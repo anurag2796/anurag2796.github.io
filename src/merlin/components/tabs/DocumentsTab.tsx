@@ -91,10 +91,11 @@ export function DocumentsTab({
       <section className="merlin-card">
         <div className="merlin-row-between">
           <div>
-            <h2 className="merlin-h2">Shared Google Drive</h2>
+            <h2 className="merlin-h2">Shared Google Drive (Files &amp; Transcripts)</h2>
             <p className="merlin-muted">
-              Files live in the shared Drive folder. Add links below so everyone
-              can find them quickly.
+              Transcripts, PDFs, and project documents are stored in Google Drive
+              — never duplicated in cloud DB. Upload files to the shared Drive
+              folder and log their links below so they count toward Merlin.
             </p>
           </div>
           {hasDriveUrl ? (
@@ -107,11 +108,18 @@ export function DocumentsTab({
               Open the shared Drive folder ↗
             </a>
           ) : (
-            <button type="button" className="btn btn-secondary" disabled>
-              Open the shared Drive folder
-            </button>
+            <span className="status status--prototype">
+              Drive folder placeholder (awaiting First Friend link)
+            </span>
           )}
         </div>
+        {!hasDriveUrl && (
+          <p className="merlin-hint">
+            Placeholder active: First Friend will link the shared Drive folder in
+            Admin → Settings. Meanwhile, upload to your Drive folder and log the
+            https://drive.google.com/... link below.
+          </p>
+        )}
       </section>
 
       <section className="merlin-card">
