@@ -175,7 +175,7 @@ export function DashboardView({ member }: DashboardViewProps) {
               <div className="merlin-card" style={{ marginBottom: 16 }}>
                 <strong>Standard Workspace Access ({memberAccess.titleLabel})</strong>
                 <p className="merlin-muted" style={{ marginTop: 4 }}>
-                  Archmage / Council tabs (Ground truth, Outreach, People record, Team Standings) are restricted strictly to members explicitly assigned Archmage status by First Friend (Anurag).
+                  Archmage / Council tabs (Ground truth, Outreach, People record, Team Standings) are restricted strictly to members explicitly assigned Archmage status by First Friend (the founder).
                 </p>
               </div>
             )}

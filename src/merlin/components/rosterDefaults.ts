@@ -28,7 +28,7 @@ export const KALKI_WORKSTREAMS: WorkstreamTrack[] = [
 ];
 
 export const ROSTER_STANDING_DEFAULTS: RosterStandingDefault[] = [
-  { name: "Anurag Pandey (Kalki)", role: "owner", titleLabel: "First Friend (51% Floor + Competing in 49%)", contributionPct: 100, pool49Pct: 49, points: 1, reached: 1, reachTarget: 10000, status: "Active" },
+  { name: "Kalki founder", role: "owner", titleLabel: "First Friend (51% Floor + Competing in 49%)", contributionPct: 100, pool49Pct: 49, points: 1, reached: 1, reachTarget: 10000, status: "Active" },
   { name: "Shruti Shivani", role: "archmage", titleLabel: "Archmage · Co-Admin (Equal Parity)", contributionPct: 0, pool49Pct: 0, points: 0, reached: 0, reachTarget: 2000, status: "Active (Archmage)" },
   { name: "Anna", role: "archmage", titleLabel: "Archmage · Product & Alignment", contributionPct: 0, pool49Pct: 0, points: 0, reached: 0, reachTarget: 2000, status: "Active (Archmage)" },
   { name: "Aryan Irani", role: "archmage", titleLabel: "Archmage · Primary Outreach Lead", contributionPct: 0, pool49Pct: 0, points: 0, reached: 0, reachTarget: 2000, status: "Active (Archmage)" },

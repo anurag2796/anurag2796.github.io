@@ -56,7 +56,7 @@ interface ContributionProofItem {
 const VERIFIED_BASE_PROOFS: ContributionProofItem[] = [
   {
     id: "base-anurag-arch",
-    member: "Anurag Pandey (Kalki)",
+    member: "Kalki founder",
     kind: "Build / Design Hours",
     hours: 24,
     summary: "Built local-first Kalki server, SQLite WAL store, multi-user auth, AES-256 vault intake, 10 role PDFs, and GitHub Pages SPA (#/kalki).",
@@ -118,7 +118,7 @@ const OUTREACH_SNIPPETS = [
     id: "rit",
     title: "RIT CampusGroups & Opt-In Mail Draft",
     audience: "Clubs, CampusGroups & Advisor-approved course groups (use Bcc: for opt-in batches)",
-    text: `Subject: Building Kalki at RIT — local-first personal AI ("AI like UPI")\n\nHi everyone,\n\nI'm Anurag Pandey (M.S. CS, RIT) building Kalki with fellow RIT engineers and designers. We're creating an everyday personal AI companion where your schedule, reminders, and files stay on your machine first ($0 local Ollama routing) and every external action waits for your approval.\n\nTry the live shareable portal or join our 15-20 tester sprint:\nhttps://anurag2796.github.io/#/kalki`,
+    text: `Subject: Building Kalki at RIT — local-first personal AI ("AI like UPI")\n\nHi everyone,\n\nI'm the founder of Kalki (M.S. CS, RIT), building it with fellow RIT engineers and designers. We're creating an everyday personal AI companion where your schedule, reminders, and files stay on your machine first ($0 local Ollama routing) and every external action waits for your approval.\n\nTry the live shareable portal or join our 15-20 tester sprint:\nhttps://anurag2796.github.io/#/kalki`,
   },
   {
     id: "aryan",
@@ -163,7 +163,7 @@ const EXEC_BI_CARDS = [
   {
     label: "Active Team & Access",
     headline: "Isolated Personal + Gated Archmage",
-    detail: "Anyone creates a Username + Password workspace immediately. Invited team members sync via Email OTP; only Anurag (First Friend) grants Archmage seats.",
+    detail: "Anyone creates a Username + Password workspace immediately. Invited team members sync via Email OTP; only the founder (First Friend) grants Archmage seats.",
   },
 ];
 
@@ -183,9 +183,9 @@ const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
     track: "Growth & 1,000-Sponsor Sprint",
     summary: "Lead external community outreach, RIT opt-in campus momentum, and creator/sponsor conversations.",
     needToKnow: [
-      "Archmage means core track lead with team visibility granted strictly by Anurag (First Friend).",
+      "Archmage means core track lead with team visibility granted strictly by the founder (First Friend).",
       "Earned equity/pool comes from measurable shipped contributions inside the 49% contributor pool.",
-      "Your submitted waitlist CV is stored in Anurag's Admin view (waitlist resume bucket); no action is blocked for your outreach sprint.",
+      "Your submitted waitlist CV is stored in the founder's Admin view (waitlist resume bucket); no action is blocked for your outreach sprint.",
     ],
     actions: [
       "Read the 4 Executive BI cards above so you can explain What / How / Timeline in 60 seconds.",
@@ -230,15 +230,15 @@ const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
     member: "Kushagra",
     roleTitle: "Contributor (Pending Final Title)",
     track: "Onboarding & Product Support",
-    summary: "Get oriented quickly via the BI summary, pick your focus area with Anurag, and test the daily flow.",
+    summary: "Get oriented quickly via the BI summary, pick your focus area with the founder, and test the daily flow.",
     needToKnow: [
-      "Email g.kushagra30@gmail.com is registered in onboarding with no premature Archmage label until Anurag assigns your exact title.",
+      "Email g.kushagra30@gmail.com is registered in onboarding with no premature Archmage label until the founder assigns your exact title.",
       "You can test reminders, calendar .ics export, and outreach logging right now.",
     ],
     actions: [
       "Create your personal workspace below (or accept your Email OTP invite).",
       "Download your Kushagra-Onboarding guide from this tab and test the 3-column daily workflow.",
-      "Confirm your preferred specialization with Anurag so your title updates in Team Roster.",
+      "Confirm your preferred specialization with the founder so your title updates in Team Roster.",
     ],
   },
   {
@@ -246,13 +246,13 @@ const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
     member: "Anna",
     roleTitle: "Archmage · Product & Onboarding Lead",
     track: "Product Walkthrough & Team Alignment",
-    summary: "Promoted to Archmage by Anurag — own newcomer clarity, 2-Page Features Guide, and Week-1 product slice.",
+    summary: "Promoted to Archmage by the founder — own newcomer clarity, 2-Page Features Guide, and Week-1 product slice.",
     needToKnow: [
       "Promoted to Archmage per First Friend; Shareable portal #/kalki and 2-Page Features Guide are live.",
       "Your isolated personal workspace keeps private notes separate from shared Archmage controls.",
     ],
     actions: [
-      "Confirm your Email & GitHub handle with Anurag so your Supabase invite row is added.",
+      "Confirm your Email & GitHub handle with the founder so your Supabase invite row is added.",
       "Share your top UX catches (like portfolio vs app links) and record 10 outside people.",
     ],
   },
@@ -282,7 +282,7 @@ const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
     ],
     actions: [
       "Run the 1-line install script on your Windows (ss) or Ubuntu (nv) laptop via Tailscale.",
-      "Confirm your email/GitHub handle with Anurag and review domain registration custody options.",
+      "Confirm your email/GitHub handle with the founder and review domain registration custody options.",
     ],
   },
   {
@@ -322,7 +322,7 @@ const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
     summary: "Help streamline newcomer onboarding clarity and pick your active focus track with the council.",
     needToKnow: [
       "Waitlist/Email OTP currently hits Supabase HTTP 429 rate limits until custom SMTP is enabled; Username + Password works right away.",
-      "Only Anurag (First Friend) approves Archmage badges or custom titles.",
+      "Only the founder (First Friend) approves Archmage badges or custom titles.",
     ],
     actions: [
       "Open your Personal Dashboard below right now and log your first test note or outreach draft.",
@@ -790,14 +790,14 @@ export function KalkiPublicHub({
               </div>
             </div>
             <div className="merlin-actions">
-              <a href="#/" className="btn btn-secondary btn-sm" title="Leaves Kalki and opens Anurag's personal portfolio site">Anurag&apos;s Portfolio ↗</a>
+              <a href="#/" className="btn btn-secondary btn-sm" title="Leaves Kalki and opens the portfolio site">Portfolio ↗</a>
             </div>
           </div>
 
           <p className="merlin-p">
             Calm everyday assistant for schedule, daily reminders, travel trade-offs, and outreach. Built local-first with{" "}
             <strong>explicit human approval</strong> before sending messages or spending money.{" "}
-            <strong>Role Policy:</strong> Only accounts explicitly assigned <em>Archmage</em> by Anurag unlock team Archmage controls; everyone else gets their own isolated personal dashboard immediately.
+            <strong>Role Policy:</strong> Only accounts explicitly assigned <em>Archmage</em> by the founder unlock team Archmage controls; everyone else gets their own isolated personal dashboard immediately.
           </p>
 
           {/* 3-Step Visual Workflow Map */}
@@ -950,7 +950,7 @@ export function KalkiPublicHub({
               Transparent Contribution &amp; Proof Ledger (Streams · LinkedIn Posts · Kalki Transcripts · Hours)
             </summary>
             <p className="merlin-muted" style={{ marginTop: 8 }}>
-              <strong>Every share counts:</strong> Going live on stream, posting on LinkedIn right now, sharing a transcript of discussing Kalki with anyone, or logging build/design hours is a recognized contribution. Log your proof below (saved locally + copyable proof pack to send Anurag for official pool approval).
+              <strong>Every share counts:</strong> Going live on stream, posting on LinkedIn right now, sharing a transcript of discussing Kalki with anyone, or logging build/design hours is a recognized contribution. Log your proof below (saved locally + copyable proof pack to send the founder for official pool approval).
             </p>
             <form
               onSubmit={(e) => {
@@ -1032,7 +1032,7 @@ export function KalkiPublicHub({
                     });
                   }}
                 >
-                  {copiedId === "proof-pack" ? "Copied Proof Pack!" : "Copy Proof JSON to Send Anurag"}
+                  {copiedId === "proof-pack" ? "Copied Proof Pack!" : "Copy Proof JSON to Send the Founder"}
                 </button>
               </div>
             </form>
@@ -1295,7 +1295,7 @@ export function KalkiPublicHub({
             <div className="merlin-card">
               <h2 className="merlin-h2">Live Host Server &amp; Team Sync</h2>
               <p className="merlin-muted">
-                If you are connected to Anurag&apos;s Tailscale network or custom public domain, open the hosted Python workspace directly (supports server-side SQLite + $0 local Ollama):
+                If you are connected to the founder&apos;s Tailscale network or custom public domain, open the hosted Python workspace directly (supports server-side SQLite + $0 local Ollama):
               </p>
               <input
                 type="url"
