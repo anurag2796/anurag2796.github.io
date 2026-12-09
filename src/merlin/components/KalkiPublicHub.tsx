@@ -176,18 +176,18 @@ const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
     ],
   },
   {
-    slug: "Anna-Onboarding",
+    slug: "Anna-Archmage",
     member: "Anna",
-    roleTitle: "Contributor (Onboarding)",
-    track: "Product Walkthrough & Onboarding",
-    summary: "Join via Email OTP or personal workspace, explore the simplified BI view, and log your initial tasks.",
+    roleTitle: "Archmage · Product & Onboarding Lead",
+    track: "Product Walkthrough & Team Alignment",
+    summary: "Promoted to Archmage by Anurag — own newcomer clarity, 2-Page Features Guide, and Week-1 product slice.",
     needToKnow: [
-      "Your isolated personal workspace keeps your notes, schedule, and tasks private from team admin tools unless promoted by Anurag.",
+      "Promoted to Archmage per First Friend; Shareable portal #/kalki and 2-Page Features Guide are live.",
+      "Your isolated personal workspace keeps private notes separate from shared Archmage controls.",
     ],
     actions: [
-      "Open a personal Username/Password dashboard right now on #/kalki.",
-      "Flag any confusing labels so newcomer UX keeps getting simpler.",
-      "Pick your primary track with Anurag during kickoff.",
+      "Confirm your Email & GitHub handle with Anurag so your Supabase invite row is added.",
+      "Share your top UX catches (like portfolio vs app links) and record 10 outside people.",
     ],
   },
   {
@@ -205,17 +205,18 @@ const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
     ],
   },
   {
-    slug: "Shruti-Security-Architecture",
-    member: "Shruti",
-    roleTitle: "Security Architecture Contributor",
-    track: "Privacy, Encryption & Role Gates",
-    summary: "Audit explicit consent boundaries, role gates, and zero-silent-egress guarantees.",
+    slug: "Shruti-Shivani-Archmage",
+    member: "Shruti Shivani",
+    roleTitle: "Archmage · Co-Admin & Security Architecture",
+    track: "Co-Admin Parity, Security & Local Node Setup",
+    summary: "Merged single Archmage profile (host admin parity granted) covering zero-egress audits and running your own laptop node.",
     needToKnow: [
-      "Personal vaults rely strictly on macOS AES-256 .sparsebundle and official OS consent — never cookie/keychain scraping.",
+      "Ubuntu (nv) 1-line install: curl -fsSL http://100.73.91.38:8787/download/install-kalki.sh | bash",
+      "Windows (ss) 1-line install: irm http://100.73.91.38:8787/download/install-kalki.ps1 | iex",
     ],
     actions: [
-      "Verify that non-Archmage accounts see zero team admin panels or other members' private data.",
-      "Review approval-first gates for external messages and calendar writes.",
+      "Run the 1-line install script on your Windows (ss) or Ubuntu (nv) laptop via Tailscale.",
+      "Confirm your email/GitHub handle with Anurag and review domain registration custody options.",
     ],
   },
   {
@@ -1004,7 +1005,7 @@ export function KalkiPublicHub({
                 </a>
               </div>
               <p className="merlin-mono-meta">
-                Note: On the public internet outside Tailscale, use the Personal Dashboard on this page or Invited Team Email Sign-In.
+                Teammate 1-Line Laptop Install (Tailscale): Ubuntu <code>curl -fsSL {hostUrl.replace(/\/+$/, "")}/download/install-kalki.sh | bash</code> · Windows PowerShell <code>irm {hostUrl.replace(/\/+$/, "")}/download/install-kalki.ps1 | iex</code>
               </p>
             </div>
           </section>
