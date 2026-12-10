@@ -45,6 +45,20 @@ function requireClient() {
   return supabase;
 }
 
+/**
+ * Shown when Supabase will not send the sign-in email: the hourly email limit
+ * is used up (over_email_send_rate_limit), or the project still uses Supabase's
+ * built-in sender, which only mails the project's own team
+ * (email_address_not_authorized). SignInView matches on this exact text to
+ * offer the other sign-in options next to it.
+ */
+export const EMAIL_SEND_BLOCKED_MESSAGE =
+  "Email sign-in codes can't be sent right now. Use Google or GitHub sign-in, or try again later.";
+
+export function isEmailSendBlocked(err: unknown): boolean {
+  return err instanceof Error && err.message === EMAIL_SEND_BLOCKED_MESSAGE;
+}
+
 export function formatMerlinError(err: unknown): string {
   if (!err) return "Something went wrong. Please try again.";
   const message =
@@ -54,11 +68,26 @@ export function formatMerlinError(err: unknown): string {
         ? String((err as { message: unknown }).message)
         : String(err);
   const lower = message.toLowerCase();
+  const code =
+    typeof err === "object" && err !== null && "code" in err
+      ? String((err as { code: unknown }).code).toLowerCase()
+      : "";
 
+  if (
+    code === "over_email_send_rate_limit" ||
+    code === "email_address_not_authorized" ||
+    lower.includes("email rate limit") ||
+    lower.includes("error sending magic link email") ||
+    lower.includes("error sending confirmation email") ||
+    (lower.includes("email address") && lower.includes("not authorized"))
+  ) {
+    return EMAIL_SEND_BLOCKED_MESSAGE;
+  }
   if (lower.includes("rate limit") || lower.includes("too many requests") || lower.includes("429")) {
     return "Too many attempts right now. Please wait a minute and try again.";
   }
   if (
+    code === "otp_expired" ||
     lower.includes("otp") ||
     lower.includes("expired") ||
     lower.includes("invalid login") ||
@@ -246,7 +275,8 @@ export async function verifySignInOtp(email: string, token: string): Promise<voi
   const client = requireClient();
   const { error } = await client.auth.verifyOtp({
     email: email.trim(),
-    token: token.trim(),
+    // People often paste the code with spaces ("123 456").
+    token: token.replace(/\s+/g, ""),
     type: "email",
   });
   if (error) throw new Error(formatMerlinError(error));

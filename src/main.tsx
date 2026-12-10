@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { router } from "./routes";
 import "./styles/index.css";
 
 async function bootstrap() {
@@ -10,8 +11,13 @@ async function bootstrap() {
     : window.location.hash;
   const hashParams = new URLSearchParams(hashRaw.startsWith("/") ? "" : hashRaw);
 
+  // A "#access_token=..." fragment comes from an implicit-flow link (for example a
+  // user invited from the Supabase dashboard). This app uses PKCE, so the token is
+  // not accepted; the fragment is still treated as a callback so the token is
+  // wiped from the address bar and the sign-in page explains what to do.
   const hasAuthCallback =
     searchParams.has("code") ||
+    hashParams.has("access_token") ||
     (searchParams.has("error") &&
       (searchParams.has("error_code") || searchParams.has("error_description"))) ||
     (hashParams.has("error") &&
@@ -30,7 +36,12 @@ async function bootstrap() {
       shouldRedirect = true;
     }
     if (shouldRedirect) {
-      window.history.replaceState(null, "", `${window.location.pathname}#/kalki/desk`);
+      // Drop the callback query/fragment from the address bar, then move the
+      // router itself. The hash router was created when ./routes loaded, so it
+      // still holds the old location ("/" or "/access_token=..."); a bare
+      // replaceState would leave the user on the home page or a not-found page.
+      window.history.replaceState(null, "", window.location.pathname);
+      await router.navigate("/kalki/desk", { replace: true });
     }
   }
 

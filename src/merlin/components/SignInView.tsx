@@ -3,11 +3,16 @@ import { Label } from "@/components/ui/label";
 import {
   fetchEnabledProviders,
   formatMerlinError,
+  isEmailSendBlocked,
   sendSignInOtp,
   signInWithProvider,
   verifySignInOtp,
   type OAuthProvider,
 } from "../api";
+
+// Offered when the sign-in email can't be sent, even if the provider list
+// could not be loaded.
+const FALLBACK_PROVIDERS: OAuthProvider[] = ["google", "github"];
 
 const PROVIDER_LABELS: Record<OAuthProvider, string> = {
   google: "Continue with Google",
@@ -33,6 +38,7 @@ export function SignInView({
   const [error, setError] = useState<string | null>(initialError);
   const [info, setInfo] = useState<string | null>(null);
   const [providers, setProviders] = useState<OAuthProvider[]>([]);
+  const [emailBlocked, setEmailBlocked] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -59,6 +65,7 @@ export function SignInView({
     e.preventDefault();
     setError(null);
     setInfo(null);
+    setEmailBlocked(false);
 
     if (!email.trim()) {
       setError("Please enter your email address.");
@@ -70,9 +77,10 @@ export function SignInView({
       await sendSignInOtp(email);
       setStep("otp");
       setInfo(
-        "Check your email. Open the link on this device, or type the 6-digit code here.",
+        "We sent you an email. If it has a code, type it below. If it has a link, open the link in this browser.",
       );
     } catch (err) {
+      setEmailBlocked(isEmailSendBlocked(err));
       setError(formatMerlinError(err));
     } finally {
       setBusy(false);
@@ -83,9 +91,9 @@ export function SignInView({
     e.preventDefault();
     setError(null);
 
-    const cleaned = code.trim();
+    const cleaned = code.replace(/\s+/g, "");
     if (!cleaned) {
-      setError("Enter the 6-digit code from your email.");
+      setError("Type the code from your email, or open the link in the email instead.");
       return;
     }
 
@@ -107,16 +115,12 @@ export function SignInView({
           <p className="kicker">KALKI</p>
           <h1 className="merlin-h1">Team Member Sign In</h1>
           <p className="merlin-lead">
-            Sign in with the email address explicitly allowlisted by First Friend.
-          </p>
-          <p className="merlin-notice" style={{ marginTop: 10 }}>
-            <strong>Heads up on Waitlist vs Email OTP:</strong> Joining the Waitlist only saves your row in SQL (it does not auto-send an email). Supabase&apos;s default built-in mailer is also rate-limited (<code>HTTP 429 Too many attempts</code>) until custom SMTP is configured by the founder. Use{" "}
-            <strong>Personal Dashboard (Username + Password or Biometric Passkey)</strong> for instant access anytime.
+            Sign in with the email address you were invited with.
           </p>
         </header>
 
         <section className="merlin-card">
-          {step === "email" && providers.length > 0 && (
+          {step === "email" && !emailBlocked && providers.length > 0 && (
             <div className="merlin-oauth">
               {providers.map((p) => (
                 <button
@@ -155,9 +159,29 @@ export function SignInView({
                 {error && <p className="merlin-error">{error}</p>}
               </div>
 
+              {emailBlocked && (
+                <div className="merlin-oauth" data-testid="signin-email-blocked-options">
+                  {(providers.length > 0 ? providers : FALLBACK_PROVIDERS).map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      className="btn btn-primary merlin-oauth-btn"
+                      disabled={busy}
+                      onClick={() => handleProvider(p)}
+                    >
+                      {PROVIDER_LABELS[p]}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <div className="merlin-actions">
-                <button type="submit" className="btn btn-primary" disabled={busy}>
-                  {busy ? "Sending…" : "Send sign-in link"}
+                <button
+                  type="submit"
+                  className={emailBlocked ? "btn btn-secondary" : "btn btn-primary"}
+                  disabled={busy}
+                >
+                  {busy ? "Sending…" : emailBlocked ? "Try email again" : "Email me a sign-in code"}
                 </button>
               </div>
             </form>
@@ -171,7 +195,7 @@ export function SignInView({
 
               <div className="merlin-field">
                 <Label htmlFor="signin-code" className="merlin-label">
-                  6-digit code for {email}
+                  Code from the email sent to {email}
                 </Label>
                 <input
                   id="signin-code"
@@ -193,7 +217,7 @@ export function SignInView({
 
               <div className="merlin-actions">
                 <button type="submit" className="btn btn-primary" disabled={busy}>
-                  {busy ? "Verifying…" : "Verify code"}
+                  {busy ? "Checking…" : "Sign in with code"}
                 </button>
                 <button
                   type="button"
