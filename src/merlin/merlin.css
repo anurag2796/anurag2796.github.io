@@ -1021,3 +1021,206 @@
   font-size: 0.875rem;
   opacity: 0.75;
 }
+
+/* --------------------------------------------------------------------------
+   Layout fixes for the members area (hub, personal workspace, dashboard)
+   -------------------------------------------------------------------------- */
+
+/* Cards set overflow-wrap:anywhere, which let tables squeeze every column
+   until words broke one letter per line on phones. Tables keep whole words
+   and scroll sideways inside .merlin-table-wrap instead. */
+.merlin-table th,
+.merlin-table td {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.merlin-table th {
+  white-space: nowrap;
+}
+
+.merlin-table .status,
+.merlin-table .merlin-mono-meta {
+  white-space: nowrap;
+}
+
+.merlin-table-wrap {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Three-step "how it works" strip: stacks on phones, row on wider screens */
+.kalki-steps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 720px) {
+  .kalki-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+.kalki-step {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: var(--canvas);
+}
+
+.kalki-step strong {
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.kalki-step span {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.kalki-step--last {
+  background: #fff8e8;
+  border-color: #e6c98a;
+}
+
+/* Small info tiles inside hub cards */
+.kalki-tile {
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.kalki-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.kalki-details {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.kalki-details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ink);
+  padding: 2px 0;
+}
+
+.kalki-details > summary:hover {
+  color: var(--accent);
+}
+
+/* Personal workspace: two even columns on desktop, one on phones */
+.kalki-workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 860px) {
+  .kalki-workspace-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Input + button rows that wrap cleanly instead of squeezing the input */
+.kalki-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.kalki-inline-form > .merlin-input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.kalki-empty {
+  font-size: 14px;
+  color: var(--muted);
+  padding: 12px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+}
+
+/* Fixed build-status bar at the bottom of the screen */
+.kalki-status-dock {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+  z-index: 60;
+  background: #141f19;
+  color: #f7f5ef;
+  border-radius: 12px;
+  padding: 8px 10px 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 14px 32px rgba(20, 31, 25, 0.28);
+  font-size: 13.5px;
+}
+
+.kalki-status-dock__text {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kalki-status-dock__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #3ddc84;
+  flex-shrink: 0;
+}
+
+.kalki-status-dock .btn {
+  flex-shrink: 0;
+}
+
+@media (max-width: 560px) {
+  .kalki-status-dock {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    padding: 6px 6px 6px 12px;
+  }
+  .kalki-status-dock__label {
+    display: none;
+  }
+}
+
+/* Hub: the part the visitor picked (their workspace, sign-up form, guides or
+   drafts) shows right under the header instead of at the very bottom. */
+.merlin-dash-wrap > .kalki-hub-head {
+  order: -2;
+}
+
+.merlin-dash-wrap > .kalki-hub-main {
+  order: -1;
+}
+
+/* Buttons wrap only at spaces, never mid-word */
+.merlin-root .btn {
+  overflow-wrap: normal;
+}
