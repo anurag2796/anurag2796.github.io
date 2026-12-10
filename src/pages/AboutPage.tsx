@@ -1,14 +1,7 @@
 import { ContactBand } from "@/components/ContactBand";
 import { Go } from "@/components/links";
 import { usePageTitle } from "@/lib/nav";
-import { EMAIL, GITHUB, LINKEDIN, MAILTO, RESUME, ROUTES } from "@/site";
-
-const INTERESTS = [
-  "Federated optimization, checked against reference frameworks",
-  "Privacy, robust aggregation and threat modeling",
-  "On-device and heterogeneous training",
-  "Retrieval systems that run locally on constrained hardware",
-];
+import { GITHUB, LINKEDIN, MAILTO, RESUME, ROUTES } from "@/site";
 
 export function AboutPage() {
   usePageTitle("About");
@@ -18,64 +11,40 @@ export function AboutPage() {
       <section className="wrap about">
         <article aria-labelledby="a-h" className="about-main">
           <div className="enter stack-sm">
-            <p className="kicker">ABOUT</p>
             <h1 id="a-h">Hi, I'm Anurag.</h1>
             <p className="lede">
-              I'm a software engineer who spent five years on backend systems for financial services and now builds ML
-              systems at RIT.
+              I'm Anurag Manoj Pandey, a software engineer. I'm building Kalki, a private AI friend that runs on your own
+              computer and asks before it acts.
             </p>
           </div>
 
           <h2>Background</h2>
           <p className="p">
-            At TCS I worked across USAA's six-service consumer-lending pipeline (personal and auto loans) and took my
-            turn on call. At EY I owned three production services in Morgan Stanley's real-time fraud-screening pipeline
-            and validated a re-architected portfolio platform (Java on Spark) for BlackRock. That work taught me to care
-            about latency budgets, data correctness, and being responsible for what I ship.
+            I spent five years on backend systems for financial-services clients: USAA's consumer lending at TCS, then
+            Morgan Stanley's fraud screening and BlackRock's portfolio data at EY. I started an M.S. in Computer Science
+            at RIT in August 2024, expected December 2026, and I lead development of FedLearn, a federated-learning
+            platform in RIT's Learning Optimization Group.
           </p>
 
-          <h2>Moving into ML systems</h2>
+          <h2>Why Kalki</h2>
           <p className="p">
-            My AI and ML work began at RIT when I started an M.S. in Computer Science in August 2024. The production
-            habits came with me. On FedLearn, the federated-learning platform I lead development on in RIT's Learning
-            Optimization Group (as primary implementation contributor, building on early contributions from Chinmay
-            Lokare), a Java control plane and a PyTorch gRPC runtime pair with desktop, Docker, and Android clients,
-            with negative results kept in the evaluation record.
+            My parents taught me, from childhood, to help everyone, even at the cost of my own self. Kalki is built the
+            same way: it works for you, and it asks before it acts.
           </p>
-
-          <section aria-labelledby="dbg-h" className="story">
-            <p className="kicker">A BUG I LIKE TO TELL</p>
-            <h2 id="dbg-h">A phone that couldn't train a CNN</h2>
-            <p className="p">
-              On-device CNN training in FedLearn was blocked on an Android handset (reported). Three layers down,
-              ExecuTorch's max_pool2d backward kernel was accumulating gradients into grad_input without zero-initializing
-              it first. Diagnosing and fixing that initialization unblocked on-device CNN training on the handset, and
-              subsequent Android qualification confirmed live receipts for 21 of 24 declared FULL-arm plans.
-            </p>
-            <p className="p">
-              I like problems like this: the symptom shows up in the training run, the cause sits in a lower-level
-              runtime, and you verify the fix on physical hardware.
-            </p>
-            <Go className="link-strong" to={ROUTES.fedlearn}>
-              Read the full debugging story →
+          <p className="p">
+            I speak Hindi and English, and often a mix of the two, so Kalki listens in English, Hindi and Hinglish.
+          </p>
+          <p className="p">
+            <Go className="link-strong" to={ROUTES.story}>
+              How I got here, step by step
             </Go>
-          </section>
-
-          <h2>Research interests</h2>
-          <ul className="interests">
-            {INTERESTS.map((t, i) => (
-              <li key={t}>
-                <span className="mono">{String(i + 1).padStart(2, "0")}</span>
-                <span>{t}</span>
-              </li>
-            ))}
-          </ul>
+          </p>
         </article>
 
         <aside aria-label="Facts" className="about-aside enter-late">
           <dl>
             <div>
-              <dt className="label">TARGET ROLES</dt>
+              <dt className="label">Target roles</dt>
               <dd>
                 AI Systems Engineer
                 <br />
@@ -89,30 +58,30 @@ export function AboutPage() {
               </dd>
             </div>
             <div>
-              <dt className="label">AVAILABILITY</dt>
+              <dt className="label">Availability</dt>
               <dd>
                 <span className="dot-available" aria-hidden="true" />
                 Full-time from January 2027
               </dd>
             </div>
             <div>
-              <dt className="label">LOCATION</dt>
-              <dd>Sunnyvale, CA · open to relocation</dd>
+              <dt className="label">Location</dt>
+              <dd>Sunnyvale, CA</dd>
             </div>
             <div>
-              <dt className="label">EDUCATION</dt>
+              <dt className="label">Education</dt>
               <dd>
                 M.S. Computer Science, RIT
                 <br />
-                <span className="dim">Aug 2024 – Dec 2026 (expected)</span>
+                <span className="dim">Aug 2024 to December 2026 (expected)</span>
                 <br />
                 B.Tech Computer Science and Engineering, Sikkim Manipal Institute of Technology
                 <br />
-                <span className="dim">Jun 2015 – Jul 2019</span>
+                <span className="dim">Jun 2015 to Jul 2019</span>
               </dd>
             </div>
             <div>
-              <dt className="label">CERTIFICATIONS</dt>
+              <dt className="label">Certifications</dt>
               <dd>
                 AWS Certified Cloud Practitioner
                 <br />
@@ -123,12 +92,12 @@ export function AboutPage() {
         </aside>
       </section>
 
-      <ContactBand body="Email is the fastest way to reach me. Sunnyvale, CA · open to relocation · available from January 2027.">
+      <ContactBand body="Email is the fastest way to reach me. Based in Sunnyvale, CA, and available full-time from January 2027.">
         <dl className="contact-dl">
           <div>
             <dt>Email</dt>
             <dd>
-              <a href={MAILTO}>{EMAIL}</a>
+              <a href={MAILTO}>Send me an email</a>
             </dd>
           </div>
           <div>

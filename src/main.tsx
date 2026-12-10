@@ -30,7 +30,7 @@ async function bootstrap() {
       shouldRedirect = true;
     }
     if (shouldRedirect) {
-      window.history.replaceState(null, "", `${window.location.pathname}#/kalki`);
+      window.history.replaceState(null, "", `${window.location.pathname}#/kalki/desk`);
     }
   }
 

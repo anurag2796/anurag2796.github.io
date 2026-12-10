@@ -10,6 +10,8 @@ export type Project = {
   name: string;
   areas: Area[];
   status: StatusKind;
+  /** Overrides the default status text (the glyph stays). */
+  statusLabel?: string;
   owner?: string;
   why?: string;
   desc: string;

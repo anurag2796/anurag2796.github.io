@@ -12,6 +12,10 @@ export const EXECUTORCH_ISSUE = "https://github.com/pytorch/executorch/issues/21
 
 export const ROUTES = {
   home: "/",
+  kalki: "/kalki",
+  kalkiDesk: "/kalki/desk",
+  story: "/story",
+  startups: "/startups",
   work: "/work",
   fedlearn: "/work/fedlearn",
   trb: "/work/tigerresearchbuddy",

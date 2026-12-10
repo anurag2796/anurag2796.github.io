@@ -59,8 +59,8 @@ const VERIFIED_BASE_PROOFS: ContributionProofItem[] = [
     member: "Kalki founder",
     kind: "Build / Design Hours",
     hours: 24,
-    summary: "Built local-first Kalki server, SQLite WAL store, multi-user auth, AES-256 vault intake, 10 role PDFs, and GitHub Pages SPA (#/kalki).",
-    proofUrl: "https://anurag2796.github.io/#/kalki",
+    summary: "Built local-first Kalki server, SQLite WAL store, multi-user auth, AES-256 vault intake, 10 role PDFs, and GitHub Pages SPA (#/kalki/desk).",
+    proofUrl: "https://anurag2796.github.io/#/kalki/desk",
     status: "Verified Base",
     createdAt: "2026-12-08",
   },
@@ -118,7 +118,7 @@ const OUTREACH_SNIPPETS = [
     id: "rit",
     title: "RIT CampusGroups & Opt-In Mail Draft",
     audience: "Clubs, CampusGroups & Advisor-approved course groups (use Bcc: for opt-in batches)",
-    text: `Subject: Building Kalki at RIT — local-first personal AI ("AI like UPI")\n\nHi everyone,\n\nI'm the founder of Kalki (M.S. CS, RIT), building it with fellow RIT engineers and designers. We're creating an everyday personal AI companion where your schedule, reminders, and files stay on your machine first ($0 local Ollama routing) and every external action waits for your approval.\n\nTry the live shareable portal or join our 15-20 tester sprint:\nhttps://anurag2796.github.io/#/kalki`,
+    text: `Subject: Building Kalki at RIT — local-first personal AI ("AI like UPI")\n\nHi everyone,\n\nI'm the founder of Kalki (M.S. CS, RIT), building it with fellow RIT engineers and designers. We're creating an everyday personal AI companion where your schedule, reminders, and files stay on your machine first ($0 local Ollama routing) and every external action waits for your approval.\n\nTry the live shareable portal or join our 15-20 tester sprint:\nhttps://anurag2796.github.io/#/kalki/desk`,
   },
 ];
 
@@ -146,7 +146,7 @@ const EXEC_BI_CARDS = [
   {
     label: "Delivery Timeline",
     headline: "Web Live Now · App Store 3-5w",
-    detail: "GitHub Pages (#/kalki) is live today. Dedicated HTTPS domain takes 1-3 days; TestFlight & APK beta take 1-2 weeks; public app stores take 3-5 weeks.",
+    detail: "GitHub Pages (#/kalki/desk) is live today. Dedicated HTTPS domain takes 1-3 days; TestFlight & APK beta take 1-2 weeks; public app stores take 3-5 weeks.",
   },
   {
     label: "Active Team & Access",
@@ -156,7 +156,7 @@ const EXEC_BI_CARDS = [
 ];
 
 const SHARED_ACTIVITY_LOG = [
-  { when: "Live Today", area: "GitHub Pages (#/kalki)", note: "Rebranded UI strings to Kalki, added Username/Password + WebAuthn Biometric Passkey workspaces, Executive BI summary, charts, and printable <Name>-<Role> guides." },
+  { when: "Live Today", area: "GitHub Pages (#/kalki/desk)", note: "Rebranded UI strings to Kalki, added Username/Password + WebAuthn Biometric Passkey workspaces, Executive BI summary, charts, and printable <Name>-<Role> guides." },
   { when: "Live Today", area: "Team Roster & 0% Standings", note: "Shows all 11 members including Shruti Shivani (merged co-admin Archmage), Anna (Archmage), Ishan (Archmage Infra), and Tanvi even at 0.0%." },
   { when: "Root Cause Found", area: "Email OTP / Waitlist (HTTP 429)", note: "Waitlist saves SQL rows without sending mail; Supabase default built-in mailer hits HTTP 429 rate limits until custom SMTP is configured in Supabase." },  
 ];
@@ -206,7 +206,7 @@ const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
       "You can sign in immediately with a personal Username/Password workspace or Invited Team Email OTP.",
     ],
     actions: [
-      "Create your Username/Password workspace on #/kalki or accept your Email OTP invite.",
+      "Create your Username/Password workspace on #/kalki/desk or accept your Email OTP invite.",
       "Inspect the live charts and workflow cards to propose telemetry metrics worth surfacing.",
       "Track daily engineering milestones inside your workspace.",
     ],
@@ -234,7 +234,7 @@ const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
     track: "Product Walkthrough & Team Alignment",
     summary: "Promoted to Archmage by the founder — own newcomer clarity, 2-Page Features Guide, and Week-1 product slice.",
     needToKnow: [
-      "Promoted to Archmage per First Friend; Shareable portal #/kalki and 2-Page Features Guide are live.",
+      "Promoted to Archmage per First Friend; Shareable portal #/kalki/desk and 2-Page Features Guide are live.",
       "Your isolated personal workspace keeps private notes separate from shared Archmage controls.",
     ],
     actions: [
@@ -280,7 +280,7 @@ const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
       "Palette centers on #f7f5ef parchment, #1b4d38 emerald, and #a66c00 amber approval highlights.",
     ],
     actions: [
-      "Inspect the SVG workflow strip and emblem on #/kalki.",
+      "Inspect the SVG workflow strip and emblem on #/kalki/desk.",
       "Coordinate spatial/hero visual studies with Awadh.",
     ],
   },
@@ -295,7 +295,7 @@ const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
       "The research hardware stays strictly separated by IP boundary and is currently offline on Tailscale.",
     ],
     actions: [
-      "Create your Username + Password workspace on #/kalki and register a Biometric Passkey if on a supported device.",
+      "Create your Username + Password workspace on #/kalki/desk and register a Biometric Passkey if on a supported device.",
       "Review local-first Python architecture (/app on Tailscale) and map federated GPU / Ollama worker topology.",
     ],
   },
@@ -353,7 +353,7 @@ function buildRoleGuideHtml(card: RoleGuideCard): string {
     <ul>${knows}</ul>
     <h2>Your Action Plan</h2>
     <ul>${acts}</ul>
-    <p class="foot">Portal: https://anurag2796.github.io/#/kalki · Use File → Print → Save as PDF anytime.</p>
+    <p class="foot">Portal: https://anurag2796.github.io/#/kalki/desk · Use File → Print → Save as PDF anytime.</p>
   </div>
 </body>
 </html>`;
@@ -386,7 +386,7 @@ const FEATURES_2PAGE = {
     "Personal assistant ('AI like UPI') organizing daily schedule, reminders, travel options, notes & outreach in one calm space.",
     "Runs local-first on your machine before touching external clouds — saving cost and protecting private life data.",
     "Always pauses for explicit human approval before sending messages externally or spending money.",
-    "Instant browser preview via Username + Password on #/kalki; invited teammates sync via Email OTP.",
+    "Instant browser preview via Username + Password on #/kalki/desk; invited teammates sync via Email OTP.",
     "Executive BI cards (What, How, Timeline, Team) + charts come first so anyone understands in 30 seconds.",
     "Personalized <Name>-<Role> briefs and Fair 49% Earned Contributor Pool track what every builder ships.",
   ],
@@ -1231,7 +1231,7 @@ export function KalkiPublicHub({
               </div>
               <p className="merlin-muted">
                 Pick any username and password to open your isolated daily workspace right here on{" "}
-                <code>anurag2796.github.io/#/kalki</code>. (Stored locally in your browser; invited team members also get cloud sync via Email OTP.)
+                <code>anurag2796.github.io/#/kalki/desk</code>. (Stored locally in your browser; invited team members also get cloud sync via Email OTP.)
               </p>
               <form onSubmit={(e) => void handlePersonalAuth(e)} className="merlin-form">
                 <input

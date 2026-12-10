@@ -3,13 +3,15 @@ import { Go } from "@/components/links";
 import { Shot, STATUS_LABEL, Status } from "@/components/ui-bits";
 import { AREAS, PROJECTS, type Area, type Project } from "@/content/projects";
 import { usePageTitle } from "@/lib/nav";
+import { ROUTES } from "@/site";
 
 const FILTERS: (Area | "All")[] = ["All", ...AREAS];
 
 const WORK_GROUPS: { title: string; slugs: string[] }[] = [
+  { title: "Now", slugs: ["kalki"] },
   { title: "Industry", slugs: ["financial-services"] },
   { title: "Research", slugs: ["fedlearn", "executorch"] },
-  { title: "AI products and platforms", slugs: ["nexus", "tigerresearchbuddy", "tasksip"] },
+  { title: "AI products and platforms", slugs: ["tigerresearchbuddy", "nexus", "tasksip", "language-tutor"] },
   {
     title: "Applied ML",
     slugs: ["leafmd", "faminesight", "hybrid-ml-scheduler", "image-similarity", "smart-betting-system"],
@@ -43,19 +45,18 @@ export function WorkPage() {
     items: g.slugs.map((s) => bySlug.get(s)).filter((p): p is Project => !!p),
   })).filter((g) => g.items.length > 0);
   const archive = shown.filter((p) => !GROUPED_SLUGS.has(p.slug));
-  const count = `${current === "All" ? "All areas" : current} · ${shown.length} ${shown.length === 1 ? "entry" : "entries"}`;
+  const count = `${current === "All" ? "All areas" : current}: ${shown.length} ${shown.length === 1 ? "entry" : "entries"}`;
 
   return (
     <>
       <section aria-labelledby="w-h" className="wrap page-intro">
         <div className="enter">
-          <p className="kicker">WORK</p>
           <h1 id="w-h">What was built, what was measured, what is still open.</h1>
         </div>
         <div className="intro-aside enter-late">
           <p>
-            Work grouped across industry, research, AI products, applied ML, and data. Every entry states its status and
-            my ownership.
+            Kalki first, then industry, research, AI products, applied ML and data. Every entry states its status and my
+            part in it. How these connect is on the <Go to={ROUTES.story}>Story</Go> page.
           </p>
         </div>
       </section>
@@ -96,14 +97,14 @@ export function WorkPage() {
                         p.name
                       )}
                     </h3>
-                    <Status kind={p.status} />
+                    <Status kind={p.status} label={p.statusLabel} />
                     {p.owner && <span className="owner">{p.owner}</span>}
                   </div>
                   <div className="proj-body">
                     <p className="desc">{p.desc}</p>
                     {p.why && (
                       <p className="evidence">
-                        <span className="label-accent">WHY</span> {p.why}
+                        <strong>Why it exists.</strong> {p.why}
                       </p>
                     )}
                     {p.evidence && <p className="evidence">{p.evidence}</p>}
@@ -111,12 +112,12 @@ export function WorkPage() {
                       {p.tech && <span className="tech">{p.tech}</span>}
                       {p.href && (
                         <Go className="link" to={p.href}>
-                          {p.cta ?? "Read the project page →"}
+                          {p.cta ?? "Read the project page"}
                         </Go>
                       )}
                       {p.repo && (
                         <a className="link" href={p.repo}>
-                          Repository ↗
+                          Repository on GitHub
                         </a>
                       )}
                     </div>
@@ -148,7 +149,7 @@ export function WorkPage() {
                     )}
                   </span>
                   <span className="desc">
-                    {p.desc} <span className="mono" style={{ fontSize: 12.5 }}>· {STATUS_LABEL[p.status]}</span>
+                    {p.desc} <span className="mono" style={{ fontSize: 12.5 }}>({p.statusLabel ?? STATUS_LABEL[p.status]})</span>
                   </span>
                 </li>
               ))}

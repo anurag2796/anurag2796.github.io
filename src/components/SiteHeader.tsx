@@ -1,22 +1,19 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { NavLink, useLocation } from "react-router";
 import { Go } from "@/components/links";
-import { jumpTo } from "@/lib/nav";
 import { GITHUB, LINKEDIN, MAILTO, RESUME, ROUTES } from "@/site";
 
 const PRIMARY = [
+  { to: ROUTES.kalki, label: "Kalki", kalki: true },
+  { to: ROUTES.story, label: "Story" },
+  { to: ROUTES.startups, label: "Startups" },
   { to: ROUTES.work, label: "Work" },
   { to: ROUTES.experience, label: "Experience" },
   { to: ROUTES.about, label: "About" },
 ];
 
-/** "Get in touch" scrolls to the contact band when the page has one, otherwise opens email. */
-function onContactClick(e: MouseEvent<HTMLAnchorElement>) {
-  if (document.getElementById("contact")) {
-    e.preventDefault();
-    jumpTo("contact");
-  }
-}
+/** Below this width the links fold into a menu. Keep in step with the CSS breakpoint. */
+const WIDE = "(min-width: 1024px)";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -34,7 +31,7 @@ export function SiteHeader() {
 
   // Close the menu if the viewport grows past the breakpoint.
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 900px)");
+    const mq = window.matchMedia(WIDE);
     const onChange = () => mq.matches && setOpen(false);
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
@@ -69,25 +66,23 @@ export function SiteHeader() {
     }
   };
 
+  const linkClass = (base: string, kalki?: boolean) => (kalki ? `${base} ${base}--kalki` : base);
+
   return (
     <header className="site-header" onKeyDown={onKeyDown}>
       <nav aria-label="Primary" className="wrap site-nav">
-        <Go to={ROUTES.home} className="brand" aria-label="Anurag Lnu, home">
-          <span className="brand-name">Anurag Lnu</span>
-          <span className="brand-tag">Software engineer · Backend &amp; ML infrastructure</span>
+        <Go to={ROUTES.home} className="brand" aria-label="Anurag Manoj Pandey, home">
+          <span className="brand-name">Anurag Manoj Pandey</span>
         </Go>
 
         <div className="nav-links">
           {PRIMARY.map((item) => (
-            <NavLink key={item.to} to={item.to} className="nav-link" viewTransition>
+            <NavLink key={item.to} to={item.to} className={linkClass("nav-link", item.kalki)} viewTransition>
               {item.label}
             </NavLink>
           ))}
           <a className="nav-link" href={RESUME}>
-            Résumé ↗
-          </a>
-          <a className="btn btn-ink btn-sm" href={MAILTO} onClick={onContactClick}>
-            Get in touch
+            Résumé
           </a>
         </div>
 
@@ -111,27 +106,17 @@ export function SiteHeader() {
       {open && (
         <div id="site-menu" ref={menuRef} className="site-menu">
           {PRIMARY.map((item) => (
-            <NavLink key={item.to} to={item.to} className="row-link" viewTransition>
-              {item.label} <span aria-hidden="true">→</span>
+            <NavLink key={item.to} to={item.to} className={linkClass("row-link", item.kalki)} viewTransition>
+              {item.label}
             </NavLink>
           ))}
           <a className="row-link" href={RESUME}>
-            Résumé <span aria-hidden="true">↗</span>
-          </a>
-          <a
-            className="btn btn-primary"
-            href={MAILTO}
-            onClick={(e) => {
-              onContactClick(e);
-              setOpen(false);
-            }}
-          >
-            Get in touch
+            Résumé (PDF)
           </a>
           <div className="menu-socials">
+            <a href={MAILTO}>Email</a>
             <a href={GITHUB}>GitHub</a>
             <a href={LINKEDIN}>LinkedIn</a>
-            <a href={MAILTO}>Email</a>
           </div>
         </div>
       )}

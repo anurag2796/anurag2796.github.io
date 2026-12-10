@@ -1,16 +1,23 @@
 import type { ReactNode } from "react";
 import { EMAIL, GITHUB, LINKEDIN, MAILTO, RESUME } from "@/site";
 
-export const CONTACT_HEADLINE =
-  "Hiring an engineer who can carry backend and ML infrastructure from architecture to deployment?";
+export const CONTACT_HEADLINE = "Open to backend and ML-infrastructure roles.";
 
-/** Dark contact band. `children` replaces the default action column. */
-export function ContactBand({ body, children }: { body: string; children?: ReactNode }) {
+/** Dark hiring band. `children` replaces the default action column. */
+export function ContactBand({
+  body,
+  headline = CONTACT_HEADLINE,
+  children,
+}: {
+  body: string;
+  headline?: string;
+  children?: ReactNode;
+}) {
   return (
     <section id="contact" aria-labelledby="contact-h" className="contact-band">
       <div className="wrap">
         <div className="contact-copy">
-          <h2 id="contact-h">{CONTACT_HEADLINE}</h2>
+          <h2 id="contact-h">{headline}</h2>
           <p>{body}</p>
         </div>
         {children ?? (
@@ -18,12 +25,17 @@ export function ContactBand({ body, children }: { body: string; children?: React
             <a className="btn btn-light" href={MAILTO}>
               {EMAIL}
             </a>
-            <div className="contact-links">
-              <a href={LINKEDIN}>LinkedIn</a>
-              <a href={GITHUB}>GitHub</a>
-              <a href={RESUME}>Résumé (PDF)</a>
-            </div>
-            <p className="contact-note">Sunnyvale, CA · open to relocation · available full-time January 2027</p>
+            <ul className="contact-links" aria-label="Profiles and résumé">
+              <li>
+                <a href={GITHUB}>GitHub</a>
+              </li>
+              <li>
+                <a href={LINKEDIN}>LinkedIn</a>
+              </li>
+              <li>
+                <a href={RESUME}>Résumé (PDF)</a>
+              </li>
+            </ul>
           </div>
         )}
       </div>

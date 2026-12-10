@@ -18,7 +18,7 @@ export interface WorkstreamTrack {
 }
 
 export const KALKI_WORKSTREAMS: WorkstreamTrack[] = [
-  { name: "Public Multi-User Portal (#/kalki)", status: "Live", pct: 100, detail: "Username/Password + Biometric Passkey (WebAuthn), Executive BI, Standings (0% incl.)" },
+  { name: "Public Multi-User Portal (#/kalki/desk)", status: "Live", pct: 100, detail: "Username/Password + Biometric Passkey (WebAuthn), Executive BI, Standings (0% incl.)" },
   { name: "Team Standings & Profiles (Shruti Shivani, Anna Archmage, Ishan, Tanvi)", status: "Live", pct: 100, detail: "All 11 roster members visible even at 0.0%; First Friend competes in 49% pool" },
   { name: "Windows (ss) & Ubuntu (nv) 1-Line Installers", status: "Live", pct: 100, detail: "Private installers, shared directly with teammates" },
   { name: "Supabase Cloud Email OTP / Custom SMTP", status: "Blocked", pct: 35, detail: "Waitlist writes SQL only; Email OTP hits 429 until custom SMTP set in Supabase" },

@@ -1,31 +1,20 @@
 import { Go } from "@/components/links";
+import { ROUTES } from "@/site";
 import "./JoinMerlinButton.css";
 
 interface JoinMerlinButtonProps {
   variant?: "hero" | "floating";
+  label?: string;
 }
 
-export function JoinMerlinButton({ variant = "hero" }: JoinMerlinButtonProps) {
+/** The one warm call to action: a marigold pill that leads to the Kalki page. */
+export function JoinMerlinButton({ variant = "hero", label = "Sponsor Kalki" }: JoinMerlinButtonProps) {
   const className =
-    variant === "floating"
-      ? "join-merlin-btn join-merlin-btn--floating"
-      : "join-merlin-btn join-merlin-btn--hero";
+    variant === "floating" ? "join-merlin-btn join-merlin-btn--floating" : "join-merlin-btn join-merlin-btn--hero";
 
   return (
-    <Go
-      to="/kalki"
-      className={className}
-      aria-label="Join Kalki"
-    >
-      <svg
-        className="join-merlin-sparkle"
-        viewBox="0 0 16 16"
-        fill="currentColor"
-        aria-hidden="true"
-      >
-        <path d="M8 0.75L9.75 6.25L15.25 8L9.75 9.75L8 15.25L6.25 9.75L0.75 8L6.25 6.25L8 0.75Z" />
-      </svg>
-      <span>Join Kalki</span>
+    <Go to={ROUTES.kalki} className={className}>
+      {label}
     </Go>
   );
 }

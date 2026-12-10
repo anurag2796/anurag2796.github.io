@@ -23,9 +23,9 @@ const ROLES: Role[] = [
   {
     key: "rit",
     when: "Mar 2026 to present",
-    org: "Rochester Institute of Technology · Learning Optimization Group",
+    org: "Rochester Institute of Technology, Learning Optimization Group",
     title: "Graduate Research Assistant, Lead Developer - FedLearn",
-    scope: "FedLearn Platform · 800 of 856 public commits (M.S. capstone; manuscript in preparation)",
+    scope: "FedLearn Platform: 800 of 856 public commits (M.S. capstone; manuscript in preparation)",
     bullets: [
       "Primary implementation contributor on FedLearn, a federated learning platform spanning a Java 21 / Spring Boot 3 control plane, a Python/PyTorch gRPC framework, and web (React 19, TypeScript), Electron, Docker and Android clients.",
       "Built the Spring Boot and PostgreSQL control plane orchestrating Python training servers with checkpoints, resume, execution-attempt fencing and retry-safe result ingestion, plus a content-addressed artifact registry.",
@@ -34,14 +34,14 @@ const ROLES: Role[] = [
       "Fixed cross-project authorization bypasses in model-artifact access and STOMP subscriptions; ran a 360-configuration, 7,200-round NIH ChestX-ray14 study and qualified gRPC training across 3 hosts with up to 80 logical clients.",
     ],
     links: [
-      { to: ROUTES.fedlearn, label: "FedLearn case study →" },
-      { to: ROUTES.fedlearn, label: "ExecuTorch debugging story →" },
+      { to: ROUTES.fedlearn, label: "FedLearn case study" },
+      { to: ROUTES.fedlearn, label: "ExecuTorch debugging story" },
     ],
-    tech: "Java 21 · Spring Boot 3 · PostgreSQL · Flyway · Python · PyTorch · C++ · ExecuTorch · gRPC · Protocol Buffers · Buf · React 19 · TypeScript · Electron · React Native · Docker · GitHub Actions · AWS EC2 · nginx",
+    tech: "Java 21, Spring Boot 3, PostgreSQL, Flyway, Python, PyTorch, C++, ExecuTorch, gRPC, Protocol Buffers, Buf, React 19, TypeScript, Electron, React Native, Docker, GitHub Actions, AWS EC2, nginx",
   },
   {
     key: "ey",
-    when: "Apr 2022 to Jul 2024 · Bengaluru, India",
+    when: "Apr 2022 to Jul 2024, Bengaluru, India",
     org: "Ernst & Young (EY)",
     title: "Senior Technology Consultant (Software Engineering)",
     scope: "Clients: Morgan Stanley (fraud technology, ~18 months), BlackRock (portfolio platform, ~6 months)",
@@ -49,7 +49,7 @@ const ROLES: Role[] = [
       "Embedded as a software engineer with two financial-services client engineering teams. At Morgan Stanley (~18 months) I owned 3 production Scala services in a real-time fraud-screening pipeline as it expanded from 1 payment type to 5. At BlackRock (~6 months) I worked in Java on a Spark-backed portfolio-management platform, validating a re-architecture against the legacy system and building services behind a multi-user console.",
     groups: [
       {
-        heading: "MORGAN STANLEY · FRAUD TECHNOLOGY (~18 MONTHS)",
+        heading: "Morgan Stanley, fraud technology (about 18 months)",
         items: [
           "Embedded as a software engineer in Morgan Stanley's fraud-technology team; owned 3 production Scala services (enrichment and persistence) in a real-time fraud-screening pipeline on IBM MQ, Kafka and Redis.",
           "Cut end-to-end transaction screening time from 5,000 ms to under 500 ms (10x) by adding Redis caching and taking database round-trips off the critical path.",
@@ -58,7 +58,7 @@ const ROLES: Role[] = [
         ],
       },
       {
-        heading: "BLACKROCK · PORTFOLIO PLATFORM (~6 MONTHS)",
+        heading: "BlackRock, portfolio platform (about 6 months)",
         items: [
           "Validated BlackRock's re-architected portfolio platform (Java on a Spark-backed platform) against the legacy system with a comparison report separating matches, improvements and regressions across nested portfolio hierarchies.",
           "Added validation and cleansing rules on portfolio and position data, improving data accuracy by 15% (measured by before/after reconciliation).",
@@ -66,19 +66,19 @@ const ROLES: Role[] = [
         ],
       },
       {
-        heading: "HOW I WORKED",
+        heading: "How I worked",
         items: [
           "Supported production, reviewed code, maintained Jenkins CI/CD and mentored junior developers.",
           "Point of contact and code reviewer for several components; wrote design documents across engagements.",
         ],
       },
     ],
-    links: [{ to: ROUTES.finserv, label: "Financial-services case study →" }],
-    tech: "Scala · Java · Spring Boot · IBM MQ · Kafka · Redis · NoSQL · Jenkins · Java on a Spark-backed platform (BlackRock)",
+    links: [{ to: ROUTES.finserv, label: "Financial-services case study" }],
+    tech: "Scala, Java, Spring Boot, IBM MQ, Kafka, Redis, NoSQL, Jenkins, Java on a Spark-backed platform (BlackRock)",
   },
   {
     key: "tcs",
-    when: "Jul 2019 to Apr 2022 · Hyderabad, India",
+    when: "Jul 2019 to Apr 2022, Hyderabad, India",
     org: "Tata Consultancy Services (TCS)",
     title: "Senior Systems Engineer (promoted from Systems Engineer)",
     scope: "Client engagement: USAA (Consumer Lending)",
@@ -86,7 +86,7 @@ const ROLES: Role[] = [
       "Started my career on USAA's Consumer Lending team, working across a 6-service Spring Boot pipeline for personal and auto loans: IBM MQ intake, enrichment from other teams' services, risk checks, rule-based decisioning, MySQL and Couchbase persistence and Kafka publishing, alongside on-call production support.",
     groups: [
       {
-        heading: "LENDING PIPELINE AND DATA",
+        heading: "Lending pipeline and data",
         items: [
           "Built and maintained Spring Boot microservices in USAA's 6-service consumer-lending pipeline (personal and auto loans), consuming applications from IBM MQ and enriching them through 3 cross-team service integrations.",
           "Implemented features across retrieval, risk-check and decision services, including rule-based decisioning in Java.",
@@ -94,19 +94,19 @@ const ROLES: Role[] = [
         ],
       },
       {
-        heading: "DELIVERY AND ON-CALL SUPPORT",
+        heading: "Delivery and on-call support",
         items: [
           "Resolved recurring production incidents on call (dependency slowdowns, malformed input, release regressions) using Prometheus and Grafana; root-caused, shipped fixes, replayed failed messages and wrote RCAs.",
           "Released through UrbanCode Deploy across dev, QA and prod, running containerized services with Docker on OpenShift.",
         ],
       },
     ],
-    tech: "Java · Spring Boot · REST · IBM MQ · Kafka · MySQL · Couchbase · Docker · OpenShift · UrbanCode Deploy · Prometheus · Grafana",
+    tech: "Java, Spring Boot, REST, IBM MQ, Kafka, MySQL, Couchbase, Docker, OpenShift, UrbanCode Deploy, Prometheus, Grafana",
   },
   {
     key: "infosys",
-    when: "Jan to Jun 2019 · Mysuru, India",
-    org: "Infosys · Intern",
+    when: "Jan to Jun 2019, Mysuru, India",
+    org: "Infosys, intern",
     summary: "Adapted a speech-to-text proof of concept with phrase hints for domain-specific vocabulary; also worked with HTML5, CSS3 and JavaScript.",
   },
 ];
@@ -141,14 +141,13 @@ export function ExperiencePage() {
     <>
       <section aria-labelledby="x-h" className="wrap page-intro">
         <div className="enter">
-          <p className="kicker">EXPERIENCE</p>
           <h1 id="x-h">Five years in backend production, then ML infrastructure at RIT.</h1>
         </div>
         <div className="intro-aside enter-late">
           <p>
-            Software engineer · Backend & ML infrastructure. Five years at TCS and EY building backend services for
-            financial-services clients (2019–2024), followed by AI/ML research and platform engineering at RIT from Aug
-            2024. Moving to Sunnyvale, CA on Dec 20, 2026; open to relocation and available full-time January 2027.
+            Anurag Manoj Pandey, software engineer for backend and ML infrastructure. Five years at TCS and EY building
+            backend services for financial-services clients (2019 to 2024), then AI and ML research and platform work at
+            RIT from August 2024. Based in Sunnyvale, CA, and available full-time from January 2027.
           </p>
           <a className="btn btn-secondary" href={RESUME}>
             Download résumé (PDF)
@@ -159,24 +158,25 @@ export function ExperiencePage() {
       <section aria-label="At a glance" className="wrap">
         <dl className="glance">
           <div>
-            <dt className="label">BACKEND INDUSTRY</dt>
+            <dt className="label">Backend industry</dt>
             <dd>5 years, 2019 to 2024</dd>
             <dd>TCS and EY, client engagements</dd>
           </div>
           <div>
-            <dt className="label">DOMAINS</dt>
+            <dt className="label">Domains</dt>
             <dd>Lending, fraud, portfolios</dd>
-            <dd>Decisioning & data platforms</dd>
+            <dd>Decisioning and data platforms</dd>
           </div>
           <div>
-            <dt className="label">AI/ML & RESEARCH</dt>
+            <dt className="label">AI, ML and research</dt>
             <dd>Began at RIT, Aug 2024</dd>
             <dd>GRA, Lead Developer - FedLearn</dd>
           </div>
           <div>
-            <dt className="label">AVAILABILITY</dt>
-            <dd>Sunnyvale, CA (from Dec 20, 2026)</dd>
-            <dd>M.S. CS Dec 2026 · Full-time Jan 2027</dd>
+            <dt className="label">Availability</dt>
+            <dd>Full-time from January 2027</dd>
+            <dd>Sunnyvale, CA</dd>
+            <dd>M.S. CS expected December 2026</dd>
           </div>
         </dl>
       </section>
@@ -262,19 +262,19 @@ export function ExperiencePage() {
         </h2>
         <div className="edu-list">
           <div>
-            <strong>M.S. Computer Science · Rochester Institute of Technology</strong>
-            <span className="when">Aug 2024 to Dec 2026 (expected)</span>
+            <strong>M.S. Computer Science, Rochester Institute of Technology</strong>
+            <span className="when">Aug 2024 to December 2026 (expected)</span>
             <span className="courses">
               Parallel Computing, Machine Learning, Artificial Intelligence, Deep Learning, Advanced Computer Vision,
               Big Data Analytics
             </span>
           </div>
           <div>
-            <strong>B.Tech Computer Science and Engineering · Sikkim Manipal Institute of Technology</strong>
+            <strong>B.Tech Computer Science and Engineering, Sikkim Manipal Institute of Technology</strong>
             <span className="when">Jun 2015 to Jul 2019</span>
           </div>
           <div>
-            <strong>AWS Certified Cloud Practitioner · Oracle Certified Associate, Java Programmer</strong>
+            <strong>AWS Certified Cloud Practitioner; Oracle Certified Associate, Java Programmer</strong>
           </div>
         </div>
       </section>

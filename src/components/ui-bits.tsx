@@ -85,12 +85,12 @@ export function Pager({ prev, next }: { prev: PagerLink; next?: PagerLink }) {
     <nav aria-label="Case studies" className="pager">
       <Go to={prev.to}>
         <span className="label">{prev.label}</span>
-        <span className="pager-title">← {prev.title}</span>
+        <span className="pager-title">{prev.title}</span>
       </Go>
       {next && (
         <Go to={next.to} className="next">
           <span className="label">{next.label}</span>
-          <span className="pager-title">{next.title} →</span>
+          <span className="pager-title">{next.title}</span>
         </Go>
       )}
     </nav>
@@ -104,17 +104,17 @@ export function FedLearnMiniArch({ className = "" }: { className?: string }) {
       className={`mini-arch ${className}`}
       aria-label="FedLearn, simplified: web, desktop, Docker and mobile clients connect over REST and WebSocket to the Spring Boot control plane, which drives the PyTorch runtime over gRPC."
     >
-      <span className="label">ARCHITECTURE · SIMPLIFIED</span>
+      <span className="label">Architecture, simplified</span>
       <div className="mini-arch-clients">
         <span>Web</span>
         <span>Desktop</span>
         <span>Docker</span>
         <span>Mobile</span>
       </div>
-      <span className="mini-arch-wire">REST · WebSocket/STOMP</span>
+      <span className="mini-arch-wire">REST and WebSocket/STOMP</span>
       <span className="mini-arch-node">Spring Boot control plane</span>
-      <span className="mini-arch-wire">gRPC · safetensors</span>
-      <span className="mini-arch-node">PyTorch runtime · aggregation</span>
+      <span className="mini-arch-wire">gRPC with safetensors</span>
+      <span className="mini-arch-node">PyTorch runtime and aggregation</span>
     </figure>
   );
 }

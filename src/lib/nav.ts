@@ -1,13 +1,13 @@
 import { useEffect } from "react";
 
-const BASE_TITLE = "Anurag Lnu";
+const BASE_TITLE = "Anurag Manoj Pandey";
 
 /** Sets the document title for the current page. */
 export function usePageTitle(title?: string) {
   useEffect(() => {
     document.title = title
-      ? `${title} · ${BASE_TITLE}`
-      : `${BASE_TITLE} · Software engineer, Backend & ML infrastructure`;
+      ? `${title} | ${BASE_TITLE}`
+      : `${BASE_TITLE}: I build Kalki, an AI friend that asks first`;
   }, [title]);
 }
 

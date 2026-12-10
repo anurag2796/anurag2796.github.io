@@ -517,7 +517,7 @@ export function AdminTab({
       });
       setInviteEmail("");
       setInviteNote("");
-      setNotice("Email added to allowlist (no automatic email is sent — ask them to open #/kalki -> Invited Team Sign In -> Send Code).");
+      setNotice("Email added to allowlist (no automatic email is sent — ask them to open #/kalki/desk -> Invited Team Sign In -> Send Code).");
       await onChanged();
     } catch (err) {
       setError(formatMerlinError(err));
@@ -536,7 +536,7 @@ export function AdminTab({
         role: "member",
         note: entry.name ? `From waitlist (${entry.name})` : "From waitlist",
       });
-      setNotice(`Allowlisted ${entry.email} (no automatic email is sent — ask them to open #/kalki -> Invited Team Sign In -> Send Code).`);
+      setNotice(`Allowlisted ${entry.email} (no automatic email is sent — ask them to open #/kalki/desk -> Invited Team Sign In -> Send Code).`);
       await onChanged();
     } catch (err) {
       setError(formatMerlinError(err));
