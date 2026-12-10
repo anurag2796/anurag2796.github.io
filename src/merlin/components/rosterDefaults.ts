@@ -20,11 +20,10 @@ export interface WorkstreamTrack {
 export const KALKI_WORKSTREAMS: WorkstreamTrack[] = [
   { name: "Public Multi-User Portal (#/kalki)", status: "Live", pct: 100, detail: "Username/Password + Biometric Passkey (WebAuthn), Executive BI, Standings (0% incl.)" },
   { name: "Team Standings & Profiles (Shruti Shivani, Anna Archmage, Ishan, Tanvi)", status: "Live", pct: 100, detail: "All 11 roster members visible even at 0.0%; First Friend competes in 49% pool" },
-  { name: "Windows (ss) & Ubuntu (nv) 1-Line Installers", status: "Live", pct: 100, detail: "Tailscale installers (/download/install-kalki.ps1 & .sh) exclude all secrets" },
-  { name: "Local Vault & Messages Backup (1,145 files + 14M DB)", status: "Active", pct: 85, detail: "Encrypted KalkiVault synced; browser Takeout/ChatGPT/LinkedIn exports await download" },
+  { name: "Windows (ss) & Ubuntu (nv) 1-Line Installers", status: "Live", pct: 100, detail: "Private installers, shared directly with teammates" },
   { name: "Supabase Cloud Email OTP / Custom SMTP", status: "Blocked", pct: 35, detail: "Waitlist writes SQL only; Email OTP hits 429 until custom SMTP set in Supabase" },
   { name: "Domain Checkout & Mobile Apps (.ai / APK / DMG)", status: "Pending", pct: 45, detail: "macOS DMG built on host; domain purchase & Android APK pending next step" },
-  { name: "External Research Hardware (Orin 100.81.235.83)", status: "Offline", pct: 0, detail: "Separated by IP boundary; Tailscale node offline (last seen 38d ago)" },
+  { name: "External Research Hardware", status: "Offline", pct: 0, detail: "Separated by IP boundary; Tailscale node offline (last seen 38d ago)" },
 ];
 
 export const ROSTER_STANDING_DEFAULTS: RosterStandingDefault[] = [

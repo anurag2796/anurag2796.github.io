@@ -267,7 +267,7 @@ export function OnboardingView({ member, onCompleted }: OnboardingViewProps) {
                   className="merlin-input"
                   value={googleEmail}
                   onChange={(e) => setGoogleEmail(e.target.value)}
-                  placeholder="name@gmail.com"
+                  placeholder="you@example.com"
                 />
               </div>
 

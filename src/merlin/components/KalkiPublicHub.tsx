@@ -120,18 +120,6 @@ const OUTREACH_SNIPPETS = [
     audience: "Clubs, CampusGroups & Advisor-approved course groups (use Bcc: for opt-in batches)",
     text: `Subject: Building Kalki at RIT — local-first personal AI ("AI like UPI")\n\nHi everyone,\n\nI'm the founder of Kalki (M.S. CS, RIT), building it with fellow RIT engineers and designers. We're creating an everyday personal AI companion where your schedule, reminders, and files stay on your machine first ($0 local Ollama routing) and every external action waits for your approval.\n\nTry the live shareable portal or join our 15-20 tester sprint:\nhttps://anurag2796.github.io/#/kalki`,
   },
-  {
-    id: "aryan",
-    title: "Aryan Irani — 1,000-Sponsor & Creator Outreach",
-    audience: "aryanirani123@gmail.com · Google Developer Expert",
-    text: `Subject: Building Kalki ("AI like UPI") — local-first personal AI & 30-day live sprint\n\nHi Aryan,\n\nBuilding Kalki with a small crew right now — local-first, privacy-first personal AI ("AI like UPI": user-owned storage, $0 local models, and explicit human approval before any spend or send). Would love 15 minutes to share a live walkthrough and explore partnering during our 1,000-Sponsor Sprint.\n\nPortal: https://anurag2796.github.io/#/kalki`,
-  },
-  {
-    id: "awadh",
-    title: "Awadh Seth — Visual Direction & Key Elements Brief",
-    audience: "awadseth@gmail.com · MFA Visual Communication Design (RIT)",
-    text: `Kalki Visual Direction Key Elements:\n1. Calm 3-Step Visual Map (Speak -> Private Brain -> Human Approves)\n2. Glanceable Visual Figures (Daily Approval Ring, Sponsor Sprint & Effort Pool Charts)\n3. Isolated 3-Column Day Grid (Today & Calendar, Daily Reminders, Travel Trade-offs)\n4. Explicit Role Wall (First Friend grants Archmage seats; all other users stay isolated)\nPalette: #f7f5ef parchment, #ffffff card, #1b4d38 emerald CTA, #a66c00 amber approval.`,
-  },
 ];
 
 interface RoleGuideCard {
@@ -170,9 +158,7 @@ const EXEC_BI_CARDS = [
 const SHARED_ACTIVITY_LOG = [
   { when: "Live Today", area: "GitHub Pages (#/kalki)", note: "Rebranded UI strings to Kalki, added Username/Password + WebAuthn Biometric Passkey workspaces, Executive BI summary, charts, and printable <Name>-<Role> guides." },
   { when: "Live Today", area: "Team Roster & 0% Standings", note: "Shows all 11 members including Shruti Shivani (merged co-admin Archmage), Anna (Archmage), Ishan (Archmage Infra), and Tanvi even at 0.0%." },
-  { when: "Root Cause Found", area: "Email OTP / Waitlist (HTTP 429)", note: "Waitlist saves SQL rows without sending mail; Supabase default built-in mailer hits HTTP 429 rate limits until custom SMTP is configured in Supabase." },
-  { when: "Synced Today", area: "Private Encrypted Vault", note: "Synced 1,145 local readable files + 14M Messages backup (0600) into /Volumes/KalkiVault; external browser archives remain manual drop-folder imports." },
-  { when: "Log Verified", area: "Study Audit (Dec 7-8)", note: "Confirmed 0 Amazon interview study hours logged across Dec 7-8 archives (correcting earlier voice estimate)." },
+  { when: "Root Cause Found", area: "Email OTP / Waitlist (HTTP 429)", note: "Waitlist saves SQL rows without sending mail; Supabase default built-in mailer hits HTTP 429 rate limits until custom SMTP is configured in Supabase." },  
 ];
 
 const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
@@ -189,7 +175,7 @@ const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
     ],
     actions: [
       "Read the 4 Executive BI cards above so you can explain What / How / Timeline in 60 seconds.",
-      "Open 'Design System & Outreach Drafts' to copy the Aryan Irani and RIT CampusGroups/opt-in templates.",
+      "Open 'Design System & Outreach Drafts' to copy the RIT CampusGroups/opt-in templates.",
       "Log your first outreach targets inside your Personal Dashboard or Invited Team workspace.",
     ],
   },
@@ -220,7 +206,7 @@ const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
       "You can sign in immediately with a personal Username/Password workspace or Invited Team Email OTP.",
     ],
     actions: [
-      "Create your Username/Password workspace on #/kalki or verify your prakyat02@gmail.com Email OTP invite.",
+      "Create your Username/Password workspace on #/kalki or accept your Email OTP invite.",
       "Inspect the live charts and workflow cards to propose telemetry metrics worth surfacing.",
       "Track daily engineering milestones inside your workspace.",
     ],
@@ -232,7 +218,7 @@ const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
     track: "Onboarding & Product Support",
     summary: "Get oriented quickly via the BI summary, pick your focus area with the founder, and test the daily flow.",
     needToKnow: [
-      "Email g.kushagra30@gmail.com is registered in onboarding with no premature Archmage label until the founder assigns your exact title.",
+      "Your email is registered in onboarding with no premature Archmage label until the founder assigns your exact title.",
       "You can test reminders, calendar .ics export, and outreach logging right now.",
     ],
     actions: [
@@ -277,8 +263,7 @@ const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
     track: "Co-Admin Parity, Security & Local Node Setup",
     summary: "Merged single Archmage profile (host admin parity granted) covering zero-egress audits and running your own laptop node.",
     needToKnow: [
-      "Ubuntu (nv) 1-line install: curl -fsSL http://100.73.91.38:8787/download/install-kalki.sh | bash",
-      "Windows (ss) 1-line install: irm http://100.73.91.38:8787/download/install-kalki.ps1 | iex",
+      "Ask the First Friend for the private install link; installers are never posted publicly.",
     ],
     actions: [
       "Run the 1-line install script on your Windows (ss) or Ubuntu (nv) laptop via Tailscale.",
@@ -307,7 +292,7 @@ const ROLE_GUIDE_CARDS: RoleGuideCard[] = [
     summary: "Lead backend scalability, encrypted node sync, and distributed GPU / federated inference planning.",
     needToKnow: [
       "Local-first privacy model never sends raw user data to external clouds without explicit redaction.",
-      "Orin (100.81.235.83) stays strictly separated by IP boundary and is currently offline on Tailscale.",
+      "The research hardware stays strictly separated by IP boundary and is currently offline on Tailscale.",
     ],
     actions: [
       "Create your Username + Password workspace on #/kalki and register a Biometric Passkey if on a supported device.",
@@ -532,7 +517,7 @@ export function KalkiPublicHub({
   const [spaceData, setSpaceData] = useState<LocalWorkspaceData>(() =>
     activeUser ? loadWorkspaceData(activeUser.username) : defaultWorkspaceData("guest"),
   );
-  const [hostUrl, setHostUrl] = useState("http://100.73.91.38:8787");
+  const [hostUrl, setHostUrl] = useState("http://127.0.0.1:8787");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [passkeys, setPasskeys] = useState<Record<string, string>>(() => loadPasskeys());
   const [bioMessage, setBioMessage] = useState<string | null>(null);
@@ -1330,9 +1315,6 @@ export function KalkiPublicHub({
                   Host Design ↗
                 </a>
               </div>
-              <p className="merlin-mono-meta">
-                Teammate 1-Line Laptop Install (Tailscale): Ubuntu <code>curl -fsSL {hostUrl.replace(/\/+$/, "")}/download/install-kalki.sh | bash</code> · Windows PowerShell <code>irm {hostUrl.replace(/\/+$/, "")}/download/install-kalki.ps1 | iex</code>
-              </p>
             </div>
           </section>
         ) : (
