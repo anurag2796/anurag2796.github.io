@@ -446,6 +446,7 @@ export function KalkiPage() {
       <footer className="kp-foot">
         <div className="kp-wrap kp-foot-row">
           <p>Early and changing fast. Built on your computer, for you.</p>
+          <a href="https://www.kalkiaiofficial.com">Kalki's own site</a>
           <Link to={ROUTES.home}>Back to portfolio</Link>
         </div>
       </footer>

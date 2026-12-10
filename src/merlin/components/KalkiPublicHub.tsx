@@ -60,7 +60,7 @@ const VERIFIED_BASE_PROOFS: ContributionProofItem[] = [
     kind: "Build / Design Hours",
     hours: 24,
     summary: "Built local-first Kalki server, SQLite WAL store, multi-user auth, AES-256 vault intake, 10 role PDFs, and GitHub Pages SPA (#/kalki/desk).",
-    proofUrl: "https://anurag2796.github.io/#/kalki/desk",
+    proofUrl: "https://anuragmanojpandey.com/#/kalki/desk",
     status: "Verified Base",
     createdAt: "2026-12-08",
   },
@@ -118,7 +118,7 @@ const OUTREACH_SNIPPETS = [
     id: "rit",
     title: "RIT CampusGroups & Opt-In Mail Draft",
     audience: "Clubs, CampusGroups & Advisor-approved course groups (use Bcc: for opt-in batches)",
-    text: `Subject: Building Kalki at RIT — local-first personal AI ("AI like UPI")\n\nHi everyone,\n\nI'm the founder of Kalki (M.S. CS, RIT), building it with fellow RIT engineers and designers. We're creating an everyday personal AI companion where your schedule, reminders, and files stay on your machine first ($0 local Ollama routing) and every external action waits for your approval.\n\nTry the live shareable portal or join our 15-20 tester sprint:\nhttps://anurag2796.github.io/#/kalki/desk`,
+    text: `Subject: Building Kalki at RIT — local-first personal AI ("AI like UPI")\n\nHi everyone,\n\nI'm the founder of Kalki (M.S. CS, RIT), building it with fellow RIT engineers and designers. We're creating an everyday personal AI companion where your schedule, reminders, and files stay on your machine first ($0 local Ollama routing) and every external action waits for your approval.\n\nTry the live shareable portal or join our 15-20 tester sprint:\nhttps://anuragmanojpandey.com/#/kalki/desk`,
   },
 ];
 
@@ -353,7 +353,7 @@ function buildRoleGuideHtml(card: RoleGuideCard): string {
     <ul>${knows}</ul>
     <h2>Your Action Plan</h2>
     <ul>${acts}</ul>
-    <p class="foot">Portal: https://anurag2796.github.io/#/kalki/desk · Use File → Print → Save as PDF anytime.</p>
+    <p class="foot">Portal: https://anuragmanojpandey.com/#/kalki/desk · Use File → Print → Save as PDF anytime.</p>
   </div>
 </body>
 </html>`;
@@ -1231,7 +1231,7 @@ export function KalkiPublicHub({
               </div>
               <p className="merlin-muted">
                 Pick any username and password to open your isolated daily workspace right here on{" "}
-                <code>anurag2796.github.io/#/kalki/desk</code>. (Stored locally in your browser; invited team members also get cloud sync via Email OTP.)
+                <code>anuragmanojpandey.com/#/kalki/desk</code>. (Stored locally in your browser; invited team members also get cloud sync via Email OTP.)
               </p>
               <form onSubmit={(e) => void handlePersonalAuth(e)} className="merlin-form">
                 <input
