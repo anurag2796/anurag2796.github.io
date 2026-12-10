@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   Bar,
   BarChart,
@@ -13,20 +13,28 @@ import { WaitlistView } from "./WaitlistView";
 import { LiveWorkstreamsPanel } from "./LiveWorkstreamsPanel";
 import { ROSTER_STANDING_DEFAULTS } from "./rosterDefaults";
 import { copyText } from "../utils";
+import {
+  BROWSER_ONLY_NOTE,
+  SESSION_KEY,
+  STORAGE_BLOCKED_MESSAGE,
+  checkUsername,
+  findAccount,
+  hasLocalAccounts,
+  hashPassword,
+  legacyCleanUsername,
+  loadAccounts,
+  newSalt,
+  noAccountMessage,
+  passwordMatches,
+  saveAccounts,
+  type LocalAccountRecord,
+} from "./localAccounts";
 
 interface KalkiPublicHubProps {
   initialMode: "hub" | "signin" | "waitlist";
   callbackError: string | null;
   onClearCallbackError: () => void;
   canUseTeamAuth: boolean;
-}
-
-interface LocalAccountRecord {
-  username: string;
-  salt: string;
-  pwHash: string;
-  title: string;
-  createdAt: string;
 }
 
 interface LocalWorkspaceData {
@@ -36,8 +44,6 @@ interface LocalWorkspaceData {
   outreach: Array<{ id: string; target: string; channel: string; note: string }>;
 }
 
-const ACCOUNTS_KEY = "kalki_portal_accounts_v1";
-const SESSION_KEY = "kalki_portal_session_v1";
 const DATA_PREFIX = "kalki_portal_space_v1_";
 const PASSKEYS_KEY = "kalki_portal_passkeys_v1";
 const CONTRIB_PROOFS_KEY = "kalki_portal_contrib_proofs_v1";
@@ -429,32 +435,6 @@ function openFeaturesTwoPageSheet() {
   setTimeout(() => win.print(), 250);
 }
 
-async function sha256Hex(input: string): Promise<string> {
-  const bytes = new TextEncoder().encode(input);
-  if (window.crypto?.subtle) {
-    const digest = await window.crypto.subtle.digest("SHA-256", bytes);
-    return Array.from(new Uint8Array(digest))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
-  }
-  let h = 2166136261;
-  for (let i = 0; i < bytes.length; i += 1) {
-    h ^= bytes[i];
-    h = Math.imul(h, 16777619);
-  }
-  return (h >>> 0).toString(16);
-}
-
-function loadAccounts(): LocalAccountRecord[] {
-  try {
-    const raw = localStorage.getItem(ACCOUNTS_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
 function defaultWorkspaceData(username: string): LocalWorkspaceData {
   return {
     calendar: [
@@ -500,7 +480,12 @@ export function KalkiPublicHub({
   const [section, setSection] = useState<"personal" | "guides" | "signin" | "waitlist" | "briefs">(
     initialMode === "signin" ? "signin" : initialMode === "waitlist" ? "waitlist" : "personal",
   );
-  const [authTab, setAuthTab] = useState<"signin" | "signup">("signup");
+  // Returning visitors (an account already saved in this browser) start on Sign In.
+  const [authTab, setAuthTab] = useState<"signin" | "signup">(() =>
+    hasLocalAccounts() ? "signin" : "signup",
+  );
+  const [authBusy, setAuthBusy] = useState(false);
+  const personalAuthRef = useRef<HTMLDivElement | null>(null);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [customNoteTitle, setCustomNoteTitle] = useState("Contributor (Pending Title)");
@@ -553,50 +538,102 @@ export function KalkiPublicHub({
 
   async function handlePersonalAuth(e: FormEvent) {
     e.preventDefault();
+    if (authBusy) return;
     setAuthError(null);
-    const cleanUser = username.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
-    if (cleanUser.length < 2) {
-      setAuthError("Username must be at least 2 characters (letters, numbers, _ or -).");
+    setAuthBusy(true);
+    try {
+      await runPersonalAuth();
+    } catch {
+      setAuthError(STORAGE_BLOCKED_MESSAGE);
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  function openSession(account: LocalAccountRecord) {
+    localStorage.setItem(SESSION_KEY, account.username);
+    setActiveUser(account);
+    setUsername(account.username);
+    setPassword("");
+    setAuthError(null);
+  }
+
+  async function runPersonalAuth() {
+    const typed = username.trim();
+    if (!typed) {
+      setAuthError("Enter your username.");
+      return;
+    }
+    if (!password) {
+      setAuthError("Enter your password.");
+      return;
+    }
+    const accounts = loadAccounts();
+
+    if (authTab === "signin") {
+      const existing = findAccount(typed, accounts);
+      if (!existing) {
+        setAuthError(noAccountMessage(typed));
+        return;
+      }
+      if (!(await passwordMatches(existing, password))) {
+        setAuthError(`Wrong password for "${existing.username}". Passwords are case sensitive.`);
+        return;
+      }
+      openSession(existing);
+      return;
+    }
+
+    // Create account
+    const checked = checkUsername(typed);
+    if (!checked.ok) {
+      setAuthError(checked.error);
       return;
     }
     if (password.length < 6) {
       setAuthError("Password must be at least 6 characters.");
       return;
     }
-    const accounts = loadAccounts();
-    const existing = accounts.find((a) => a.username === cleanUser);
-    if (authTab === "signup") {
-      if (existing) {
-        setAuthError("That username already exists on this browser. Pick Sign In instead.");
+    const existing =
+      accounts.find((a) => a.username === checked.value) ??
+      accounts.find((a) => a.username === legacyCleanUsername(typed));
+    if (existing) {
+      // Someone coming back who is still on the Create tab: let the right password through.
+      if (await passwordMatches(existing, password)) {
+        setAuthTab("signin");
+        openSession(existing);
         return;
       }
-      const salt = Math.random().toString(36).slice(2, 12);
-      const pwHash = await sha256Hex(`${salt}:${password}`);
-      const created: LocalAccountRecord = {
-        username: cleanUser,
-        salt,
-        pwHash,
-        title: customNoteTitle.trim() || "Personal Workspace",
-        createdAt: new Date().toISOString(),
-      };
-      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify([...accounts, created]));
-      localStorage.setItem(SESSION_KEY, cleanUser);
-      setActiveUser(created);
-      setPassword("");
+      setAuthTab("signin");
+      setAuthError(
+        `"${existing.username}" already has an account on this browser. If it is yours, enter its password to sign in.`,
+      );
       return;
     }
-    if (!existing) {
-      setAuthError("No local account found for that username here. Use Create Account first.");
-      return;
+    const salt = newSalt();
+    const created: LocalAccountRecord = {
+      username: checked.value,
+      salt,
+      pwHash: await hashPassword(salt, password),
+      title: customNoteTitle.trim() || "Personal Workspace",
+      createdAt: new Date().toISOString(),
+    };
+    saveAccounts([...accounts, created]);
+    setAuthTab("signin");
+    openSession(created);
+  }
+
+  function signOutPersonal() {
+    try {
+      localStorage.removeItem(SESSION_KEY);
+    } catch {
+      // Nothing saved to clear.
     }
-    const checkHash = await sha256Hex(`${existing.salt}:${password}`);
-    if (checkHash !== existing.pwHash) {
-      setAuthError("Incorrect password for that username.");
-      return;
-    }
-    localStorage.setItem(SESSION_KEY, existing.username);
-    setActiveUser(existing);
+    if (activeUser) setUsername(activeUser.username);
+    setActiveUser(null);
     setPassword("");
+    setAuthError(null);
+    setAuthTab("signin");
   }
 
   async function handleBiometricSignIn() {
@@ -607,7 +644,7 @@ export function KalkiPublicHub({
       return;
     }
     const accounts = loadAccounts();
-    const cleanUser = username.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    const cleanUser = username.trim() ? (findAccount(username, accounts)?.username ?? username.trim().toLowerCase()) : "";
     const allowList: PublicKeyCredentialDescriptor[] = [];
     if (cleanUser && passkeys[cleanUser]) {
       allowList.push({ type: "public-key", id: fromBase64Url(passkeys[cleanUser]) });
@@ -805,7 +842,14 @@ export function KalkiPublicHub({
             <button
               type="button"
               className={`btn btn-sm ${section === "personal" ? "btn-primary" : "btn-secondary"}`}
-              onClick={() => setSection("personal")}
+              onClick={() => {
+                setSection("personal");
+                // The sign-in form sits far down the page; take people straight to it.
+                window.setTimeout(() => {
+                  personalAuthRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  personalAuthRef.current?.querySelector<HTMLInputElement>("input[name=username]")?.focus({ preventScroll: true });
+                }, 0);
+              }}
             >
               Personal Dashboard (Username + Password)
             </button>
@@ -1213,7 +1257,7 @@ export function KalkiPublicHub({
           </section>
         ) : !activeUser ? (
           <section className="merlin-task-grid">
-            <div className="merlin-card">
+            <div className="merlin-card" id="personal-sign-in" ref={personalAuthRef}>
               <div className="merlin-row-between">
                 <h2 className="merlin-h2">
                   {authTab === "signup" ? "Create Your Own Personal Dashboard" : "Sign In to Personal Dashboard"}
@@ -1230,26 +1274,40 @@ export function KalkiPublicHub({
                 </button>
               </div>
               <p className="merlin-muted">
-                Pick any username and password to open your isolated daily workspace right here on{" "}
-                <code>anuragmanojpandey.com/#/kalki/desk</code>. (Stored locally in your browser; invited team members also get cloud sync via Email OTP.)
+                {authTab === "signup"
+                  ? "Pick a username and password to open your own daily workspace. "
+                  : "Sign in with the username and password you made on this browser. "}
+                {BROWSER_ONLY_NOTE} Invited team members can sign in with an email code instead.
               </p>
-              <form onSubmit={(e) => void handlePersonalAuth(e)} className="merlin-form">
+              <form onSubmit={(e) => void handlePersonalAuth(e)} className="merlin-form" noValidate>
                 <input
                   type="text"
+                  name="username"
                   className="merlin-input"
                   placeholder="Username (e.g. prakhyat, kushagra, awadh)"
+                  aria-label="Username"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  required
                 />
                 <input
                   type="password"
+                  name="password"
                   className="merlin-input"
-                  placeholder="Password (min 6 chars)"
+                  placeholder={authTab === "signup" ? "Password (min 6 chars)" : "Password"}
+                  aria-label="Password"
+                  autoComplete={authTab === "signup" ? "new-password" : "current-password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  required
                 />
+                {authTab === "signup" && (
+                  <p className="merlin-muted" style={{ margin: 0, fontSize: 13 }}>
+                    Usernames are not case sensitive and can use letters, numbers, dots, dashes and underscores.
+                  </p>
+                )}
                 {authTab === "signup" && (
                   <input
                     type="text"
@@ -1259,9 +1317,13 @@ export function KalkiPublicHub({
                     onChange={(e) => setCustomNoteTitle(e.target.value)}
                   />
                 )}
-                {authError && <p className="merlin-error">{authError}</p>}
+                {authError && (
+                  <p className="merlin-error" role="alert">
+                    {authError}
+                  </p>
+                )}
                 <div className="merlin-actions">
-                  <button type="submit" className="btn btn-primary">
+                  <button type="submit" className="btn btn-primary" disabled={authBusy}>
                     {authTab === "signup" ? "Create & Open My Dashboard" : "Sign In"}
                   </button>
                   {hasWebAuthn && (
@@ -1348,10 +1410,7 @@ export function KalkiPublicHub({
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    onClick={() => {
-                      localStorage.removeItem(SESSION_KEY);
-                      setActiveUser(null);
-                    }}
+                    onClick={signOutPersonal}
                   >
                     Sign Out (@{activeUser.username})
                   </button>
