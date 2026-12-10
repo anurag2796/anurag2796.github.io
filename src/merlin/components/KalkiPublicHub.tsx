@@ -762,7 +762,7 @@ export function KalkiPublicHub({
     <div className="merlin-shell" style={{ paddingBottom: 96 }}>
       <div className="merlin-dash-wrap">
         {/* Top Hero & Visual Identity Header */}
-        <header className="merlin-card" style={{ background: "#fff", borderColor: "#d9dfd6" }}>
+        <header className="merlin-card kalki-hub-head">
           <div className="merlin-row-between">
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <svg width="36" height="36" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -780,25 +780,26 @@ export function KalkiPublicHub({
           </div>
 
           <p className="merlin-p">
-            Calm everyday assistant for schedule, daily reminders, travel trade-offs, and outreach. Built local-first with{" "}
-            <strong>explicit human approval</strong> before sending messages or spending money.{" "}
-            <strong>Role Policy:</strong> Only accounts explicitly assigned <em>Archmage</em> by the founder unlock team Archmage controls; everyone else gets their own isolated personal dashboard immediately.
+            A calm everyday helper for your schedule, reminders, travel choices and outreach. It runs on your own device and{" "}
+            <strong>asks you first</strong> before it sends a message or spends money. Anyone can open a personal dashboard right away;
+            team tools are only for people the founder makes <em>Archmage</em>.
           </p>
 
-          {/* 3-Step Visual Workflow Map */}
-          <svg viewBox="0 0 920 88" width="100%" style={{ maxHeight: 88 }} role="img" aria-label="Kalki 3-Step Architecture">
-            <rect x="6" y="10" width="275" height="68" rx="12" fill="#e4f0e9" stroke="#1b4d38" strokeWidth="1.5" />
-            <text x="143" y="38" textAnchor="middle" fontSize="14" fontWeight="700" fill="#141f19">1. Speak or Type Naturally</text>
-            <text x="143" y="58" textAnchor="middle" fontSize="11.5" fill="#526259">Calendar · Reminders · Travel · Notes</text>
-            <line x1="286" y1="44" x2="320" y2="44" stroke="#1b4d38" strokeWidth="2" />
-            <rect x="322" y="10" width="275" height="68" rx="12" fill="#f7f5ef" stroke="#d9dfd6" strokeWidth="1.5" />
-            <text x="459" y="38" textAnchor="middle" fontSize="14" fontWeight="700" fill="#141f19">2. Organize in Your Space</text>
-            <text x="459" y="58" textAnchor="middle" fontSize="11.5" fill="#526259">Isolated Per User · Zero Silent Egress</text>
-            <line x1="602" y1="44" x2="636" y2="44" stroke="#1b4d38" strokeWidth="2" />
-            <rect x="638" y="10" width="275" height="68" rx="12" fill="#fff5df" stroke="#a66c00" strokeWidth="1.5" />
-            <text x="775" y="38" textAnchor="middle" fontSize="14" fontWeight="700" fill="#141f19">3. Human Approves First</text>
-            <text x="775" y="58" textAnchor="middle" fontSize="11.5" fill="#a66c00">No auto-booking, no auto-sending</text>
-          </svg>
+          {/* How it works, in three steps */}
+          <ol className="kalki-steps" aria-label="How Kalki works">
+            <li className="kalki-step">
+              <strong>1. Speak or type</strong>
+              <span>Calendar · reminders · travel · notes</span>
+            </li>
+            <li className="kalki-step">
+              <strong>2. It sorts things in your space</strong>
+              <span>Kept separate for each person, nothing sent quietly</span>
+            </li>
+            <li className="kalki-step kalki-step--last">
+              <strong>3. You approve first</strong>
+              <span>No booking or sending without your OK</span>
+            </li>
+          </ol>
 
           {/* Navigation Mode Pills */}
           <div className="merlin-actions" style={{ marginTop: 4 }}>
@@ -807,7 +808,7 @@ export function KalkiPublicHub({
               className={`btn btn-sm ${section === "personal" ? "btn-primary" : "btn-secondary"}`}
               onClick={() => setSection("personal")}
             >
-              Personal Dashboard (Username + Password)
+              My personal dashboard
             </button>
             <button
               type="button"
@@ -815,28 +816,28 @@ export function KalkiPublicHub({
               disabled={!canUseTeamAuth}
               onClick={() => setSection("signin")}
             >
-              Invited Team Sign In (Email OTP)
+              Team sign in (email code)
             </button>
             <button
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={() => setSection("waitlist")}
             >
-              Request Team Invite / Join List
+              Ask to join the team
             </button>
             <button
               type="button"
               className={`btn btn-sm ${section === "guides" ? "btn-primary" : "btn-secondary"}`}
               onClick={() => setSection("guides")}
             >
-              Role Guides (&lt;Name&gt;-&lt;Role&gt;)
+              Role guides
             </button>
             <button
               type="button"
               className={`btn btn-sm ${section === "briefs" ? "btn-primary" : "btn-secondary"}`}
               onClick={() => setSection("briefs")}
             >
-              Design System &amp; Outreach Drafts
+              Design &amp; outreach drafts
             </button>
           </div>
         </header>
@@ -845,9 +846,9 @@ export function KalkiPublicHub({
         <section className="merlin-card" aria-label="Executive BI Summary">
           <div className="merlin-row-between">
             <div>
-              <h2 className="merlin-h2">Executive BI Summary (High-Level First)</h2>
+              <h2 className="merlin-h2">Kalki at a glance</h2>
               <p className="merlin-muted">
-                Read these 4 boxes to get up to speed in 30 seconds before opening detailed charts, logs, or your workspace.
+                The four boxes below catch you up in about 30 seconds.
               </p>
             </div>
             <button
@@ -855,30 +856,22 @@ export function KalkiPublicHub({
               className="btn btn-secondary btn-sm"
               onClick={() => setSection("guides")}
             >
-              Find Your &lt;Name&gt;-&lt;Role&gt; Guide →
+              Find your role guide →
             </button>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12, marginTop: 8 }}>
+          <div className="kalki-tile-grid">
             {EXEC_BI_CARDS.map((card) => (
-              <div
-                key={card.label}
-                style={{
-                  background: "#f7f5ef",
-                  border: "1px solid #d9dfd6",
-                  borderRadius: 10,
-                  padding: "12px 14px",
-                }}
-              >
+              <div key={card.label} className="kalki-tile">
                 <div className="kicker" style={{ margin: 0 }}>{card.label}</div>
-                <strong style={{ display: "block", marginTop: 4, fontSize: 14, color: "#141f19" }}>{card.headline}</strong>
-                <p className="merlin-muted" style={{ marginTop: 6, marginBottom: 0, fontSize: 12.5 }}>{card.detail}</p>
+                <strong style={{ display: "block", marginTop: 4, fontSize: 15, color: "var(--ink)" }}>{card.headline}</strong>
+                <p className="merlin-muted" style={{ marginTop: 6, marginBottom: 0, fontSize: 13.5 }}>{card.detail}</p>
               </div>
             ))}
           </div>
 
-          <details style={{ marginTop: 14, borderTop: "1px solid #d9dfd6", paddingTop: 10 }}>
-            <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: 13.5, color: "#1b4d38" }}>
-              Shared Plain-English Activity Log ({SHARED_ACTIVITY_LOG.length} updates — expand to catch up anytime)
+          <details className="kalki-details">
+            <summary>
+              Recent updates ({SHARED_ACTIVITY_LOG.length})
             </summary>
             <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
               {SHARED_ACTIVITY_LOG.map((entry) => (
@@ -893,14 +886,13 @@ export function KalkiPublicHub({
             </div>
           </details>
 
-          <details style={{ marginTop: 12, borderTop: "1px solid #d9dfd6", paddingTop: 10 }} open>
-            <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: 13.5, color: "#1b4d38" }}>
-              Live Team Standings ({ROSTER_STANDING_DEFAULTS.length} Members · Transparent 51% / 49% Pool + 0.0% Rows)
+          <details className="kalki-details" open>
+            <summary>
+              Team standings ({ROSTER_STANDING_DEFAULTS.length} members)
             </summary>
             <p className="merlin-muted" style={{ marginTop: 8 }}>
-              <strong>Transparent Ownership Math:</strong>{" "}
-              <code>Combined % = (First Friend 51% Floor : 0%) + (Your Approved Pts ÷ Total Approved Pts) × 49%</code>.
-              First Friend shows 100.0% right now only because shipped streams, LinkedIn posts, Kalki transcripts, and hours from teammates are still being logged into the ledger below (shifting smoothly toward ~70% or 51%+ as team proofs get verified).
+              <strong>How shares work:</strong> the founder keeps a 51% floor. The other 49% is split by approved points.
+              The founder shows 100% today only because teammates&apos; work is still being logged below. That number drops as their proofs are approved.
             </p>
             <div className="merlin-table-wrap" style={{ marginTop: 10 }}>
               <table className="merlin-table">
@@ -930,12 +922,12 @@ export function KalkiPublicHub({
             </div>
           </details>
 
-          <details style={{ marginTop: 12, borderTop: "1px solid #d9dfd6", paddingTop: 10 }} open>
-            <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: 13.5, color: "#1b4d38" }}>
-              Transparent Contribution &amp; Proof Ledger (Streams · LinkedIn Posts · Kalki Transcripts · Hours)
+          <details className="kalki-details" open>
+            <summary>
+              Log your contribution
             </summary>
             <p className="merlin-muted" style={{ marginTop: 8 }}>
-              <strong>Every share counts:</strong> Going live on stream, posting on LinkedIn right now, sharing a transcript of discussing Kalki with anyone, or logging build/design hours is a recognized contribution. Log your proof below (saved locally + copyable proof pack to send the founder for official pool approval).
+              Streams, LinkedIn posts, chat transcripts about Kalki and build or design hours all count. Log it here (saved in this browser), then copy the proof and send it to the founder for approval.
             </p>
             <form
               onSubmit={(e) => {
@@ -1084,7 +1076,7 @@ export function KalkiPublicHub({
         </section>
 
         {section === "guides" ? (
-          <section className="merlin-stack-lg" aria-label="Personalized Role Guides">
+          <section className="merlin-stack-lg kalki-hub-main" aria-label="Role guides">
             <div className="merlin-card">
               <div className="merlin-row-between">
                 <div>
@@ -1102,13 +1094,13 @@ export function KalkiPublicHub({
                 </button>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12, marginTop: 12 }}>
-                <div style={{ background: "#f7f5ef", border: "1px solid #d9dfd6", borderRadius: 10, padding: "12px 14px" }}>
+                <div className="kalki-tile">
                   <div className="kicker" style={{ margin: 0 }}>Page 1 · Plain-English (Layman's Terms)</div>
                   <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: 12.5 }}>
                     {FEATURES_2PAGE.plain.map((p) => <li key={p}>{p}</li>)}
                   </ul>
                 </div>
-                <div style={{ background: "#f7f5ef", border: "1px solid #d9dfd6", borderRadius: 10, padding: "12px 14px" }}>
+                <div className="kalki-tile">
                   <div className="kicker" style={{ margin: 0 }}>Page 2 · Technical System Features</div>
                   <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: 12.5 }}>
                     {FEATURES_2PAGE.technical.map((t) => <li key={t}>{t}</li>)}
@@ -1128,7 +1120,7 @@ export function KalkiPublicHub({
                   </div>
                   <p className="merlin-p" style={{ fontSize: 13.5 }}>{card.summary}</p>
                   <details style={{ marginBottom: 10 }}>
-                    <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: 13, color: "#1b4d38" }}>
+                    <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: 14, color: "var(--accent)" }}>
                       Read What You Need to Know &amp; First Actions
                     </summary>
                     <div style={{ marginTop: 8, fontSize: 12.5 }}>
@@ -1163,7 +1155,7 @@ export function KalkiPublicHub({
             </div>
           </section>
         ) : section === "briefs" ? (
-          <section className="merlin-stack-lg">
+          <section className="merlin-stack-lg kalki-hub-main" aria-label="Design and outreach drafts">
             <div className="merlin-card">
               <h2 className="merlin-h2">Design System &amp; Key Dashboard Elements (Awadh Seth)</h2>
               <p className="merlin-muted">
@@ -1171,7 +1163,7 @@ export function KalkiPublicHub({
               </p>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
                 {DESIGN_SWATCHES.map((s) => (
-                  <div key={s.token} style={{ border: "1px solid #d9dfd6", borderRadius: 10, overflow: "hidden" }}>
+                  <div key={s.token} style={{ border: "1px solid var(--line)", borderRadius: 10, overflow: "hidden" }}>
                     <div style={{ height: 42, background: s.hex, borderBottom: "1px solid #d9dfd6" }} />
                     <div style={{ padding: "8px 10px", fontSize: 12 }}>
                       <strong>{s.token}</strong>
@@ -1205,14 +1197,14 @@ export function KalkiPublicHub({
                     {copiedId === item.id ? "Copied!" : "Copy Draft"}
                   </button>
                 </div>
-                <pre style={{ margin: 0, background: "#f7f5ef", padding: 12, borderRadius: 8, fontSize: 12.5, whiteSpace: "pre-wrap" }}>
+                <pre style={{ margin: 0, background: "var(--canvas)", padding: 12, borderRadius: 8, fontSize: 12.5, whiteSpace: "pre-wrap" }}>
                   {item.text}
                 </pre>
               </div>
             ))}
           </section>
         ) : !activeUser ? (
-          <section className="merlin-task-grid">
+          <section className="merlin-task-grid kalki-hub-main">
             <div className="merlin-card">
               <div className="merlin-row-between">
                 <h2 className="merlin-h2">
@@ -1230,8 +1222,7 @@ export function KalkiPublicHub({
                 </button>
               </div>
               <p className="merlin-muted">
-                Pick any username and password to open your isolated daily workspace right here on{" "}
-                <code>anuragmanojpandey.com/#/kalki/desk</code>. (Stored locally in your browser; invited team members also get cloud sync via Email OTP.)
+                Pick any username and password to open your own daily space. It is saved in this browser only. Invited team members can also use Team sign in to sync across devices.
               </p>
               <form onSubmit={(e) => void handlePersonalAuth(e)} className="merlin-form">
                 <input
@@ -1280,7 +1271,7 @@ export function KalkiPublicHub({
             <div className="merlin-card">
               <h2 className="merlin-h2">Live Host Server &amp; Team Sync</h2>
               <p className="merlin-muted">
-                If you are connected to the founder&apos;s Tailscale network or custom public domain, open the hosted Python workspace directly (supports server-side SQLite + $0 local Ollama):
+                On the founder&apos;s private network? Open the self-hosted Kalki app directly. Its data stays on that server.
               </p>
               <input
                 type="url"
@@ -1318,13 +1309,13 @@ export function KalkiPublicHub({
             </div>
           </section>
         ) : (
-          <section className="merlin-stack-lg">
+          <section className="merlin-stack-lg kalki-hub-main" aria-label="Your workspace">
             <div className="merlin-card">
               <div className="merlin-row-between">
                 <div>
                   <h2 className="merlin-h2">Welcome, {activeUser.username}</h2>
                   <p className="merlin-muted">
-                    Title: <strong>{activeUser.title}</strong> · Browser-isolated personal workspace (Archmage tools are only unlocked for explicitly assigned Archmage accounts via Team Sign-In).
+                    Title: <strong>{activeUser.title}</strong> · Your space is saved in this browser only.
                   </p>
                   {bioMessage && <p className="merlin-status-box merlin-status-box--info" style={{ marginTop: 6 }}>{bioMessage}</p>}
                 </div>
@@ -1353,13 +1344,13 @@ export function KalkiPublicHub({
                       setActiveUser(null);
                     }}
                   >
-                    Sign Out (@{activeUser.username})
+                    Sign out
                   </button>
                 </div>
               </div>
             </div>
 
-            <div className="merlin-task-grid">
+            <div className="kalki-workspace-grid">
               <div className="merlin-card">
                 <h3 className="merlin-h3">Today &amp; Calendar ({spaceData.calendar.length})</h3>
                 <form
@@ -1375,19 +1366,24 @@ export function KalkiPublicHub({
                     });
                     setCalTitle("");
                   }}
-                  className="merlin-form-grid"
+                  className="kalki-inline-form"
                 >
-                  <input className="merlin-input" placeholder="New event..." value={calTitle} onChange={(e) => setCalTitle(e.target.value)} />
-                  <input className="merlin-input" type="date" value={calDate} onChange={(e) => setCalDate(e.target.value)} />
-                  <button type="submit" className="btn btn-primary btn-sm">Add Event</button>
+                  <input className="merlin-input" placeholder="New event..." aria-label="New event" value={calTitle} onChange={(e) => setCalTitle(e.target.value)} />
+                  <input className="merlin-input" style={{ flex: "0 1 170px" }} type="date" aria-label="Event date" value={calDate} onChange={(e) => setCalDate(e.target.value)} />
+                  <button type="submit" className="btn btn-primary btn-sm">Add event</button>
                 </form>
+                {spaceData.calendar.length === 0 && <p className="kalki-empty">No events yet.</p>}
                 {spaceData.calendar.map((ev) => (
                   <div key={ev.id} className="merlin-waitlist-item">
-                    <div className="merlin-row-between">
-                      <strong>{ev.title}</strong>
+                    <div className="merlin-row-between" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
+                        <strong>{ev.title}</strong>
+                        <span className="merlin-mono-meta">{ev.date} · {ev.time}</span>
+                      </div>
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
+                        style={{ flexShrink: 0 }}
                         onClick={() =>
                           saveSpace({
                             ...spaceData,
@@ -1398,7 +1394,6 @@ export function KalkiPublicHub({
                         Remove
                       </button>
                     </div>
-                    <span className="merlin-mono-meta">{ev.date} · {ev.time}</span>
                   </div>
                 ))}
               </div>
@@ -1418,11 +1413,12 @@ export function KalkiPublicHub({
                     });
                     setRemTitle("");
                   }}
-                  className="merlin-actions"
+                  className="kalki-inline-form"
                 >
-                  <input className="merlin-input" style={{ flex: 1 }} placeholder="New reminder..." value={remTitle} onChange={(e) => setRemTitle(e.target.value)} />
+                  <input className="merlin-input" placeholder="New reminder..." aria-label="New reminder" value={remTitle} onChange={(e) => setRemTitle(e.target.value)} />
                   <button type="submit" className="btn btn-primary btn-sm">Add</button>
                 </form>
+                {spaceData.reminders.length === 0 && <p className="kalki-empty">No reminders yet. Add one above.</p>}
                 {spaceData.reminders.map((r) => (
                   <div key={r.id} className="merlin-waitlist-item">
                     <strong style={{ textDecoration: r.done ? "line-through" : "none" }}>{r.title}</strong>
@@ -1470,6 +1466,7 @@ export function KalkiPublicHub({
 
               <div className="merlin-card">
                 <h3 className="merlin-h3">Travel Advisories ({spaceData.trips.length})</h3>
+                {spaceData.trips.length === 0 && <p className="kalki-empty">No trips to compare yet.</p>}
                 {spaceData.trips.map((t) => (
                   <div key={t.id} className="merlin-waitlist-item">
                     <strong>{t.title} ({t.month})</strong>
@@ -1505,10 +1502,10 @@ export function KalkiPublicHub({
                     });
                     setOutTarget("");
                   }}
-                  className="merlin-actions"
+                  className="kalki-inline-form"
                 >
-                  <input className="merlin-input" style={{ flex: 1 }} placeholder="Person / org reached..." value={outTarget} onChange={(e) => setOutTarget(e.target.value)} />
-                  <select className="merlin-select merlin-select--compact" value={outChannel} onChange={(e) => setOutChannel(e.target.value)}>
+                  <input className="merlin-input" placeholder="Person or group you reached..." aria-label="Person or group you reached" value={outTarget} onChange={(e) => setOutTarget(e.target.value)} />
+                  <select className="merlin-select merlin-select--compact" aria-label="How you reached them" value={outChannel} onChange={(e) => setOutChannel(e.target.value)}>
                     <option value="Email">Email</option>
                     <option value="LinkedIn">LinkedIn</option>
                     <option value="In Person">In Person</option>
@@ -1516,6 +1513,7 @@ export function KalkiPublicHub({
                   </select>
                   <button type="submit" className="btn btn-primary btn-sm">Log</button>
                 </form>
+                {spaceData.outreach.length === 0 && <p className="kalki-empty">Nothing logged yet.</p>}
                 {spaceData.outreach.map((o) => (
                   <div key={o.id} className="merlin-waitlist-item">
                     <strong>{o.target}</strong>

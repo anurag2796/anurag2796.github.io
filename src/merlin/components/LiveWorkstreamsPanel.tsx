@@ -26,9 +26,9 @@ export function LiveWorkstreamsPanel({
         <section className="merlin-card" aria-label="Kalki Live Workstreams and Status Bars">
           <div className="merlin-row-between">
             <div>
-              <h2 className="merlin-h2">Live Tasks &amp; Workstream Status Bars</h2>
+              <h2 className="merlin-h2">Build progress</h2>
               <p className="merlin-muted">
-                Real-time engineering status across all active Kalki tracks ({tracks.length} tracks · {avgWorkPct}% average).
+                Where each part of Kalki stands right now ({tracks.length} tracks · {avgWorkPct}% done on average).
               </p>
             </div>
             <button
@@ -36,14 +36,14 @@ export function LiveWorkstreamsPanel({
               className="btn btn-secondary btn-sm"
               onClick={() => setOpenModal(true)}
             >
-              Expand Full View
+              Open full list
             </button>
           </div>
 
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 340px), 1fr))",
               gap: 10,
               marginTop: 10,
             }}
@@ -52,7 +52,6 @@ export function LiveWorkstreamsPanel({
               <div
                 key={w.name}
                 className="merlin-waitlist-item"
-                style={{ background: "#f7f5ef" }}
               >
                 <div className="merlin-row-between">
                   <strong style={{ fontSize: 13 }}>{w.name}</strong>
@@ -72,41 +71,17 @@ export function LiveWorkstreamsPanel({
         </section>
       )}
 
-      {/* Sticky Bottom Status Bar Dock */}
+      {/* Fixed build-status bar at the bottom of the screen */}
       <div
         role="region"
-        aria-label="Live Workstreams Status Bar"
-        style={{
-          position: "fixed",
-          left: 16,
-          right: 16,
-          bottom: 12,
-          zIndex: 60,
-          background: "#141f19",
-          color: "#f7f5ef",
-          borderRadius: 12,
-          padding: "10px 16px",
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 12,
-          boxShadow: "0 14px 32px rgba(20, 31, 25, 0.28)",
-        }}
+        aria-label="Build status"
+        className="kalki-status-dock"
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span
-            style={{
-              width: 9,
-              height: 9,
-              borderRadius: "50%",
-              background: "#3ddc84",
-              display: "inline-block",
-            }}
-          />
-          <strong style={{ fontSize: 13 }}>Kalki Live Workstreams:</strong>
-          <span style={{ fontSize: 13 }}>
-            {tracks.length} tracks ({avgWorkPct}% avg progress)
+        <div className="kalki-status-dock__text">
+          <span className="kalki-status-dock__dot" aria-hidden="true" />
+          <strong className="kalki-status-dock__label">Build status:</strong>
+          <span>
+            {tracks.length} tracks · {avgWorkPct}% done
           </span>
         </div>
         <button
@@ -114,7 +89,7 @@ export function LiveWorkstreamsPanel({
           className="btn btn-secondary btn-sm"
           onClick={() => setOpenModal(true)}
         >
-          Open Live Status Pop-Up
+          See details
         </button>
       </div>
 
@@ -139,7 +114,7 @@ export function LiveWorkstreamsPanel({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="merlin-row-between">
-              <h2 className="merlin-h2">All Active Kalki Workstreams &amp; Status Bars</h2>
+              <h2 className="merlin-h2">Build progress</h2>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
