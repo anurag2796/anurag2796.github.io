@@ -1005,3 +1005,19 @@
   border: 1px solid var(--merlin-border, #d9d6ca);
   border-radius: 8px;
 }
+
+.merlin-oauth {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.merlin-oauth-btn {
+  width: 100%;
+  justify-content: center;
+}
+.merlin-oauth-or {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 0.875rem;
+  opacity: 0.75;
+}

@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config";
 import type {
   ContributionCategory,
   ContributionStatus,
@@ -209,6 +210,34 @@ export async function sendSignInOtp(email: string): Promise<void> {
       shouldCreateUser: true,
       emailRedirectTo: `${window.location.origin}/`,
     },
+  });
+  if (error) throw new Error(formatMerlinError(error));
+}
+
+export type OAuthProvider = "google" | "github" | "facebook";
+
+const OAUTH_PROVIDERS: OAuthProvider[] = ["google", "github", "facebook"];
+
+/** Providers switched on in Supabase. Buttons for the others stay hidden. */
+export async function fetchEnabledProviders(): Promise<OAuthProvider[]> {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return [];
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: SUPABASE_ANON_KEY },
+    });
+    if (!res.ok) return [];
+    const body = (await res.json()) as { external?: Record<string, boolean> };
+    return OAUTH_PROVIDERS.filter((p) => body.external?.[p] === true);
+  } catch {
+    return [];
+  }
+}
+
+export async function signInWithProvider(provider: OAuthProvider): Promise<void> {
+  const client = requireClient();
+  const { error } = await client.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: `${window.location.origin}/` },
   });
   if (error) throw new Error(formatMerlinError(error));
 }
